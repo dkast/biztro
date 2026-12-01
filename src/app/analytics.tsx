@@ -17,7 +17,7 @@ if (typeof window !== "undefined") {
   posthog.init(posthogKey, {
     api_host: "/ingest",
     ui_host: "https://us.posthog.com",
-    person_profiles: "always", // or 'always' to create profiles for anonymous users as well,
+    person_profiles: "identified_only", // only identified users get person profiles; anonymous menu visitors stay anonymous (cheaper events, visits dashboard unaffected)
     autocapture: process.env.NODE_ENV === "production",
     capture_pageview: false, // Disable automatic pageview capture for App Router
     // skipcq: JS-0240
