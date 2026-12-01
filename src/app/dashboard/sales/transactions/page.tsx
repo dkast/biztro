@@ -105,6 +105,11 @@ export default async function SalesTransactionsPage(props: {
             <SalesTransactionsTable
               data={data}
               hasActiveFilters={Boolean(hasActiveFilters)}
+              dateBasis={
+                searchResult.valid && searchResult.filters.status === "VOID"
+                  ? "voided"
+                  : "created"
+              }
             />
           )}
         </SalesTransactionsControlsProvider>

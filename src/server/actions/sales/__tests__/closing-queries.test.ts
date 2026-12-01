@@ -331,7 +331,7 @@ describe("closing report query baseline", () => {
     expect(await getSalesClosingData("org", "2026-10-30")).toEqual(report)
   })
 
-  it("counts voided sales by void date with a reason breakdown", async () => {
+  it("counts voided sales by void date and merges normalized reasons", async () => {
     await addSale("v-created-before", "2026-10-29T10:00:00Z", 40, {
       status: "VOID",
       voidedAt: "2026-10-30T10:00:00Z",
@@ -340,7 +340,7 @@ describe("closing report query baseline", () => {
     await addSale("v-same-day", "2026-10-30T09:00:00Z", 25.5, {
       status: "VOID",
       voidedAt: "2026-10-30T11:00:00Z",
-      voidReason: "WRONG_ITEMS"
+      voidReason: "Productos incorrectos"
     })
     await addSale("v-later", "2026-10-30T09:00:00Z", 10, {
       status: "VOID",
@@ -353,7 +353,7 @@ describe("closing report query baseline", () => {
     expect(report.voidedSales).toBe(3)
     expect(report.voidedAmount).toBe(70.5)
     expect(report.voidedByReason).toEqual([
-      { reason: "WRONG_ITEMS", sales: 2, amount: 65.5 },
+      { reason: "Productos incorrectos", sales: 2, amount: 65.5 },
       { reason: null, sales: 1, amount: 5 }
     ])
   })

@@ -29,6 +29,7 @@ import type {
 } from "@/lib/types/payments"
 import { paymentMethodValues } from "@/lib/types/payments"
 import {
+  normalizeVoidReason,
   salesOrderTypeValues,
   type SaleDetail,
   type SalesBestSeller,
@@ -556,17 +557,43 @@ async function getVoidedSalesTotals(
     GROUP BY reason
   `
 
-  const byReason = rows
-    .map(row => ({
-      reason: row.reason,
-      sales: Number(row.sales),
-      amount: roundMoney(row.amount)
+  const grouped = new Map<string | null, { sales: number; amount: number }>()
+  let totalSales = 0
+  let totalAmount = 0
+
+  for (const row of rows) {
+    const reason = normalizeVoidReason(row.reason)
+    const sales = Number(row.sales)
+    const amount = Number(row.amount ?? 0)
+    totalSales += sales
+    totalAmount += amount
+
+    const existing = grouped.get(reason)
+    if (existing) {
+      existing.sales += sales
+      existing.amount += amount
+    } else {
+      grouped.set(reason, { sales, amount })
+    }
+  }
+
+  const byReason = [...grouped.entries()]
+    .map(([reason, totals]) => ({
+      reason,
+      sales: totals.sales,
+      amount: roundMoney(totals.amount)
     }))
-    .sort((a, b) => b.sales - a.sales || b.amount - a.amount)
+    .sort((a, b) => {
+      if (b.sales !== a.sales) return b.sales - a.sales
+      if (b.amount !== a.amount) return b.amount - a.amount
+      if (a.reason === null) return 1
+      if (b.reason === null) return -1
+      return a.reason.localeCompare(b.reason, "es-MX")
+    })
 
   return {
-    amount: roundMoney(byReason.reduce((total, row) => total + row.amount, 0)),
-    sales: byReason.reduce((total, row) => total + row.sales, 0),
+    amount: roundMoney(totalAmount),
+    sales: totalSales,
     byReason
   }
 }

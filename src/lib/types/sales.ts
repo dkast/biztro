@@ -55,6 +55,14 @@ export const voidReasonLabels = {
   OTHER: "Otro"
 } as const satisfies Record<VoidReason, string>
 
+export function normalizeVoidReason(reason: string | null): string | null {
+  const trimmed = reason?.trim()
+  if (!trimmed) return null
+  return Object.hasOwn(voidReasonLabels, trimmed)
+    ? voidReasonLabels[trimmed as VoidReason]
+    : trimmed
+}
+
 export const salesOrderTypeLabels = {
   DINE_IN: "Para aquí",
   TAKEOUT: "Para llevar",
@@ -180,6 +188,7 @@ export type SalesTransactionPaymentMethod = z.infer<
 export type SalesTransaction = {
   id: string
   createdAt: string
+  voidedAt: string | null
   customerName: string | null
   orderType: SalesOrderType
   status: SaleStatus

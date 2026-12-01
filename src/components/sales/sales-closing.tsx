@@ -33,11 +33,10 @@ import { formatPrice } from "@/lib/currency"
 import { formatSalesClosingDateLongLabel } from "@/lib/sales-closing-date"
 import { paymentMethodLabels } from "@/lib/types/payments"
 import {
+  normalizeVoidReason,
   salesOrderTypeBadgeVariants,
   salesOrderTypeLabels,
-  voidReasonLabels,
-  type SalesClosingData,
-  type VoidReason
+  type SalesClosingData
 } from "@/lib/types/sales"
 import { cn } from "@/lib/utils"
 
@@ -176,10 +175,7 @@ function getSummaryItems(data: SalesClosingData): SalesClosingSummaryItem[] {
 }
 
 function getVoidReasonLabel(reason: string | null) {
-  if (!reason) return "Sin motivo"
-  return Object.hasOwn(voidReasonLabels, reason)
-    ? voidReasonLabels[reason as VoidReason]
-    : reason
+  return normalizeVoidReason(reason) ?? "Sin motivo"
 }
 
 function getPaymentMethodLabel(method: string) {
