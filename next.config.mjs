@@ -2,7 +2,6 @@ import { withContentCollections } from "@content-collections/next"
 import withBundleAnalyzer from "@next/bundle-analyzer"
 import { withSentryConfig } from "@sentry/nextjs"
 import { withVercelToolbar } from "@vercel/toolbar/plugins/next"
-import { withAxiom } from "next-axiom"
 
 /**
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
@@ -97,7 +96,7 @@ const config = {
 const enableBundleAnalyzer = process.env.ANALYZE === "true"
 
 const baseConfig = withContentCollections(
-  withVercelToolbar()(withSentryConfig(withAxiom(config))),
+  withVercelToolbar()(withSentryConfig(config)),
   {
     // For all available options, see:
     // https://github.com/getsentry/sentry-webpack-plugin#options
