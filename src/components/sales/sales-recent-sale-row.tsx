@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { formatPrice, type Currency } from "@/lib/currency"
+import { salesReportingTimeZone } from "@/lib/sales-reporting-date"
 import { paymentStatusLabels } from "@/lib/types/payments"
 import {
   salesOrderTypeBadgeVariants,
@@ -13,9 +14,11 @@ import {
   saleStatusLabels,
   type SalesRecentSale
 } from "@/lib/types/sales"
+import { cn } from "@/lib/utils"
 
 function formatDateTime(value: string, variant: "dashboard" | "closing") {
   return new Intl.DateTimeFormat("es-MX", {
+    timeZone: salesReportingTimeZone,
     ...(variant === "dashboard"
       ? { dateStyle: "medium" as const, timeStyle: "short" as const }
       : { timeStyle: "short" as const })
@@ -77,12 +80,12 @@ export function SalesRecentSaleRow({
           variant === "dashboard" ? "hidden sm:table-cell" : ""
         }`}
       >
-        {variant === "dashboard" ? (
+        {sale.status === "VOID" ? (
+          <Badge variant="destructive">{saleStatusLabels.VOID}</Badge>
+        ) : variant === "dashboard" ? (
           <PaymentStatusBadge status={sale.paymentStatus} />
         ) : (
-          <Badge variant={sale.status === "VOID" ? "destructive" : "green"}>
-            {saleStatusLabels[sale.status]}
-          </Badge>
+          <Badge variant="green">{saleStatusLabels[sale.status]}</Badge>
         )}
       </TableCell>
       <TableCell
@@ -106,7 +109,12 @@ export function SalesRecentSaleRow({
       >
         {sale.items}
       </TableCell>
-      <TableCell className={`${cellClassName} text-right tabular-nums`}>
+      <TableCell
+        className={cn(
+          `${cellClassName} text-right tabular-nums`,
+          sale.status === "VOID" && "text-muted-foreground line-through"
+        )}
+      >
         {formatPrice(sale.total, currency)}
       </TableCell>
       <TableCell className={`${cellClassName} w-10 text-right`}>

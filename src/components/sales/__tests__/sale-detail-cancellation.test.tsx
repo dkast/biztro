@@ -78,12 +78,15 @@ describe("SaleDetailView cancellation", () => {
     expect(html).not.toContain("Anular pago")
   })
 
-  it("shows final void status and reason once acknowledged", () => {
+  it("shows final void status and reason once acknowledged without pending payment status", () => {
     const html = renderToStaticMarkup(
       <SaleDetailView
         sale={{
           ...baseSale,
           status: "VOID",
+          paidMinor: 0,
+          balanceMinor: 10000,
+          paymentStatus: "PENDING",
           cancellationPending: false,
           cancellationReason: "Cliente se fue",
           voidedAt: "2026-01-01T01:00:00.000Z",
@@ -93,6 +96,7 @@ describe("SaleDetailView cancellation", () => {
       />
     )
     expect(html).not.toContain("Cancelación pendiente")
+    expect(html).not.toContain("Pendiente")
     expect(html).not.toContain("Anular venta")
     expect(html).not.toContain("Anular pago")
     expect(html).toContain("Anulada")

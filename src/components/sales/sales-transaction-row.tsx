@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 
 import { TableCell, TableRow } from "@/components/ui/table"
 import { formatPrice } from "@/lib/currency"
-import { salesTransactionsTimeZone } from "@/lib/sales-transactions"
+import { salesReportingTimeZone } from "@/lib/sales-reporting-date"
 import { paymentMethodLabels, paymentStatusLabels } from "@/lib/types/payments"
 import {
   salesOrderTypeLabels,
@@ -19,13 +19,13 @@ const transactionDateFormatter = new Intl.DateTimeFormat("es-MX", {
   day: "numeric",
   month: "short",
   year: "numeric",
-  timeZone: salesTransactionsTimeZone
+  timeZone: salesReportingTimeZone
 })
 
 const transactionTimeFormatter = new Intl.DateTimeFormat("es-MX", {
   hour: "numeric",
   minute: "2-digit",
-  timeZone: salesTransactionsTimeZone
+  timeZone: salesReportingTimeZone
 })
 
 const statusDotClassNames = {
@@ -69,12 +69,18 @@ function getPaymentMethodsLabel(transaction: SalesTransaction) {
 }
 
 export function SalesTransactionRow({
-  transaction
+  transaction,
+  dateBasis = "created"
 }: {
   transaction: SalesTransaction
+  dateBasis?: "created" | "voided"
 }) {
   const router = useRouter()
-  const createdAt = new Date(transaction.createdAt)
+  const displayDate = new Date(
+    dateBasis === "voided"
+      ? (transaction.voidedAt ?? transaction.createdAt)
+      : transaction.createdAt
+  )
   const customerName = transaction.customerName ?? "Sin cliente"
   const paymentMethods = getPaymentMethodsLabel(transaction)
   const isVoid = transaction.status === "VOID"
@@ -94,10 +100,10 @@ export function SalesTransactionRow({
       <TableCell className="py-3 whitespace-nowrap">
         <div className="flex flex-col">
           <span className="font-medium tabular-nums">
-            {transactionDateFormatter.format(createdAt)}
+            {transactionDateFormatter.format(displayDate)}
           </span>
           <span className="text-muted-foreground text-xs tabular-nums">
-            {transactionTimeFormatter.format(createdAt)}
+            {transactionTimeFormatter.format(displayDate)}
           </span>
         </div>
       </TableCell>
@@ -147,7 +153,7 @@ export function SalesTransactionRow({
           href={saleHref}
           scroll={false}
           prefetch={false}
-          aria-label={`Ver detalle de venta de ${customerName}, ${transactionDateFormatter.format(createdAt)} ${transactionTimeFormatter.format(createdAt)}`}
+          aria-label={`Ver detalle de venta de ${customerName}, ${transactionDateFormatter.format(displayDate)} ${transactionTimeFormatter.format(displayDate)}`}
           className="focus-visible:ring-ring inline-flex rounded-sm
             focus-visible:ring-2 focus-visible:outline-none"
         >

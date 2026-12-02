@@ -64,7 +64,9 @@ export function serializeSalesTransactionsCsv(
     protectSpreadsheetText(transaction.customerName ?? "Sin cliente"),
     salesOrderTypeLabels[transaction.orderType],
     saleStatusLabels[transaction.status],
-    paymentStatusLabels[transaction.paymentStatus],
+    transaction.status === "VOID"
+      ? ""
+      : paymentStatusLabels[transaction.paymentStatus],
     protectSpreadsheetText(getPaymentMethodsLabel(transaction)),
     transaction.items,
     transaction.total,

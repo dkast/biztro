@@ -63,11 +63,16 @@ export function buildSalesTransactionsSql({
     Prisma.sql`s."organizationId" = ${organizationId}`
   ]
 
+  const dateColumn =
+    filters.status === "VOID"
+      ? Prisma.sql`COALESCE(s."voidedAt", s."createdAt")`
+      : Prisma.sql`s."createdAt"`
+
   if (filters.startDate) {
-    candidateConditions.push(Prisma.sql`s."createdAt" >= ${filters.startDate}`)
+    candidateConditions.push(Prisma.sql`${dateColumn} >= ${filters.startDate}`)
   }
   if (filters.endDate) {
-    candidateConditions.push(Prisma.sql`s."createdAt" < ${filters.endDate}`)
+    candidateConditions.push(Prisma.sql`${dateColumn} < ${filters.endDate}`)
   }
   if (filters.status !== "all") {
     candidateConditions.push(Prisma.sql`s."status" = ${filters.status}`)
@@ -100,6 +105,14 @@ export function buildSalesTransactionsSql({
   }
 
   const offset = (page - 1) * pageSize
+  const pageOrderBy =
+    filters.status === "VOID"
+      ? Prisma.sql`COALESCE(fs.voided_at, fs.created_at) DESC, fs.sale_id DESC`
+      : Prisma.sql`fs.created_at DESC, fs.sale_id DESC`
+  const finalOrderBy =
+    filters.status === "VOID"
+      ? Prisma.sql`COALESCE(page_rows.voided_at, page_rows.created_at) DESC, page_rows.sale_id DESC`
+      : Prisma.sql`page_rows.created_at DESC, page_rows.sale_id DESC`
 
   return Prisma.sql`
     WITH candidate_sales AS (
@@ -107,6 +120,7 @@ export function buildSalesTransactionsSql({
         s."id" AS sale_id,
         s."organizationId" AS organization_id,
         s."createdAt" AS created_at,
+        s."voidedAt" AS voided_at,
         s."customerId" AS customer_id,
         c."name" AS customer_name,
         s."orderType" AS order_type,
@@ -144,6 +158,7 @@ export function buildSalesTransactionsSql({
         cs.sale_id,
         cs.organization_id,
         cs.created_at,
+        cs.voided_at,
         cs.customer_name,
         cs.order_type,
         cs.sale_status,
@@ -158,6 +173,7 @@ export function buildSalesTransactionsSql({
       SELECT
         fs.sale_id,
         fs.created_at,
+        fs.voided_at,
         fs.customer_name,
         fs.order_type,
         fs.sale_status,
@@ -187,7 +203,7 @@ export function buildSalesTransactionsSql({
             AND p."status" = 'VOID'
         ), '') AS voided_payment_methods
       FROM filtered_sales fs
-      ORDER BY fs.created_at DESC, fs.sale_id DESC
+      ORDER BY ${pageOrderBy}
       LIMIT ${pageSize} OFFSET ${offset}
     ),
     matching_count AS (
@@ -197,6 +213,7 @@ export function buildSalesTransactionsSql({
     SELECT
       page_rows.sale_id AS id,
       page_rows.created_at AS created_at,
+      page_rows.voided_at AS voided_at,
       page_rows.customer_name AS customer_name,
       page_rows.order_type AS order_type,
       page_rows.sale_status AS sale_status,
@@ -209,6 +226,6 @@ export function buildSalesTransactionsSql({
       matching_count.total_count AS total_count
     FROM matching_count
     LEFT JOIN page_rows ON 1 = 1
-    ORDER BY page_rows.created_at DESC, page_rows.sale_id DESC
+    ORDER BY ${finalOrderBy}
   `
 }

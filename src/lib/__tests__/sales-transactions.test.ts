@@ -10,6 +10,7 @@ const testNow = new Date("2026-10-06T18:00:00.000Z")
 
 type SqlRow = {
   id: string | null
+  voided_at: string | null
   item_count: number | bigint | null
   paid_minor: number | bigint | null
   payment_methods: string | null
@@ -129,7 +130,8 @@ describe("sales transactions SQL", () => {
         "orderType" TEXT NOT NULL,
         "status" TEXT NOT NULL,
         "total" REAL NOT NULL,
-        "currency" TEXT NOT NULL
+        "currency" TEXT NOT NULL,
+        "voidedAt" TEXT
       )
     `
     await prisma.$executeRaw`
@@ -333,5 +335,27 @@ describe("sales transactions SQL", () => {
       expect.arrayContaining(["CARD", "CASH"])
     )
     expect(sale?.voided_payment_methods).toBe("CASH")
+  })
+
+  it("filters and orders voided sales by voidedAt with createdAt fallback", async () => {
+    await prisma.$executeRaw`
+      INSERT INTO "Sale"
+        ("id", "organizationId", "createdAt", "customerId", "orderType", "status", "total", "currency", "voidedAt")
+      VALUES
+        ('void-from-prev-day', 'org-a', '2026-10-03T12:00:00.000Z', NULL, 'DINE_IN', 'VOID', 25, 'MXN', '2026-10-04T18:00:00.000Z'),
+        ('void-later-day', 'org-a', '2026-10-04T12:00:00.000Z', NULL, 'DINE_IN', 'VOID', 30, 'MXN', '2026-10-05T12:00:00.000Z')
+    `
+
+    const oct4Voids = await queryTransactions({
+      search: "status=VOID&range=custom&from=2026-10-04&to=2026-10-04"
+    })
+
+    expect(oct4Voids.totalCount).toBe(2)
+    expect(oct4Voids.rows.map(row => row.id)).toEqual([
+      "void-from-prev-day",
+      "sale-c"
+    ])
+    expect(oct4Voids.rows[0]?.voided_at).toBe("2026-10-04T18:00:00.000Z")
+    expect(oct4Voids.rows[1]?.voided_at).toBeNull()
   })
 })

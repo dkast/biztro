@@ -88,7 +88,9 @@ export function SaleDetailView({ sale }: { sale: SaleDetail }) {
               status={sale.status}
               cancellationPending={sale.cancellationPending}
             />
-            <SalePaymentStatusBadge status={sale.paymentStatus} />
+            {sale.status !== "VOID" && (
+              <SalePaymentStatusBadge status={sale.paymentStatus} />
+            )}
             <Badge
               variant={
                 salesOrderTypeBadgeVariants[sale.orderType] as
@@ -148,20 +150,22 @@ export function SaleDetailView({ sale }: { sale: SaleDetail }) {
                 {formatPrice(sale.total, sale.currency)}
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              <div className="bg-muted rounded-lg p-3">
-                <p className="text-muted-foreground">Pagado</p>
-                <p className="mt-1 font-semibold tabular-nums">
-                  {formatPrice(sale.paidMinor / 100, sale.currency)}
-                </p>
+            {sale.status !== "VOID" && (
+              <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-muted-foreground">Pagado</p>
+                  <p className="mt-1 font-semibold tabular-nums">
+                    {formatPrice(sale.paidMinor / 100, sale.currency)}
+                  </p>
+                </div>
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-muted-foreground">Pendiente</p>
+                  <p className="mt-1 font-semibold tabular-nums">
+                    {formatPrice(sale.balanceMinor / 100, sale.currency)}
+                  </p>
+                </div>
               </div>
-              <div className="bg-muted rounded-lg p-3">
-                <p className="text-muted-foreground">Pendiente</p>
-                <p className="mt-1 font-semibold tabular-nums">
-                  {formatPrice(sale.balanceMinor / 100, sale.currency)}
-                </p>
-              </div>
-            </div>
+            )}
             {sale.customer && (
               <p className="text-muted-foreground mt-3 text-sm">
                 Cliente:{" "}

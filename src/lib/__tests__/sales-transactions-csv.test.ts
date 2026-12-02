@@ -14,6 +14,7 @@ function createTransaction(
   return {
     id: "sale-01",
     createdAt: "2026-10-05T12:00:00.000Z",
+    voidedAt: null,
     customerName: "Café del Día",
     orderType: "DINE_IN",
     status: "COMPLETED",
@@ -107,5 +108,21 @@ describe("sales transaction CSV", () => {
     expect(
       isSalesTransactionExportOverLimit(salesTransactionExportLimit + 1)
     ).toBe(true)
+  })
+
+  it("leaves payment status blank for voided sales", () => {
+    const csv = serializeSalesTransactionsCsv([
+      createTransaction({
+        status: "VOID",
+        paymentStatus: "PENDING"
+      })
+    ])
+    const parsed = Papa.parse<Record<string, string>>(csv.slice(1), {
+      header: true,
+      skipEmptyLines: true
+    })
+
+    expect(parsed.data[0]?.["Estado de venta"]).toBe("Anulada")
+    expect(parsed.data[0]?.["Estado de pago"]).toBe("")
   })
 })
