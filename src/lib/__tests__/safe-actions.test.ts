@@ -3,19 +3,11 @@ import { describe, expect, it, vi } from "vitest"
 import { actionClient } from "@/lib/safe-actions"
 
 const mocks = vi.hoisted(() => ({
-  captureException: vi.fn(),
-  error: vi.fn(),
-  flush: vi.fn()
+  captureException: vi.fn()
 }))
 
 vi.mock("@sentry/nextjs", () => ({
   captureException: mocks.captureException
-}))
-vi.mock("next-axiom", () => ({
-  Logger: class {
-    error = mocks.error
-    flush = mocks.flush
-  }
 }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
 vi.mock("@/lib/session", () => ({ getCurrentUser: vi.fn() }))
@@ -38,7 +30,5 @@ describe("safe action server errors", () => {
     })
     expect(JSON.stringify(result)).not.toContain(error.message)
     expect(mocks.captureException).toHaveBeenCalledWith(error)
-    expect(mocks.error).toHaveBeenCalledWith("Error in safe action", error)
-    expect(mocks.flush).toHaveBeenCalledOnce()
   })
 })

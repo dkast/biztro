@@ -1,5 +1,4 @@
 import * as Sentry from "@sentry/nextjs"
-import { Logger } from "next-axiom"
 import { createSafeActionClient } from "next-safe-action"
 import { redirect } from "next/navigation"
 
@@ -9,9 +8,6 @@ import { getCurrentUser } from "@/lib/session"
 export const actionClient = createSafeActionClient({
   handleServerError(e) {
     Sentry.captureException(e)
-    const log = new Logger()
-    log.error("Error in safe action", e)
-    log.flush()
     return "No se pudo completar la operación. Inténtalo de nuevo."
   }
 })

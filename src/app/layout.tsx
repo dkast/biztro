@@ -9,8 +9,6 @@ import "../../styles/globals.css"
 import "../../styles/gradient-blur.css"
 
 import Spinner from "@/components/ui/spinner"
-// import { AxiomWebVitals } from "next-axiom"
-
 import Providers from "@/app/providers"
 
 export const metadata: Metadata = {
@@ -62,7 +60,6 @@ export default function RootLayout({
       suppressHydrationWarning
       lang="es-MX"
     >
-      {/* <AxiomWebVitals /> */}
       <body
         className="bg-taupe-100 text-taupe-950 dark:bg-taupe-950/95
           dark:text-taupe-50"

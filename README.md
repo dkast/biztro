@@ -48,7 +48,7 @@ content, media management, subscriptions and a lightweight sales module.
   translations
 - Cloudflare R2/S3-compatible storage for uploads
 - Stripe + better-auth Stripe plugin for subscriptions
-- PostHog, Sentry and next-axiom for analytics, monitoring and logging
+- PostHog and Sentry for analytics, monitoring and logging
 
 ## Useful files
 
