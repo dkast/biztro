@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Controller,
   useFieldArray,
@@ -31,6 +31,7 @@ import { type z } from "zod/v4"
 import { EmptyImageField } from "@/components/dashboard/empty-image-field"
 import { ImageField } from "@/components/dashboard/image-field"
 import { MenuSyncDialog } from "@/components/dashboard/menu-sync-dialog"
+import { usePanelCloseGuard } from "@/components/dashboard/page-panel"
 import { useProGuard } from "@/components/dashboard/upgrade-dialog"
 import {
   Combobox,
@@ -61,8 +62,18 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 // legacy Form helpers removed in favor of Field primitives
 import {
   Empty,
@@ -327,6 +338,7 @@ export default function ItemForm({
   })
   const [searchCategory, setSearchCategory] = useState<string>("")
   const [openVariant, setOpenVariant] = useState<boolean>(false)
+  const [discardOpen, setDiscardOpen] = useState<boolean>(false)
   const [activeTab, setActiveTab] = useState<FormTab>("details")
   const [selectedLocale, setSelectedLocale] = useState<
     SupportedLocaleCode | ""
@@ -339,6 +351,8 @@ export default function ItemForm({
 
     return itemLocale ?? variantLocale ?? ""
   })
+  // Variants are persisted on their own, so pending edits are saved first.
+  const variantIntentRef = useRef<"idle" | "queued" | "saving">("idle")
   const [syncPrompt, setSyncPrompt] = useState({
     open: false,
     organizationId: item?.organizationId ?? "",
@@ -778,11 +792,26 @@ export default function ItemForm({
 
   const handleOpenVariant = () => {
     if (form.formState.isDirty) {
-      toast("Guarda los cambios antes de agregar una variante")
+      variantIntentRef.current = "queued"
+      void form.handleSubmit(onSubmit, onInvalidSubmit)()
       return
     }
     setOpenVariant(true)
   }
+
+  const handleClose = () => {
+    if (form.formState.isDirty) {
+      setDiscardOpen(true)
+      return
+    }
+    router.back()
+  }
+
+  usePanelCloseGuard(() => {
+    if (!form.formState.isDirty) return false
+    setDiscardOpen(true)
+    return true
+  })
 
   const handleTranslateMissingContent = () => {
     if (!activeLocale) {
@@ -854,6 +883,9 @@ export default function ItemForm({
 
   const { execute, status, reset } = useAction(updateItem, {
     onSuccess: ({ data }) => {
+      const shouldOpenVariant = variantIntentRef.current === "saving"
+      variantIntentRef.current = "idle"
+
       if (data?.success) {
         const syncMeta = data.success.sync
         toast.success("Producto actualizado")
@@ -876,6 +908,8 @@ export default function ItemForm({
         form.reset(form.getValues())
 
         router.refresh()
+
+        if (shouldOpenVariant) setOpenVariant(true)
       } else if (data?.failure.reason) {
         toast.error(data?.failure.reason)
       }
@@ -883,11 +917,15 @@ export default function ItemForm({
       reset()
     },
     onError: () => {
+      variantIntentRef.current = "idle"
       toast.error("No se pudo actualizar el producto")
     }
   })
 
   const onSubmit = (data: z.infer<typeof menuItemFormSchema>) => {
+    const shouldOpenVariant = variantIntentRef.current === "queued"
+    variantIntentRef.current = "idle"
+
     form.clearErrors("translations")
     form.clearErrors("variants")
 
@@ -1016,12 +1054,14 @@ export default function ItemForm({
         : undefined
     }
 
+    if (shouldOpenVariant) variantIntentRef.current = "saving"
     execute(payload)
   }
 
   const onInvalidSubmit = (
     errors: FieldErrors<z.infer<typeof menuItemFormSchema>>
   ) => {
+    variantIntentRef.current = "idle"
     const issues = collectValidationIssues(errors, getTabForIssuePath)
     const firstIssue = issues[0]
 
@@ -1115,6 +1155,11 @@ export default function ItemForm({
                         {getIssueLabel(issue.path)}: {issue.message}
                       </li>
                     ))}
+                    {validationIssues.length > 5 && (
+                      <li className="list-none">
+                        y {validationIssues.length - 5} más
+                      </li>
+                    )}
                   </ul>
                 </div>
               </AlertDescription>
@@ -1149,10 +1194,16 @@ export default function ItemForm({
                   </TabsList>
                   {form.formState.isDirty && (
                     <span
-                      aria-label="Cambios sin guardar"
-                      title="Cambios sin guardar"
-                      className="size-2 rounded-full bg-yellow-500"
-                    />
+                      role="status"
+                      className="text-muted-foreground flex items-center gap-1.5
+                        text-xs font-medium"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full bg-yellow-500"
+                      />
+                      Cambios sin guardar
+                    </span>
                   )}
                   {form.formState.submitCount > 0 &&
                     validationIssues.length > 0 && (
@@ -1168,7 +1219,7 @@ export default function ItemForm({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    onClick={() => router.back()}
+                    onClick={handleClose}
                   >
                     Cerrar
                   </Button>
@@ -1405,11 +1456,20 @@ export default function ItemForm({
                           type="button"
                           variant="outline"
                           onClick={handleOpenVariant}
+                          disabled={status === "executing"}
                           className="w-full gap-1"
                         >
                           <PlusCircle className="size-3.5" />
-                          Crear variante
+                          {form.formState.isDirty
+                            ? "Guardar y crear variante"
+                            : "Crear variante"}
                         </Button>
+                        {form.formState.isDirty && (
+                          <FieldDescription className="text-pretty">
+                            Los cambios pendientes se guardarán antes de crear
+                            la variante.
+                          </FieldDescription>
+                        )}
                       </FieldGroup>
                     </FieldSet>
                   </section>
@@ -1438,7 +1498,9 @@ export default function ItemForm({
                                   type="Categoría"
                                   value={field.value}
                                   onValueChange={(val: string) => {
-                                    form.setValue("categoryId", val)
+                                    form.setValue("categoryId", val, {
+                                      shouldDirty: true
+                                    })
                                   }}
                                 >
                                   <ComboboxTrigger className="w-full min-w-0" />
@@ -1486,7 +1548,9 @@ export default function ItemForm({
                                   size="icon"
                                   aria-label="Limpiar categoría"
                                   onClick={() => {
-                                    form.setValue("categoryId", "")
+                                    form.setValue("categoryId", "", {
+                                      shouldDirty: true
+                                    })
                                   }}
                                 >
                                   <X className="size-4" />
@@ -1523,17 +1587,23 @@ export default function ItemForm({
                             <Tags
                               value={field.value}
                               setValue={(v: string) =>
-                                form.setValue("allergens", v)
+                                form.setValue("allergens", v, {
+                                  shouldDirty: true
+                                })
                               }
                             >
                               <TagsTrigger placeholder="Buscar alérgenos o indicadores">
                                 {values.map(val => (
                                   <TagsValue
-                                    variant="indigo"
+                                    variant="blue"
                                     key={val}
                                     onRemove={() => {
                                       const next = values.filter(v => v !== val)
-                                      form.setValue("allergens", next.join(","))
+                                      form.setValue(
+                                        "allergens",
+                                        next.join(","),
+                                        { shouldDirty: true }
+                                      )
                                     }}
                                   >
                                     {Allergens.find(a => a.value === val)
@@ -1555,7 +1625,8 @@ export default function ItemForm({
                                           )
                                           form.setValue(
                                             "allergens",
-                                            next.join(",")
+                                            next.join(","),
+                                            { shouldDirty: true }
                                           )
                                         }}
                                       >
@@ -1612,8 +1683,6 @@ export default function ItemForm({
                                 size="sm"
                                 onClick={handleTranslateMissingContent}
                                 disabled={translateItemStatus === "executing"}
-                                className="bg-linear-65/oklch from-orange-500
-                                  to-indigo-500"
                               >
                                 {translateItemStatus === "executing" ? (
                                   <Ring className="mr-2" size={16} />
@@ -1715,7 +1784,7 @@ export default function ItemForm({
 
                             <div className="flex flex-wrap gap-2">
                               {shouldShowVariantTranslationSection && (
-                                <Badge variant="indigo">
+                                <Badge variant="secondary">
                                   {activeVariantTranslationCount} variantes
                                   editables
                                 </Badge>
@@ -1834,7 +1903,7 @@ export default function ItemForm({
                               </FieldDescription>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                              <Badge variant="indigo">
+                              <Badge variant="secondary">
                                 {activeVariantTranslationCount} editables
                               </Badge>
                               {inactiveVariantTranslationCount > 0 && (
@@ -2027,6 +2096,31 @@ export default function ItemForm({
         open={openVariant}
         setOpen={setOpenVariant}
       />
+      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Descartar los cambios?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Los cambios de este producto no se han guardado y se perderán si
+              cierras ahora.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Seguir editando</AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(buttonVariants({ variant: "destructive" }))}
+              onClick={() => {
+                // Activity keeps this tree mounted, so drop edits before leaving
+                form.reset()
+                setDiscardOpen(false)
+                router.back()
+              }}
+            >
+              Descartar cambios
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {proGuardDialog}
       {/* <DevTool control={form.control} /> */}
     </div>
