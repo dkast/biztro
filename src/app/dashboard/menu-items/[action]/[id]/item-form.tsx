@@ -379,6 +379,11 @@ export default function ItemForm({
     control: form.control,
     name: "variants"
   })
+  const sourceName = useWatch({ control: form.control, name: "name" })
+  const sourceDescription = useWatch({
+    control: form.control,
+    name: "description"
+  })
 
   const availableTranslations = translations ?? []
   const availableLocales = Array.from(
@@ -1241,16 +1246,15 @@ export default function ItemForm({
 
             <TabsContent value="details" className="mt-0">
               <div className="space-y-6">
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
+                <section>
                   <div
                     className="grid gap-6
                       @min-[38rem]/item-main:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.85fr)]"
                   >
-                    <FieldSet>
-                      <FieldLegend>Detalles del producto</FieldLegend>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">
+                        Detalles del producto
+                      </FieldLegend>
                       <FieldDescription className="text-pretty">
                         Nombre y descripción base.
                       </FieldDescription>
@@ -1302,8 +1306,10 @@ export default function ItemForm({
                       </FieldGroup>
                     </FieldSet>
 
-                    <FieldSet>
-                      <FieldLegend>Imagen del producto</FieldLegend>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">
+                        Imagen del producto
+                      </FieldLegend>
                       <FieldDescription className="text-pretty">
                         Imagen usada en el catálogo y el menú.
                       </FieldDescription>
@@ -1334,12 +1340,11 @@ export default function ItemForm({
                   </div>
                 </section>
 
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
-                  <FieldSet>
-                    <FieldLegend>Disponibilidad y visibilidad</FieldLegend>
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">
+                      Disponibilidad y visibilidad
+                    </FieldLegend>
                     <FieldDescription className="text-pretty">
                       Estado, moneda y visibilidad del producto.
                     </FieldDescription>
@@ -1438,15 +1443,12 @@ export default function ItemForm({
                 </section>
 
                 <div
-                  className="grid gap-6
+                  className="border-border grid gap-6 border-t pt-6
                     @min-[38rem]/item-main:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
                 >
-                  <section
-                    className="border-border bg-background rounded-2xl border
-                      px-5 py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                  >
-                    <FieldSet>
-                      <FieldLegend>Variantes</FieldLegend>
+                  <section>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">Variantes</FieldLegend>
                       <FieldDescription className="text-pretty">
                         Opciones como tamaño o presentación.
                       </FieldDescription>
@@ -1474,12 +1476,9 @@ export default function ItemForm({
                     </FieldSet>
                   </section>
 
-                  <section
-                    className="border-border bg-background rounded-2xl border
-                      px-5 py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                  >
-                    <FieldSet>
-                      <FieldLegend>Categoría</FieldLegend>
+                  <section>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">Categoría</FieldLegend>
                       <FieldDescription className="text-pretty">
                         Agrupa este producto dentro del menú.
                       </FieldDescription>
@@ -1564,12 +1563,11 @@ export default function ItemForm({
                   </section>
                 </div>
 
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
-                  <FieldSet>
-                    <FieldLegend>Alérgenos e indicadores</FieldLegend>
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">
+                      Alérgenos e indicadores
+                    </FieldLegend>
                     <FieldDescription className="text-pretty">
                       Marca alergias o atributos especiales.
                     </FieldDescription>
@@ -1650,82 +1648,25 @@ export default function ItemForm({
             </TabsContent>
 
             <TabsContent value="translations" className="mt-0">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <h2 className="text-base font-medium">
-                    Traducciones disponibles
-                  </h2>
-                  <FieldDescription className="text-pretty">
-                    Edita los idiomas ya creados.
-                  </FieldDescription>
-                </div>
+              <div className="space-y-6">
                 {availableLocales.length > 0 ? (
-                  <>
-                    {hasMissingTranslationsForActiveLocale && (
-                      <Alert variant="warning">
-                        <Sparkles className="size-4" />
-                        <AlertTitle>
-                          Faltan traducciones en {activeLocaleLabel}
-                        </AlertTitle>
-                        <AlertDescription>
-                          <div className="flex flex-col gap-3 text-sm">
-                            <p className="text-pretty">
-                              {hasMissingItemTranslation &&
-                              inactiveVariantTranslationCount > 0
-                                ? `Aun no existe el texto del producto ni ${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"} en ${activeLocaleLabel}.`
-                                : hasMissingItemTranslation
-                                  ? `Aun no existe el texto del producto en ${activeLocaleLabel}.`
-                                  : `Aun faltan ${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"} por traducir en ${activeLocaleLabel}.`}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleTranslateMissingContent}
-                                disabled={translateItemStatus === "executing"}
+                  <FieldGroup className="gap-6">
+                    <section>
+                      <FieldSet className="gap-4">
+                        <FieldLegend className="mb-4">Idioma</FieldLegend>
+                        <FieldDescription className="text-pretty">
+                          Elige el idioma que quieres revisar.
+                        </FieldDescription>
+                        <div className="flex flex-col gap-4">
+                          <div
+                            className="flex flex-col gap-3 sm:flex-row
+                              sm:items-end sm:justify-between"
+                          >
+                            <Field className="sm:max-w-xs">
+                              <FieldLabel
+                                htmlFor="translation-locale"
+                                className="sr-only"
                               >
-                                {translateItemStatus === "executing" ? (
-                                  <Ring className="mr-2" size={16} />
-                                ) : (
-                                  <Sparkles className="mr-2 size-4 fill-current" />
-                                )}
-                                <TextMorph>
-                                  {translateItemStatus === "executing"
-                                    ? "Traduciendo"
-                                    : "Traducir con IA"}
-                                </TextMorph>
-                              </Button>
-                              {!isPro && (
-                                <Badge variant="outline">
-                                  Disponible en Pro
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </AlertDescription>
-                      </Alert>
-                    )}
-
-                    <FieldGroup className="gap-6">
-                      <div
-                        className="grid gap-6
-                          @min-[38rem]/item-main:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
-                      >
-                        <section
-                          className="border-border bg-muted/20 rounded-xl border
-                            p-4"
-                        >
-                          <div className="space-y-2">
-                            <h3 className="text-base font-medium">
-                              Idioma activo
-                            </h3>
-                            <FieldDescription className="text-pretty">
-                              Selecciona el idioma que quieres revisar.
-                            </FieldDescription>
-                          </div>
-                          <FieldGroup>
-                            <Field>
-                              <FieldLabel htmlFor="translation-locale">
                                 Idioma
                               </FieldLabel>
                               <Select
@@ -1750,196 +1691,230 @@ export default function ItemForm({
                                         value={localeOption.locale}
                                       >
                                         <span
-                                          className="flex w-full items-center
-                                            justify-between gap-3"
+                                          className="flex items-center gap-2"
                                         >
-                                          <span
-                                            className="flex items-center gap-2"
-                                          >
-                                            <LanguageFlag
-                                              locale={localeOption.locale}
-                                            />
-                                            <span>{localeOption.label}</span>
-                                          </span>
-                                          <span
-                                            className="text-muted-foreground
-                                              text-xs"
-                                          >
-                                            {localeOption.hasItemTranslation
-                                              ? "Producto"
-                                              : "Sin producto"}
-                                            {` · ${localeOption.translatedVariantsCount} variantes`}
-                                          </span>
+                                          <LanguageFlag
+                                            locale={localeOption.locale}
+                                          />
+                                          <span>{localeOption.label}</span>
                                         </span>
                                       </SelectItem>
                                     ))}
                                   </SelectGroup>
                                 </SelectContent>
                               </Select>
-                              <FieldDescription className="text-pretty">
-                                Los nuevos idiomas se agregan desde traducciones
-                                del menú.
-                              </FieldDescription>
                             </Field>
-
-                            <div className="flex flex-wrap gap-2">
-                              {shouldShowVariantTranslationSection && (
-                                <Badge variant="secondary">
-                                  {activeVariantTranslationCount} variantes
-                                  editables
-                                </Badge>
-                              )}
-                              {shouldShowVariantTranslationSection &&
-                                inactiveVariantTranslationCount > 0 && (
-                                  <Badge variant="outline">
-                                    {inactiveVariantTranslationCount} sin
-                                    traducción aquí
-                                  </Badge>
-                                )}
-                            </div>
-                          </FieldGroup>
-                        </section>
-
-                        <section className="border-border rounded-xl border p-4">
-                          <div className="space-y-2">
-                            <h3 className="text-base font-medium">
-                              Texto del producto
-                            </h3>
-                            <FieldDescription className="text-pretty">
-                              Texto visible en{" "}
-                              {activeLocaleLabel || "este idioma"}.
-                            </FieldDescription>
+                            <Button asChild variant="outline" size="sm">
+                              <Link href="/dashboard/menu-items/translations">
+                                <PlusCircle data-icon="inline-start" />
+                                Agregar idioma
+                              </Link>
+                            </Button>
                           </div>
-                          {selectedTranslationIndex >= 0 ? (
-                            <FieldGroup
-                              key={`product-translation-${activeLocale}`}
+
+                          {hasMissingTranslationsForActiveLocale ? (
+                            <div
+                              className="flex flex-col gap-3 sm:flex-row
+                                sm:items-center sm:justify-between"
                             >
-                              <Controller
-                                name={
-                                  `translations.${selectedTranslationIndex}.name` as const
-                                }
-                                control={form.control}
-                                render={({ field, fieldState }) => (
-                                  <Field
-                                    data-invalid={
-                                      fieldState.invalid || undefined
-                                    }
-                                  >
-                                    <FieldLabel htmlFor={field.name}>
-                                      Título traducido
-                                    </FieldLabel>
-                                    <Input
-                                      {...field}
-                                      id={field.name}
-                                      aria-invalid={
-                                        fieldState.invalid || undefined
-                                      }
-                                      placeholder={`Nombre en ${activeLocaleLabel}`}
+                              <div className="space-y-1">
+                                <p
+                                  className="flex items-center gap-2 text-sm
+                                    font-medium"
+                                >
+                                  <TriangleAlert
+                                    className="size-4 text-yellow-600"
+                                    aria-hidden="true"
+                                  />
+                                  Faltan traducciones en {activeLocaleLabel}
+                                </p>
+                                <FieldDescription className="text-pretty">
+                                  {[
+                                    hasMissingItemTranslation
+                                      ? "el producto"
+                                      : null,
+                                    inactiveVariantTranslationCount > 0
+                                      ? `${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"}`
+                                      : null
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" y ")}
+                                  {form.formState.isDirty
+                                    ? ". Guarda los cambios para generar con IA."
+                                    : "."}
+                                </FieldDescription>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                {!isPro && <Badge variant="outline">Pro</Badge>}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={handleTranslateMissingContent}
+                                  disabled={
+                                    translateItemStatus === "executing" ||
+                                    form.formState.isDirty
+                                  }
+                                >
+                                  {translateItemStatus === "executing" ? (
+                                    <Ring className="mr-2" size={16} />
+                                  ) : (
+                                    <Sparkles
+                                      className="mr-2 size-4 fill-current"
                                     />
-                                    {fieldState.invalid && (
-                                      <FieldError errors={[fieldState.error]} />
-                                    )}
-                                  </Field>
-                                )}
-                              />
-                              <Controller
-                                name={
-                                  `translations.${selectedTranslationIndex}.description` as const
-                                }
-                                control={form.control}
-                                render={({ field, fieldState }) => (
-                                  <Field
-                                    data-invalid={
-                                      fieldState.invalid || undefined
-                                    }
-                                  >
-                                    <FieldLabel htmlFor={field.name}>
-                                      Descripción traducida
-                                    </FieldLabel>
-                                    <Textarea
-                                      {...field}
-                                      id={field.name}
-                                      value={field.value ?? ""}
-                                      aria-invalid={
-                                        fieldState.invalid || undefined
-                                      }
-                                      placeholder={`Descripción en ${activeLocaleLabel}`}
-                                    />
-                                    {fieldState.invalid && (
-                                      <FieldError errors={[fieldState.error]} />
-                                    )}
-                                  </Field>
-                                )}
-                              />
-                            </FieldGroup>
+                                  )}
+                                  <TextMorph>
+                                    {translateItemStatus === "executing"
+                                      ? "Traduciendo"
+                                      : `Traducir a ${activeLocaleLabel} con IA`}
+                                  </TextMorph>
+                                </Button>
+                              </div>
+                            </div>
                           ) : (
-                            <Alert>
-                              <Languages className="size-4" />
-                              <AlertTitle>
-                                Sin traducción del producto
-                              </AlertTitle>
-                              <AlertDescription>
-                                Este idioma todavía no tiene texto para este
-                                producto.
-                              </AlertDescription>
-                            </Alert>
-                          )}
-                        </section>
-                      </div>
-
-                      {shouldShowVariantTranslationSection && (
-                        <section className="border-border rounded-xl border p-4">
-                          <div
-                            className="flex flex-col gap-3
-                              @3xl/item-main:flex-row @3xl/item-main:items-start
-                              @3xl/item-main:justify-between"
-                          >
-                            <div className="flex flex-col gap-1">
-                              <h3 className="text-base font-medium">
-                                Traducciones de variantes
-                              </h3>
-                              <FieldDescription className="text-pretty">
-                                Variantes editables en este idioma.
-                              </FieldDescription>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              <Badge variant="secondary">
-                                {activeVariantTranslationCount} editables
-                              </Badge>
-                              {inactiveVariantTranslationCount > 0 && (
-                                <Badge variant="outline">
-                                  {inactiveVariantTranslationCount} pendientes
-                                  en otro idioma
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          {variantTranslationEntries.length > 0 ? (
-                            <Accordion
-                              type="multiple"
-                              className="border-border bg-background rounded-xl
-                                border px-4"
+                            <p
+                              className="text-muted-foreground flex items-center
+                                gap-2 text-sm"
                             >
+                              <Check className="size-4" aria-hidden="true" />
+                              Todo está traducido en {activeLocaleLabel}
+                            </p>
+                          )}
+                        </div>
+                      </FieldSet>
+                    </section>
+
+                    <section className="border-border border-t pt-6">
+                      <FieldSet>
+                        <FieldLegend>
+                          Producto en {activeLocaleLabel || "este idioma"}
+                        </FieldLegend>
+                        {selectedTranslationIndex >= 0 ? (
+                          <FieldGroup
+                            key={`product-translation-${activeLocale}`}
+                          >
+                            <Controller
+                              name={
+                                `translations.${selectedTranslationIndex}.name` as const
+                              }
+                              control={form.control}
+                              render={({ field, fieldState }) => (
+                                <Field
+                                  data-invalid={fieldState.invalid || undefined}
+                                >
+                                  <FieldLabel htmlFor={field.name}>
+                                    Nombre
+                                  </FieldLabel>
+                                  <Input
+                                    {...field}
+                                    id={field.name}
+                                    aria-invalid={
+                                      fieldState.invalid || undefined
+                                    }
+                                    placeholder={`Nombre en ${activeLocaleLabel}`}
+                                  />
+                                  <FieldDescription className="text-pretty">
+                                    Original: {sourceName || "Sin nombre"}
+                                  </FieldDescription>
+                                  {fieldState.invalid && (
+                                    <FieldError errors={[fieldState.error]} />
+                                  )}
+                                </Field>
+                              )}
+                            />
+                            <Controller
+                              name={
+                                `translations.${selectedTranslationIndex}.description` as const
+                              }
+                              control={form.control}
+                              render={({ field, fieldState }) => (
+                                <Field
+                                  data-invalid={fieldState.invalid || undefined}
+                                >
+                                  <FieldLabel htmlFor={field.name}>
+                                    Descripción
+                                  </FieldLabel>
+                                  <Textarea
+                                    {...field}
+                                    id={field.name}
+                                    value={field.value ?? ""}
+                                    aria-invalid={
+                                      fieldState.invalid || undefined
+                                    }
+                                    placeholder={`Descripción en ${activeLocaleLabel}`}
+                                  />
+                                  {sourceDescription && (
+                                    <FieldDescription className="text-pretty">
+                                      Original: {sourceDescription}
+                                    </FieldDescription>
+                                  )}
+                                  {fieldState.invalid && (
+                                    <FieldError errors={[fieldState.error]} />
+                                  )}
+                                </Field>
+                              )}
+                            />
+                          </FieldGroup>
+                        ) : (
+                          <Alert>
+                            <Languages className="size-4" />
+                            <AlertTitle>Sin traducción del producto</AlertTitle>
+                            <AlertDescription>
+                              Genera la traducción con IA o agrégala desde
+                              traducciones del menú.
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                      </FieldSet>
+                    </section>
+
+                    {shouldShowVariantTranslationSection && (
+                      <section className="border-border border-t pt-6">
+                        <FieldSet>
+                          <FieldLegend>
+                            Variantes en {activeLocaleLabel || "este idioma"}
+                          </FieldLegend>
+                          {variantTranslationEntries.length > 0 ? (
+                            <Accordion type="multiple">
                               {variantTranslationEntries.map(entry => {
+                                const sourceVariantName =
+                                  variants?.[entry.variantIndex]?.name
+                                const isFilled =
+                                  hasMeaningfulTranslationContent(
+                                    variants?.[entry.variantIndex]
+                                      ?.translations?.[entry.translationIndex]
+                                  )
+
                                 return (
                                   <AccordionItem
                                     key={`${entry.variantIndex}-${entry.translationIndex}`}
                                     value={`${entry.variantIndex}-${entry.translationIndex}`}
-                                    className="px-1"
                                   >
                                     <AccordionTrigger
                                       className="gap-4 hover:no-underline"
                                     >
-                                      <div className="min-w-0 flex-1">
-                                        <div
-                                          className="flex flex-wrap items-center
-                                            gap-2"
+                                      <span
+                                        className="flex min-w-0 flex-1
+                                          items-center gap-2"
+                                      >
+                                        <span
+                                          aria-hidden="true"
+                                          className={cn(
+                                            "size-2 shrink-0 rounded-full",
+                                            isFilled
+                                              ? "bg-green-500"
+                                              : "bg-yellow-500"
+                                          )}
+                                        />
+                                        <span className="font-medium">
+                                          {entry.variantName}
+                                        </span>
+                                        <span
+                                          className="text-muted-foreground
+                                            text-xs font-normal"
                                         >
-                                          <span className="font-medium">
-                                            {entry.variantName}
-                                          </span>
-                                        </div>
-                                      </div>
+                                          {isFilled ? "Traducida" : "Pendiente"}
+                                        </span>
+                                      </span>
                                     </AccordionTrigger>
                                     <AccordionContent>
                                       <FieldGroup>
@@ -1955,7 +1930,7 @@ export default function ItemForm({
                                               }
                                             >
                                               <FieldLabel htmlFor={field.name}>
-                                                Nombre de la variante
+                                                Nombre
                                               </FieldLabel>
                                               <Input
                                                 {...field}
@@ -1966,6 +1941,11 @@ export default function ItemForm({
                                                 }
                                                 placeholder={`Nombre en ${activeLocaleLabel}`}
                                               />
+                                              {sourceVariantName && (
+                                                <FieldDescription>
+                                                  Original: {sourceVariantName}
+                                                </FieldDescription>
+                                              )}
                                               {fieldState.invalid && (
                                                 <FieldError
                                                   errors={[fieldState.error]}
@@ -1987,15 +1967,15 @@ export default function ItemForm({
                                 Sin traducciones de variantes
                               </AlertTitle>
                               <AlertDescription>
-                                No hay variantes editables en
+                                Las variantes aparecerán aquí cuando existan en
                                 {` ${activeLocaleLabel || "este idioma"}`}.
                               </AlertDescription>
                             </Alert>
                           )}
-                        </section>
-                      )}
-                    </FieldGroup>
-                  </>
+                        </FieldSet>
+                      </section>
+                    )}
+                  </FieldGroup>
                 ) : (
                   <Empty
                     className="border-border bg-muted/20 items-start rounded-xl
@@ -2006,7 +1986,7 @@ export default function ItemForm({
                         <Languages />
                       </EmptyMedia>
                       <EmptyTitle className="text-balance">
-                        Sin traducciones para editar
+                        Aún no hay idiomas
                       </EmptyTitle>
                       <EmptyDescription className="text-pretty">
                         Agrega un idioma en traducciones del menú para editarlo
@@ -2017,7 +1997,7 @@ export default function ItemForm({
                       <Button asChild variant="outline">
                         <Link href="/dashboard/menu-items/translations">
                           <Languages data-icon="inline-start" />
-                          Administrar traducciones
+                          Agregar idioma
                         </Link>
                       </Button>
                     </EmptyContent>
