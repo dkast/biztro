@@ -85,7 +85,6 @@ import {
 } from "@/components/ui/empty"
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -267,30 +266,6 @@ function getTabForIssuePath(path: string): FormTab {
     : "details"
 }
 
-function getMenuItemStatusMeta(status: MenuItemStatus) {
-  switch (status) {
-    case MenuItemStatus.ACTIVE:
-      return {
-        label: "Activo",
-        variant: "green",
-        description: "Visible para mostrarse en los menús activos."
-      } as const
-    case MenuItemStatus.ARCHIVED:
-      return {
-        label: "Archivado",
-        variant: "secondary",
-        description: "Fuera de circulación, pero conservado para referencia."
-      } as const
-    case MenuItemStatus.DRAFT:
-    default:
-      return {
-        label: "Borrador",
-        variant: "violet",
-        description: "Todavía no se muestra a clientes hasta publicarlo."
-      } as const
-  }
-}
-
 export default function ItemForm({
   item,
   // categories,
@@ -362,14 +337,6 @@ export default function ItemForm({
   const { fields } = useFieldArray({
     control: form.control,
     name: "variants"
-  })
-  const currentStatus = useWatch({
-    control: form.control,
-    name: "status"
-  })
-  const currentCategoryId = useWatch({
-    control: form.control,
-    name: "categoryId"
   })
   const translations = useWatch({
     control: form.control,
@@ -452,7 +419,6 @@ export default function ItemForm({
   )
   const activeLocaleLabel =
     activeLocaleSummary?.label ?? getLocaleLabel(activeLocale)
-  const activeVariantTranslationCount = variantTranslationEntries.length
   const hasMissingItemTranslation =
     Boolean(activeLocale) &&
     !hasMeaningfulTranslationContent(activeItemTranslation)
@@ -587,12 +553,6 @@ export default function ItemForm({
   })
 
   const categoryList = categories as Array<{ id: string; name: string }>
-  const statusMeta = getMenuItemStatusMeta(
-    (currentStatus ?? MenuItemStatus.DRAFT) as MenuItemStatus
-  )
-  const selectedCategoryName =
-    categoryList.find(category => category.id === currentCategoryId)?.name ??
-    "Sin categoría"
 
   const title = `${action === "new" ? "Crear" : "Editar"} Producto`
 
@@ -1132,14 +1092,14 @@ export default function ItemForm({
   }
 
   return (
-    <div className="@container/item-form pb-20">
+    <div className="mx-auto w-full max-w-4xl">
       <form
         onSubmit={form.handleSubmit(onSubmit, onInvalidSubmit)}
-        className="grid gap-6 @3xl/item-form:grid-cols-[minmax(0,1fr)_18rem]"
+        className="flex flex-col gap-8"
       >
         <div className="@container/item-main min-w-0 space-y-6">
           <h1
-            className="px-1 text-xl font-semibold tracking-tight text-balance
+            className="text-xl font-semibold tracking-tight text-balance
               @min-[40rem]/item-main:text-2xl"
           >
             {title}
@@ -1176,73 +1136,17 @@ export default function ItemForm({
             onValueChange={value => setActiveTab(value as FormTab)}
             className="space-y-6"
           >
-            <div
-              className="border-border bg-background sticky top-18 z-10
-                rounded-2xl border px-4 py-3 shadow-xs group-[.is-dialog]:top-0
-                @min-[40rem]/item-main:px-5"
+            <TabsList
+              className="bg-muted/40 grid w-full grid-cols-2 rounded-xl p-1
+                sm:w-fit"
             >
-              <div
-                className="flex flex-col gap-3 @2xl/item-main:flex-row
-                  @2xl/item-main:items-center @2xl/item-main:justify-between"
-              >
-                <div className="flex items-center gap-2">
-                  <TabsList
-                    className="bg-muted/40 grid w-full grid-cols-2 rounded-xl
-                      p-1 sm:w-fit"
-                  >
-                    <TabsTrigger value="details" className="rounded-lg">
-                      Detalles
-                    </TabsTrigger>
-                    <TabsTrigger value="translations" className="rounded-lg">
-                      Traducciones
-                    </TabsTrigger>
-                  </TabsList>
-                  {form.formState.isDirty && (
-                    <span
-                      role="status"
-                      className="text-muted-foreground flex items-center gap-1.5
-                        text-xs font-medium"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="size-2 rounded-full bg-yellow-500"
-                      />
-                      Cambios sin guardar
-                    </span>
-                  )}
-                  {form.formState.submitCount > 0 &&
-                    validationIssues.length > 0 && (
-                      <Badge variant="destructive">
-                        {validationIssues.length} pendiente
-                        {validationIssues.length === 1 ? "" : "s"}
-                      </Badge>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleClose}
-                  >
-                    Cerrar
-                  </Button>
-                  <Button
-                    disabled={status === "executing"}
-                    size="sm"
-                    type="submit"
-                  >
-                    {status === "executing" && (
-                      <Ring className="mr-2" size={16} />
-                    )}
-                    <TextMorph>
-                      {status === "executing" ? "Guardando" : "Guardar"}
-                    </TextMorph>
-                  </Button>
-                </div>
-              </div>
-            </div>
+              <TabsTrigger value="details" className="rounded-lg">
+                Detalles
+              </TabsTrigger>
+              <TabsTrigger value="translations" className="rounded-lg">
+                Traducciones
+              </TabsTrigger>
+            </TabsList>
 
             <TabsContent value="details" className="mt-0">
               <div className="space-y-6">
@@ -1258,7 +1162,7 @@ export default function ItemForm({
                       <FieldDescription className="text-pretty">
                         Nombre y descripción base.
                       </FieldDescription>
-                      <FieldGroup>
+                      <FieldGroup className="flex-1">
                         <Controller
                           name="name"
                           control={form.control}
@@ -1287,6 +1191,7 @@ export default function ItemForm({
                           render={({ field, fieldState }) => (
                             <Field
                               data-invalid={fieldState.invalid || undefined}
+                              className="flex-1"
                             >
                               <FieldLabel htmlFor={field.name}>
                                 Descripción
@@ -1294,6 +1199,7 @@ export default function ItemForm({
                               <Textarea
                                 {...field}
                                 id={field.name}
+                                className="min-h-24 flex-1"
                                 aria-invalid={fieldState.invalid || undefined}
                                 placeholder="Agrega una descripción. Describe detalles como ingredientes, sabor, etc."
                               />
@@ -1313,9 +1219,10 @@ export default function ItemForm({
                       <FieldDescription className="text-pretty">
                         Imagen usada en el catálogo y el menú.
                       </FieldDescription>
-                      <div className="h-full min-h-64">
+                      <div className="flex min-h-56 flex-1 flex-col">
                         {item?.image ? (
                           <ImageField
+                            className="h-auto flex-1"
                             src={item.image}
                             organizationId={item.organizationId}
                             imageType={ImageType.MENUITEM}
@@ -1326,7 +1233,7 @@ export default function ItemForm({
                           />
                         ) : (
                           <EmptyImageField
-                            className="h-full"
+                            className="flex-1"
                             organizationId={item.organizationId}
                             imageType={ImageType.MENUITEM}
                             objectId={item.id}
@@ -1346,29 +1253,25 @@ export default function ItemForm({
                       Disponibilidad y visibilidad
                     </FieldLegend>
                     <FieldDescription className="text-pretty">
-                      Estado, moneda y visibilidad del producto.
+                      Estado, categoría, moneda y visibilidad del producto.
                     </FieldDescription>
-                    <FieldContent
-                      className="grid gap-0 divide-y
-                        @min-[38rem]/item-main:grid-cols-3
-                        @min-[38rem]/item-main:divide-x
-                        @min-[38rem]/item-main:divide-y-0"
+                    <div
+                      className="grid gap-x-6 gap-y-5
+                        @min-[38rem]/item-main:grid-cols-2"
                     >
                       <Controller
                         name="status"
                         control={form.control}
                         render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <FieldLegend>Estatus del producto</FieldLegend>
+                          <Field>
+                            <FieldLabel htmlFor="status">
+                              Estatus del producto
+                            </FieldLabel>
                             <Select
                               onValueChange={field.onChange}
                               value={field.value}
                             >
-                              <SelectTrigger className="mt-3 w-full">
+                              <SelectTrigger id="status" className="w-full">
                                 <SelectValue placeholder="Seleccionar estado" />
                               </SelectTrigger>
                               <SelectContent>
@@ -1383,110 +1286,17 @@ export default function ItemForm({
                                 </SelectItem>
                               </SelectContent>
                             </Select>
-                          </FieldSet>
+                          </Field>
                         )}
                       />
-                      <Controller
-                        name="currency"
-                        control={form.control}
-                        render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <FieldLegend>Moneda</FieldLegend>
-                            <Select
-                              onValueChange={field.onChange}
-                              value={field.value}
-                            >
-                              <SelectTrigger className="mt-3 w-full">
-                                <SelectValue placeholder="Seleccionar moneda" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="MXN">MXN</SelectItem>
-                                <SelectItem value="USD">USD</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FieldSet>
-                        )}
-                      />
-                      <Controller
-                        name="featured"
-                        control={form.control}
-                        render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <div
-                              className="flex items-start justify-between gap-4"
-                            >
-                              <div className="min-w-0 space-y-2">
-                                <FieldLegend>Recomendado</FieldLegend>
-                                <FieldDescription className="mt-2">
-                                  Mostrar en recomendados.
-                                </FieldDescription>
-                              </div>
-
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </div>
-                          </FieldSet>
-                        )}
-                      />
-                    </FieldContent>
-                  </FieldSet>
-                </section>
-
-                <div
-                  className="border-border grid gap-6 border-t pt-6
-                    @min-[38rem]/item-main:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-                >
-                  <section>
-                    <FieldSet className="gap-4">
-                      <FieldLegend className="mb-4">Variantes</FieldLegend>
-                      <FieldDescription className="text-pretty">
-                        Opciones como tamaño o presentación.
-                      </FieldDescription>
-                      <FieldGroup>
-                        <VariantForm fieldArray={fields} parentForm={form} />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleOpenVariant}
-                          disabled={status === "executing"}
-                          className="w-full gap-1"
-                        >
-                          <PlusCircle className="size-3.5" />
-                          {form.formState.isDirty
-                            ? "Guardar y crear variante"
-                            : "Crear variante"}
-                        </Button>
-                        {form.formState.isDirty && (
-                          <FieldDescription className="text-pretty">
-                            Los cambios pendientes se guardarán antes de crear
-                            la variante.
-                          </FieldDescription>
-                        )}
-                      </FieldGroup>
-                    </FieldSet>
-                  </section>
-
-                  <section>
-                    <FieldSet className="gap-4">
-                      <FieldLegend className="mb-4">Categoría</FieldLegend>
-                      <FieldDescription className="text-pretty">
-                        Agrupa este producto dentro del menú.
-                      </FieldDescription>
                       <Controller
                         name="categoryId"
                         control={form.control}
                         render={({ field }) => (
                           <Field>
+                            <FieldLabel htmlFor="categoryId">
+                              Categoría
+                            </FieldLabel>
                             <div className="flex items-center gap-2">
                               <div className="min-w-0 flex-1">
                                 <Combobox
@@ -1502,7 +1312,10 @@ export default function ItemForm({
                                     })
                                   }}
                                 >
-                                  <ComboboxTrigger className="w-full min-w-0" />
+                                  <ComboboxTrigger
+                                    id="categoryId"
+                                    className="h-9 w-full min-w-0"
+                                  />
                                   <ComboboxContent className="@container/category-picker">
                                     <ComboboxInput
                                       value={searchCategory}
@@ -1545,6 +1358,7 @@ export default function ItemForm({
                                   type="button"
                                   variant="outline"
                                   size="icon"
+                                  className="size-9"
                                   aria-label="Limpiar categoría"
                                   onClick={() => {
                                     form.setValue("categoryId", "", {
@@ -1559,9 +1373,84 @@ export default function ItemForm({
                           </Field>
                         )}
                       />
-                    </FieldSet>
-                  </section>
-                </div>
+                      <Controller
+                        name="currency"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Field>
+                            <FieldLabel htmlFor="currency">Moneda</FieldLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value}
+                            >
+                              <SelectTrigger id="currency" className="w-full">
+                                <SelectValue placeholder="Seleccionar moneda" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="MXN">MXN</SelectItem>
+                                <SelectItem value="USD">USD</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </Field>
+                        )}
+                      />
+                      <Controller
+                        name="featured"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Field>
+                            <FieldLabel htmlFor="featured">
+                              Recomendado
+                            </FieldLabel>
+                            <div
+                              className="flex h-9 items-center justify-between
+                                gap-3"
+                            >
+                              <span className="text-muted-foreground text-sm">
+                                Mostrar en recomendados.
+                              </span>
+                              <Switch
+                                id="featured"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </div>
+                          </Field>
+                        )}
+                      />
+                    </div>
+                  </FieldSet>
+                </section>
+
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">Variantes</FieldLegend>
+                    <FieldDescription className="text-pretty">
+                      Opciones como tamaño o presentación.
+                    </FieldDescription>
+                    <FieldGroup>
+                      <VariantForm fieldArray={fields} parentForm={form} />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleOpenVariant}
+                        disabled={status === "executing"}
+                        className="gap-1 self-start"
+                      >
+                        <PlusCircle className="size-3.5" />
+                        {form.formState.isDirty
+                          ? "Guardar y crear variante"
+                          : "Crear variante"}
+                      </Button>
+                      {form.formState.isDirty && (
+                        <FieldDescription className="text-pretty">
+                          Los cambios pendientes se guardarán antes de crear la
+                          variante.
+                        </FieldDescription>
+                      )}
+                    </FieldGroup>
+                  </FieldSet>
+                </section>
 
                 <section className="border-border border-t pt-6">
                   <FieldSet className="gap-4">
@@ -2008,55 +1897,44 @@ export default function ItemForm({
           </Tabs>
         </div>
 
-        <aside
-          className="hidden space-y-4 group-[.is-dialog]:top-0
-            @3xl/item-form:sticky @3xl/item-form:top-24 @3xl/item-form:block
-            @3xl/item-form:self-start"
+        <div
+          className="border-border bg-background sticky bottom-0 z-10 -mx-4 flex
+            items-center justify-between gap-3 border-t px-4 py-3 sm:-mx-6
+            sm:px-6"
         >
-          <section
-            className="border-border bg-background rounded-2xl border px-5 py-5
-              shadow-xs"
-          >
-            <FieldLegend>Resumen operativo</FieldLegend>
-            <dl className="mt-4 space-y-4 text-sm">
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Estado</dt>
-                <dd>
-                  <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Categoría</dt>
-                <dd>
-                  <Badge
-                    variant="outline"
-                    className="max-w-44 text-right text-pretty"
-                  >
-                    {selectedCategoryName}
-                  </Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Variantes</dt>
-                <dd>
-                  <Badge variant="secondary">
-                    {fields.length > 0
-                      ? `${fields.length} configurada${fields.length === 1 ? "" : "s"}`
-                      : "Sin variantes"}
-                  </Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Cobertura</dt>
-                <dd className="max-w-44 text-right font-medium text-pretty">
-                  {availableLocales.length > 0
-                    ? `${availableLocales.length} idioma${availableLocales.length === 1 ? "" : "s"}, ${activeVariantTranslationCount} variante${activeVariantTranslationCount === 1 ? "" : "s"} editables`
-                    : "Sin traducciones cargadas"}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        </aside>
+          <div className="flex min-w-0 items-center gap-2">
+            {form.formState.isDirty && (
+              <span
+                role="status"
+                className="text-muted-foreground flex items-center gap-1.5
+                  text-sm"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full bg-yellow-500"
+                />
+                Cambios sin guardar
+              </span>
+            )}
+            {form.formState.submitCount > 0 && validationIssues.length > 0 && (
+              <Badge variant="destructive">
+                {validationIssues.length} pendiente
+                {validationIssues.length === 1 ? "" : "s"}
+              </Badge>
+            )}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button type="button" variant="secondary" onClick={handleClose}>
+              Cerrar
+            </Button>
+            <Button disabled={status === "executing"} type="submit">
+              {status === "executing" && <Ring className="mr-2" size={16} />}
+              <TextMorph>
+                {status === "executing" ? "Guardando" : "Guardar"}
+              </TextMorph>
+            </Button>
+          </div>
+        </div>
       </form>
       <MenuSyncDialog
         open={syncPrompt.open}
