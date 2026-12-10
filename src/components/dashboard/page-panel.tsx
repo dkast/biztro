@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef
+} from "react"
 import { useRouter } from "next/navigation"
 
 import {
@@ -18,6 +25,25 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
+type CloseGuard = () => boolean
+
+const PanelCloseGuardContext = createContext<
+  (guard: CloseGuard | null) => void
+>(() => {})
+
+/** Registers a guard that returns true to block Esc/swipe dismissal of the panel. */
+export function usePanelCloseGuard(guard: CloseGuard) {
+  const register = useContext(PanelCloseGuardContext)
+  const guardRef = useRef(guard)
+  useEffect(() => {
+    guardRef.current = guard
+  })
+  useEffect(() => {
+    register(() => guardRef.current())
+    return () => register(null)
+  }, [register])
+}
+
 export default function Panel({
   title,
   description,
@@ -31,14 +57,18 @@ export default function Panel({
 }) {
   const router = useRouter()
   const isMobile = useIsMobile()
+  const guardRef = useRef<CloseGuard | null>(null)
+  const registerGuard = useCallback((guard: CloseGuard | null) => {
+    guardRef.current = guard
+  }, [])
   const handleOpenChange = (open: boolean) => {
-    if (!open) {
+    if (!open && !guardRef.current?.()) {
       router.back()
     }
   }
 
   return (
-    <>
+    <PanelCloseGuardContext.Provider value={registerGuard}>
       {isMobile ? (
         <Drawer
           open
@@ -72,6 +102,6 @@ export default function Panel({
           </SheetContent>
         </Sheet>
       )}
-    </>
+    </PanelCloseGuardContext.Provider>
   )
 }

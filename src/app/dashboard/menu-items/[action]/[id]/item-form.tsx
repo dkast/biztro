@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Controller,
   useFieldArray,
@@ -31,6 +31,7 @@ import { type z } from "zod/v4"
 import { EmptyImageField } from "@/components/dashboard/empty-image-field"
 import { ImageField } from "@/components/dashboard/image-field"
 import { MenuSyncDialog } from "@/components/dashboard/menu-sync-dialog"
+import { usePanelCloseGuard } from "@/components/dashboard/page-panel"
 import { useProGuard } from "@/components/dashboard/upgrade-dialog"
 import {
   Combobox,
@@ -61,8 +62,18 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 // legacy Form helpers removed in favor of Field primitives
 import {
   Empty,
@@ -74,7 +85,6 @@ import {
 } from "@/components/ui/empty"
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -256,30 +266,6 @@ function getTabForIssuePath(path: string): FormTab {
     : "details"
 }
 
-function getMenuItemStatusMeta(status: MenuItemStatus) {
-  switch (status) {
-    case MenuItemStatus.ACTIVE:
-      return {
-        label: "Activo",
-        variant: "green",
-        description: "Visible para mostrarse en los menús activos."
-      } as const
-    case MenuItemStatus.ARCHIVED:
-      return {
-        label: "Archivado",
-        variant: "secondary",
-        description: "Fuera de circulación, pero conservado para referencia."
-      } as const
-    case MenuItemStatus.DRAFT:
-    default:
-      return {
-        label: "Borrador",
-        variant: "violet",
-        description: "Todavía no se muestra a clientes hasta publicarlo."
-      } as const
-  }
-}
-
 export default function ItemForm({
   item,
   // categories,
@@ -327,6 +313,7 @@ export default function ItemForm({
   })
   const [searchCategory, setSearchCategory] = useState<string>("")
   const [openVariant, setOpenVariant] = useState<boolean>(false)
+  const [discardOpen, setDiscardOpen] = useState<boolean>(false)
   const [activeTab, setActiveTab] = useState<FormTab>("details")
   const [selectedLocale, setSelectedLocale] = useState<
     SupportedLocaleCode | ""
@@ -339,6 +326,8 @@ export default function ItemForm({
 
     return itemLocale ?? variantLocale ?? ""
   })
+  // Variants are persisted on their own, so pending edits are saved first.
+  const variantIntentRef = useRef<"idle" | "queued" | "saving">("idle")
   const [syncPrompt, setSyncPrompt] = useState({
     open: false,
     organizationId: item?.organizationId ?? "",
@@ -349,14 +338,6 @@ export default function ItemForm({
     control: form.control,
     name: "variants"
   })
-  const currentStatus = useWatch({
-    control: form.control,
-    name: "status"
-  })
-  const currentCategoryId = useWatch({
-    control: form.control,
-    name: "categoryId"
-  })
   const translations = useWatch({
     control: form.control,
     name: "translations"
@@ -364,6 +345,11 @@ export default function ItemForm({
   const variants = useWatch({
     control: form.control,
     name: "variants"
+  })
+  const sourceName = useWatch({ control: form.control, name: "name" })
+  const sourceDescription = useWatch({
+    control: form.control,
+    name: "description"
   })
 
   const availableTranslations = translations ?? []
@@ -433,7 +419,6 @@ export default function ItemForm({
   )
   const activeLocaleLabel =
     activeLocaleSummary?.label ?? getLocaleLabel(activeLocale)
-  const activeVariantTranslationCount = variantTranslationEntries.length
   const hasMissingItemTranslation =
     Boolean(activeLocale) &&
     !hasMeaningfulTranslationContent(activeItemTranslation)
@@ -568,12 +553,6 @@ export default function ItemForm({
   })
 
   const categoryList = categories as Array<{ id: string; name: string }>
-  const statusMeta = getMenuItemStatusMeta(
-    (currentStatus ?? MenuItemStatus.DRAFT) as MenuItemStatus
-  )
-  const selectedCategoryName =
-    categoryList.find(category => category.id === currentCategoryId)?.name ??
-    "Sin categoría"
 
   const title = `${action === "new" ? "Crear" : "Editar"} Producto`
 
@@ -778,11 +757,34 @@ export default function ItemForm({
 
   const handleOpenVariant = () => {
     if (form.formState.isDirty) {
-      toast("Guarda los cambios antes de agregar una variante")
+      variantIntentRef.current = "queued"
+      void form.handleSubmit(onSubmit, onInvalidSubmit)()
       return
     }
     setOpenVariant(true)
   }
+
+  const handleClose = () => {
+    if (form.formState.isSubmitting || status === "executing") {
+      toast("Espera a que termine de guardarse el producto")
+      return
+    }
+    if (form.formState.isDirty) {
+      setDiscardOpen(true)
+      return
+    }
+    router.back()
+  }
+
+  usePanelCloseGuard(() => {
+    if (form.formState.isSubmitting || status === "executing") {
+      toast("Espera a que termine de guardarse el producto")
+      return true
+    }
+    if (!form.formState.isDirty) return false
+    setDiscardOpen(true)
+    return true
+  })
 
   const handleTranslateMissingContent = () => {
     if (!activeLocale) {
@@ -854,6 +856,9 @@ export default function ItemForm({
 
   const { execute, status, reset } = useAction(updateItem, {
     onSuccess: ({ data }) => {
+      const shouldOpenVariant = variantIntentRef.current === "saving"
+      variantIntentRef.current = "idle"
+
       if (data?.success) {
         const syncMeta = data.success.sync
         toast.success("Producto actualizado")
@@ -876,6 +881,8 @@ export default function ItemForm({
         form.reset(form.getValues())
 
         router.refresh()
+
+        if (shouldOpenVariant) setOpenVariant(true)
       } else if (data?.failure.reason) {
         toast.error(data?.failure.reason)
       }
@@ -883,11 +890,15 @@ export default function ItemForm({
       reset()
     },
     onError: () => {
+      variantIntentRef.current = "idle"
       toast.error("No se pudo actualizar el producto")
     }
   })
 
   const onSubmit = (data: z.infer<typeof menuItemFormSchema>) => {
+    const shouldOpenVariant = variantIntentRef.current === "queued"
+    variantIntentRef.current = "idle"
+
     form.clearErrors("translations")
     form.clearErrors("variants")
 
@@ -1016,12 +1027,14 @@ export default function ItemForm({
         : undefined
     }
 
+    if (shouldOpenVariant) variantIntentRef.current = "saving"
     execute(payload)
   }
 
   const onInvalidSubmit = (
     errors: FieldErrors<z.infer<typeof menuItemFormSchema>>
   ) => {
+    variantIntentRef.current = "idle"
     const issues = collectValidationIssues(errors, getTabForIssuePath)
     const firstIssue = issues[0]
 
@@ -1087,14 +1100,14 @@ export default function ItemForm({
   }
 
   return (
-    <div className="@container/item-form pb-20">
+    <div className="mx-auto w-full max-w-4xl">
       <form
         onSubmit={form.handleSubmit(onSubmit, onInvalidSubmit)}
-        className="grid gap-6 @3xl/item-form:grid-cols-[minmax(0,1fr)_18rem]"
+        className="flex flex-col gap-8"
       >
         <div className="@container/item-main min-w-0 space-y-6">
           <h1
-            className="px-1 text-xl font-semibold tracking-tight text-balance
+            className="text-xl font-semibold tracking-tight text-balance
               @min-[40rem]/item-main:text-2xl"
           >
             {title}
@@ -1115,6 +1128,11 @@ export default function ItemForm({
                         {getIssueLabel(issue.path)}: {issue.message}
                       </li>
                     ))}
+                    {validationIssues.length > 5 && (
+                      <li className="list-none">
+                        y {validationIssues.length - 5} más
+                      </li>
+                    )}
                   </ul>
                 </div>
               </AlertDescription>
@@ -1126,84 +1144,33 @@ export default function ItemForm({
             onValueChange={value => setActiveTab(value as FormTab)}
             className="space-y-6"
           >
-            <div
-              className="border-border bg-background sticky top-18 z-10
-                rounded-2xl border px-4 py-3 shadow-xs group-[.is-dialog]:top-0
-                @min-[40rem]/item-main:px-5"
+            <TabsList
+              className="bg-muted/40 grid w-full grid-cols-2 rounded-xl p-1
+                sm:w-fit"
             >
-              <div
-                className="flex flex-col gap-3 @2xl/item-main:flex-row
-                  @2xl/item-main:items-center @2xl/item-main:justify-between"
-              >
-                <div className="flex items-center gap-2">
-                  <TabsList
-                    className="bg-muted/40 grid w-full grid-cols-2 rounded-xl
-                      p-1 sm:w-fit"
-                  >
-                    <TabsTrigger value="details" className="rounded-lg">
-                      Detalles
-                    </TabsTrigger>
-                    <TabsTrigger value="translations" className="rounded-lg">
-                      Traducciones
-                    </TabsTrigger>
-                  </TabsList>
-                  {form.formState.isDirty && (
-                    <span
-                      aria-label="Cambios sin guardar"
-                      title="Cambios sin guardar"
-                      className="size-2 rounded-full bg-yellow-500"
-                    />
-                  )}
-                  {form.formState.submitCount > 0 &&
-                    validationIssues.length > 0 && (
-                      <Badge variant="destructive">
-                        {validationIssues.length} pendiente
-                        {validationIssues.length === 1 ? "" : "s"}
-                      </Badge>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => router.back()}
-                  >
-                    Cerrar
-                  </Button>
-                  <Button
-                    disabled={status === "executing"}
-                    size="sm"
-                    type="submit"
-                  >
-                    {status === "executing" && (
-                      <Ring className="mr-2" size={16} />
-                    )}
-                    <TextMorph>
-                      {status === "executing" ? "Guardando" : "Guardar"}
-                    </TextMorph>
-                  </Button>
-                </div>
-              </div>
-            </div>
+              <TabsTrigger value="details" className="rounded-lg">
+                Detalles
+              </TabsTrigger>
+              <TabsTrigger value="translations" className="rounded-lg">
+                Traducciones
+              </TabsTrigger>
+            </TabsList>
 
             <TabsContent value="details" className="mt-0">
               <div className="space-y-6">
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
+                <section>
                   <div
                     className="grid gap-6
                       @min-[38rem]/item-main:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.85fr)]"
                   >
-                    <FieldSet>
-                      <FieldLegend>Detalles del producto</FieldLegend>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">
+                        Detalles del producto
+                      </FieldLegend>
                       <FieldDescription className="text-pretty">
                         Nombre y descripción base.
                       </FieldDescription>
-                      <FieldGroup>
+                      <FieldGroup className="flex-1">
                         <Controller
                           name="name"
                           control={form.control}
@@ -1232,6 +1199,7 @@ export default function ItemForm({
                           render={({ field, fieldState }) => (
                             <Field
                               data-invalid={fieldState.invalid || undefined}
+                              className="flex-1"
                             >
                               <FieldLabel htmlFor={field.name}>
                                 Descripción
@@ -1239,6 +1207,7 @@ export default function ItemForm({
                               <Textarea
                                 {...field}
                                 id={field.name}
+                                className="min-h-24 flex-1"
                                 aria-invalid={fieldState.invalid || undefined}
                                 placeholder="Agrega una descripción. Describe detalles como ingredientes, sabor, etc."
                               />
@@ -1251,14 +1220,17 @@ export default function ItemForm({
                       </FieldGroup>
                     </FieldSet>
 
-                    <FieldSet>
-                      <FieldLegend>Imagen del producto</FieldLegend>
+                    <FieldSet className="gap-4">
+                      <FieldLegend className="mb-4">
+                        Imagen del producto
+                      </FieldLegend>
                       <FieldDescription className="text-pretty">
                         Imagen usada en el catálogo y el menú.
                       </FieldDescription>
-                      <div className="h-full min-h-64">
+                      <div className="flex min-h-56 flex-1 flex-col">
                         {item?.image ? (
                           <ImageField
+                            className="h-auto flex-1"
                             src={item.image}
                             organizationId={item.organizationId}
                             imageType={ImageType.MENUITEM}
@@ -1269,7 +1241,7 @@ export default function ItemForm({
                           />
                         ) : (
                           <EmptyImageField
-                            className="h-full"
+                            className="flex-1"
                             organizationId={item.organizationId}
                             imageType={ImageType.MENUITEM}
                             objectId={item.id}
@@ -1283,36 +1255,31 @@ export default function ItemForm({
                   </div>
                 </section>
 
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
-                  <FieldSet>
-                    <FieldLegend>Disponibilidad y visibilidad</FieldLegend>
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">
+                      Disponibilidad y visibilidad
+                    </FieldLegend>
                     <FieldDescription className="text-pretty">
-                      Estado, moneda y visibilidad del producto.
+                      Estado, categoría, moneda y visibilidad del producto.
                     </FieldDescription>
-                    <FieldContent
-                      className="grid gap-0 divide-y
-                        @min-[38rem]/item-main:grid-cols-3
-                        @min-[38rem]/item-main:divide-x
-                        @min-[38rem]/item-main:divide-y-0"
+                    <div
+                      className="grid gap-x-6 gap-y-5
+                        @min-[38rem]/item-main:grid-cols-2"
                     >
                       <Controller
                         name="status"
                         control={form.control}
                         render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <FieldLegend>Estatus del producto</FieldLegend>
+                          <Field>
+                            <FieldLabel htmlFor="status">
+                              Estatus del producto
+                            </FieldLabel>
                             <Select
                               onValueChange={field.onChange}
                               value={field.value}
                             >
-                              <SelectTrigger className="mt-3 w-full">
+                              <SelectTrigger id="status" className="w-full">
                                 <SelectValue placeholder="Seleccionar estado" />
                               </SelectTrigger>
                               <SelectContent>
@@ -1327,107 +1294,17 @@ export default function ItemForm({
                                 </SelectItem>
                               </SelectContent>
                             </Select>
-                          </FieldSet>
+                          </Field>
                         )}
                       />
-                      <Controller
-                        name="currency"
-                        control={form.control}
-                        render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <FieldLegend>Moneda</FieldLegend>
-                            <Select
-                              onValueChange={field.onChange}
-                              value={field.value}
-                            >
-                              <SelectTrigger className="mt-3 w-full">
-                                <SelectValue placeholder="Seleccionar moneda" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="MXN">MXN</SelectItem>
-                                <SelectItem value="USD">USD</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FieldSet>
-                        )}
-                      />
-                      <Controller
-                        name="featured"
-                        control={form.control}
-                        render={({ field }) => (
-                          <FieldSet
-                            className="flex h-full flex-col justify-center px-0
-                              py-4 @min-[38rem]/item-main:px-5
-                              @min-[38rem]/item-main:py-0"
-                          >
-                            <div
-                              className="flex items-start justify-between gap-4"
-                            >
-                              <div className="min-w-0 space-y-2">
-                                <FieldLegend>Recomendado</FieldLegend>
-                                <FieldDescription className="mt-2">
-                                  Mostrar en recomendados.
-                                </FieldDescription>
-                              </div>
-
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </div>
-                          </FieldSet>
-                        )}
-                      />
-                    </FieldContent>
-                  </FieldSet>
-                </section>
-
-                <div
-                  className="grid gap-6
-                    @min-[38rem]/item-main:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-                >
-                  <section
-                    className="border-border bg-background rounded-2xl border
-                      px-5 py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                  >
-                    <FieldSet>
-                      <FieldLegend>Variantes</FieldLegend>
-                      <FieldDescription className="text-pretty">
-                        Opciones como tamaño o presentación.
-                      </FieldDescription>
-                      <FieldGroup>
-                        <VariantForm fieldArray={fields} parentForm={form} />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleOpenVariant}
-                          className="w-full gap-1"
-                        >
-                          <PlusCircle className="size-3.5" />
-                          Crear variante
-                        </Button>
-                      </FieldGroup>
-                    </FieldSet>
-                  </section>
-
-                  <section
-                    className="border-border bg-background rounded-2xl border
-                      px-5 py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                  >
-                    <FieldSet>
-                      <FieldLegend>Categoría</FieldLegend>
-                      <FieldDescription className="text-pretty">
-                        Agrupa este producto dentro del menú.
-                      </FieldDescription>
                       <Controller
                         name="categoryId"
                         control={form.control}
                         render={({ field }) => (
                           <Field>
+                            <FieldLabel htmlFor="categoryId">
+                              Categoría
+                            </FieldLabel>
                             <div className="flex items-center gap-2">
                               <div className="min-w-0 flex-1">
                                 <Combobox
@@ -1438,10 +1315,15 @@ export default function ItemForm({
                                   type="Categoría"
                                   value={field.value}
                                   onValueChange={(val: string) => {
-                                    form.setValue("categoryId", val)
+                                    form.setValue("categoryId", val, {
+                                      shouldDirty: true
+                                    })
                                   }}
                                 >
-                                  <ComboboxTrigger className="w-full min-w-0" />
+                                  <ComboboxTrigger
+                                    id="categoryId"
+                                    className="h-9 w-full min-w-0"
+                                  />
                                   <ComboboxContent className="@container/category-picker">
                                     <ComboboxInput
                                       value={searchCategory}
@@ -1484,9 +1366,12 @@ export default function ItemForm({
                                   type="button"
                                   variant="outline"
                                   size="icon"
+                                  className="size-9"
                                   aria-label="Limpiar categoría"
                                   onClick={() => {
-                                    form.setValue("categoryId", "")
+                                    form.setValue("categoryId", "", {
+                                      shouldDirty: true
+                                    })
                                   }}
                                 >
                                   <X className="size-4" />
@@ -1496,16 +1381,90 @@ export default function ItemForm({
                           </Field>
                         )}
                       />
-                    </FieldSet>
-                  </section>
-                </div>
+                      <Controller
+                        name="currency"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Field>
+                            <FieldLabel htmlFor="currency">Moneda</FieldLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value}
+                            >
+                              <SelectTrigger id="currency" className="w-full">
+                                <SelectValue placeholder="Seleccionar moneda" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="MXN">MXN</SelectItem>
+                                <SelectItem value="USD">USD</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </Field>
+                        )}
+                      />
+                      <Controller
+                        name="featured"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Field>
+                            <FieldLabel htmlFor="featured">
+                              Recomendado
+                            </FieldLabel>
+                            <div
+                              className="flex h-9 items-center justify-between
+                                gap-3"
+                            >
+                              <span className="text-muted-foreground text-sm">
+                                Mostrar en recomendados.
+                              </span>
+                              <Switch
+                                id="featured"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </div>
+                          </Field>
+                        )}
+                      />
+                    </div>
+                  </FieldSet>
+                </section>
 
-                <section
-                  className="border-border bg-background rounded-2xl border px-5
-                    py-5 shadow-xs @min-[40rem]/item-main:px-6"
-                >
-                  <FieldSet>
-                    <FieldLegend>Alérgenos e indicadores</FieldLegend>
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">Variantes</FieldLegend>
+                    <FieldDescription className="text-pretty">
+                      Opciones como tamaño o presentación.
+                    </FieldDescription>
+                    <FieldGroup>
+                      <VariantForm fieldArray={fields} parentForm={form} />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleOpenVariant}
+                        disabled={status === "executing"}
+                        className="gap-1 self-start"
+                      >
+                        <PlusCircle className="size-3.5" />
+                        {form.formState.isDirty
+                          ? "Guardar y crear variante"
+                          : "Crear variante"}
+                      </Button>
+                      {form.formState.isDirty && (
+                        <FieldDescription className="text-pretty">
+                          Los cambios pendientes se guardarán antes de crear la
+                          variante.
+                        </FieldDescription>
+                      )}
+                    </FieldGroup>
+                  </FieldSet>
+                </section>
+
+                <section className="border-border border-t pt-6">
+                  <FieldSet className="gap-4">
+                    <FieldLegend className="mb-4">
+                      Alérgenos e indicadores
+                    </FieldLegend>
                     <FieldDescription className="text-pretty">
                       Marca alergias o atributos especiales.
                     </FieldDescription>
@@ -1523,17 +1482,23 @@ export default function ItemForm({
                             <Tags
                               value={field.value}
                               setValue={(v: string) =>
-                                form.setValue("allergens", v)
+                                form.setValue("allergens", v, {
+                                  shouldDirty: true
+                                })
                               }
                             >
                               <TagsTrigger placeholder="Buscar alérgenos o indicadores">
                                 {values.map(val => (
                                   <TagsValue
-                                    variant="indigo"
+                                    variant="blue"
                                     key={val}
                                     onRemove={() => {
                                       const next = values.filter(v => v !== val)
-                                      form.setValue("allergens", next.join(","))
+                                      form.setValue(
+                                        "allergens",
+                                        next.join(","),
+                                        { shouldDirty: true }
+                                      )
                                     }}
                                   >
                                     {Allergens.find(a => a.value === val)
@@ -1555,7 +1520,8 @@ export default function ItemForm({
                                           )
                                           form.setValue(
                                             "allergens",
-                                            next.join(",")
+                                            next.join(","),
+                                            { shouldDirty: true }
                                           )
                                         }}
                                       >
@@ -1579,84 +1545,25 @@ export default function ItemForm({
             </TabsContent>
 
             <TabsContent value="translations" className="mt-0">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <h2 className="text-base font-medium">
-                    Traducciones disponibles
-                  </h2>
-                  <FieldDescription className="text-pretty">
-                    Edita los idiomas ya creados.
-                  </FieldDescription>
-                </div>
+              <div className="space-y-6">
                 {availableLocales.length > 0 ? (
-                  <>
-                    {hasMissingTranslationsForActiveLocale && (
-                      <Alert variant="warning">
-                        <Sparkles className="size-4" />
-                        <AlertTitle>
-                          Faltan traducciones en {activeLocaleLabel}
-                        </AlertTitle>
-                        <AlertDescription>
-                          <div className="flex flex-col gap-3 text-sm">
-                            <p className="text-pretty">
-                              {hasMissingItemTranslation &&
-                              inactiveVariantTranslationCount > 0
-                                ? `Aun no existe el texto del producto ni ${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"} en ${activeLocaleLabel}.`
-                                : hasMissingItemTranslation
-                                  ? `Aun no existe el texto del producto en ${activeLocaleLabel}.`
-                                  : `Aun faltan ${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"} por traducir en ${activeLocaleLabel}.`}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={handleTranslateMissingContent}
-                                disabled={translateItemStatus === "executing"}
-                                className="bg-linear-65/oklch from-orange-500
-                                  to-indigo-500"
+                  <FieldGroup className="gap-6">
+                    <section>
+                      <FieldSet className="gap-4">
+                        <FieldLegend className="mb-4">Idioma</FieldLegend>
+                        <FieldDescription className="text-pretty">
+                          Elige el idioma que quieres revisar.
+                        </FieldDescription>
+                        <div className="flex flex-col gap-4">
+                          <div
+                            className="flex flex-col gap-3 sm:flex-row
+                              sm:items-end sm:justify-between"
+                          >
+                            <Field className="sm:max-w-xs">
+                              <FieldLabel
+                                htmlFor="translation-locale"
+                                className="sr-only"
                               >
-                                {translateItemStatus === "executing" ? (
-                                  <Ring className="mr-2" size={16} />
-                                ) : (
-                                  <Sparkles className="mr-2 size-4 fill-current" />
-                                )}
-                                <TextMorph>
-                                  {translateItemStatus === "executing"
-                                    ? "Traduciendo"
-                                    : "Traducir con IA"}
-                                </TextMorph>
-                              </Button>
-                              {!isPro && (
-                                <Badge variant="outline">
-                                  Disponible en Pro
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </AlertDescription>
-                      </Alert>
-                    )}
-
-                    <FieldGroup className="gap-6">
-                      <div
-                        className="grid gap-6
-                          @min-[38rem]/item-main:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
-                      >
-                        <section
-                          className="border-border bg-muted/20 rounded-xl border
-                            p-4"
-                        >
-                          <div className="space-y-2">
-                            <h3 className="text-base font-medium">
-                              Idioma activo
-                            </h3>
-                            <FieldDescription className="text-pretty">
-                              Selecciona el idioma que quieres revisar.
-                            </FieldDescription>
-                          </div>
-                          <FieldGroup>
-                            <Field>
-                              <FieldLabel htmlFor="translation-locale">
                                 Idioma
                               </FieldLabel>
                               <Select
@@ -1681,196 +1588,238 @@ export default function ItemForm({
                                         value={localeOption.locale}
                                       >
                                         <span
-                                          className="flex w-full items-center
-                                            justify-between gap-3"
+                                          className="flex items-center gap-2"
                                         >
-                                          <span
-                                            className="flex items-center gap-2"
-                                          >
-                                            <LanguageFlag
-                                              locale={localeOption.locale}
-                                            />
-                                            <span>{localeOption.label}</span>
-                                          </span>
-                                          <span
-                                            className="text-muted-foreground
-                                              text-xs"
-                                          >
-                                            {localeOption.hasItemTranslation
-                                              ? "Producto"
-                                              : "Sin producto"}
-                                            {` · ${localeOption.translatedVariantsCount} variantes`}
-                                          </span>
+                                          <LanguageFlag
+                                            locale={localeOption.locale}
+                                          />
+                                          <span>{localeOption.label}</span>
                                         </span>
                                       </SelectItem>
                                     ))}
                                   </SelectGroup>
                                 </SelectContent>
                               </Select>
-                              <FieldDescription className="text-pretty">
-                                Los nuevos idiomas se agregan desde traducciones
-                                del menú.
-                              </FieldDescription>
                             </Field>
-
-                            <div className="flex flex-wrap gap-2">
-                              {shouldShowVariantTranslationSection && (
-                                <Badge variant="indigo">
-                                  {activeVariantTranslationCount} variantes
-                                  editables
-                                </Badge>
-                              )}
-                              {shouldShowVariantTranslationSection &&
-                                inactiveVariantTranslationCount > 0 && (
-                                  <Badge variant="outline">
-                                    {inactiveVariantTranslationCount} sin
-                                    traducción aquí
-                                  </Badge>
-                                )}
-                            </div>
-                          </FieldGroup>
-                        </section>
-
-                        <section className="border-border rounded-xl border p-4">
-                          <div className="space-y-2">
-                            <h3 className="text-base font-medium">
-                              Texto del producto
-                            </h3>
-                            <FieldDescription className="text-pretty">
-                              Texto visible en{" "}
-                              {activeLocaleLabel || "este idioma"}.
-                            </FieldDescription>
+                            <Button asChild variant="outline" size="sm">
+                              <Link
+                                href="/dashboard/menu-items/translations"
+                                onNavigate={event => {
+                                  if (form.formState.isDirty) {
+                                    event.preventDefault()
+                                    toast("Guarda los cambios antes de agregar un idioma")
+                                  }
+                                }}
+                              >
+                                <PlusCircle data-icon="inline-start" />
+                                Agregar idioma
+                              </Link>
+                            </Button>
                           </div>
-                          {selectedTranslationIndex >= 0 ? (
-                            <FieldGroup
-                              key={`product-translation-${activeLocale}`}
+
+                          {hasMissingTranslationsForActiveLocale ? (
+                            <div
+                              className="flex flex-col gap-3 sm:flex-row
+                                sm:items-center sm:justify-between"
                             >
-                              <Controller
-                                name={
-                                  `translations.${selectedTranslationIndex}.name` as const
-                                }
-                                control={form.control}
-                                render={({ field, fieldState }) => (
-                                  <Field
-                                    data-invalid={
-                                      fieldState.invalid || undefined
-                                    }
-                                  >
-                                    <FieldLabel htmlFor={field.name}>
-                                      Título traducido
-                                    </FieldLabel>
-                                    <Input
-                                      {...field}
-                                      id={field.name}
-                                      aria-invalid={
-                                        fieldState.invalid || undefined
-                                      }
-                                      placeholder={`Nombre en ${activeLocaleLabel}`}
+                              <div className="space-y-1">
+                                <p
+                                  className="flex items-center gap-2 text-sm
+                                    font-medium"
+                                >
+                                  <TriangleAlert
+                                    className="size-4 text-yellow-600"
+                                    aria-hidden="true"
+                                  />
+                                  Faltan traducciones en {activeLocaleLabel}
+                                </p>
+                                <FieldDescription className="text-pretty">
+                                  {[
+                                    hasMissingItemTranslation
+                                      ? "el producto"
+                                      : null,
+                                    inactiveVariantTranslationCount > 0
+                                      ? `${inactiveVariantTranslationCount} variante${inactiveVariantTranslationCount === 1 ? "" : "s"}`
+                                      : null
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" y ")}
+                                  {form.formState.isDirty
+                                    ? ". Guarda los cambios para generar con IA."
+                                    : "."}
+                                </FieldDescription>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                {!isPro && <Badge variant="outline">Pro</Badge>}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={handleTranslateMissingContent}
+                                  disabled={
+                                    translateItemStatus === "executing" ||
+                                    form.formState.isDirty
+                                  }
+                                >
+                                  {translateItemStatus === "executing" ? (
+                                    <Ring className="mr-2" size={16} />
+                                  ) : (
+                                    <Sparkles
+                                      className="mr-2 size-4 fill-current"
                                     />
-                                    {fieldState.invalid && (
-                                      <FieldError errors={[fieldState.error]} />
-                                    )}
-                                  </Field>
-                                )}
-                              />
-                              <Controller
-                                name={
-                                  `translations.${selectedTranslationIndex}.description` as const
-                                }
-                                control={form.control}
-                                render={({ field, fieldState }) => (
-                                  <Field
-                                    data-invalid={
-                                      fieldState.invalid || undefined
-                                    }
-                                  >
-                                    <FieldLabel htmlFor={field.name}>
-                                      Descripción traducida
-                                    </FieldLabel>
-                                    <Textarea
-                                      {...field}
-                                      id={field.name}
-                                      value={field.value ?? ""}
-                                      aria-invalid={
-                                        fieldState.invalid || undefined
-                                      }
-                                      placeholder={`Descripción en ${activeLocaleLabel}`}
-                                    />
-                                    {fieldState.invalid && (
-                                      <FieldError errors={[fieldState.error]} />
-                                    )}
-                                  </Field>
-                                )}
-                              />
-                            </FieldGroup>
+                                  )}
+                                  <TextMorph>
+                                    {translateItemStatus === "executing"
+                                      ? "Traduciendo"
+                                      : `Traducir a ${activeLocaleLabel} con IA`}
+                                  </TextMorph>
+                                </Button>
+                              </div>
+                            </div>
                           ) : (
-                            <Alert>
-                              <Languages className="size-4" />
-                              <AlertTitle>
-                                Sin traducción del producto
-                              </AlertTitle>
-                              <AlertDescription>
-                                Este idioma todavía no tiene texto para este
-                                producto.
-                              </AlertDescription>
-                            </Alert>
-                          )}
-                        </section>
-                      </div>
-
-                      {shouldShowVariantTranslationSection && (
-                        <section className="border-border rounded-xl border p-4">
-                          <div
-                            className="flex flex-col gap-3
-                              @3xl/item-main:flex-row @3xl/item-main:items-start
-                              @3xl/item-main:justify-between"
-                          >
-                            <div className="flex flex-col gap-1">
-                              <h3 className="text-base font-medium">
-                                Traducciones de variantes
-                              </h3>
-                              <FieldDescription className="text-pretty">
-                                Variantes editables en este idioma.
-                              </FieldDescription>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              <Badge variant="indigo">
-                                {activeVariantTranslationCount} editables
-                              </Badge>
-                              {inactiveVariantTranslationCount > 0 && (
-                                <Badge variant="outline">
-                                  {inactiveVariantTranslationCount} pendientes
-                                  en otro idioma
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          {variantTranslationEntries.length > 0 ? (
-                            <Accordion
-                              type="multiple"
-                              className="border-border bg-background rounded-xl
-                                border px-4"
+                            <p
+                              className="text-muted-foreground flex items-center
+                                gap-2 text-sm"
                             >
+                              <Check className="size-4" aria-hidden="true" />
+                              Todo está traducido en {activeLocaleLabel}
+                            </p>
+                          )}
+                        </div>
+                      </FieldSet>
+                    </section>
+
+                    <section className="border-border border-t pt-6">
+                      <FieldSet>
+                        <FieldLegend>
+                          Producto en {activeLocaleLabel || "este idioma"}
+                        </FieldLegend>
+                        {selectedTranslationIndex >= 0 ? (
+                          <FieldGroup
+                            key={`product-translation-${activeLocale}`}
+                          >
+                            <Controller
+                              name={
+                                `translations.${selectedTranslationIndex}.name` as const
+                              }
+                              control={form.control}
+                              render={({ field, fieldState }) => (
+                                <Field
+                                  data-invalid={fieldState.invalid || undefined}
+                                >
+                                  <FieldLabel htmlFor={field.name}>
+                                    Nombre
+                                  </FieldLabel>
+                                  <Input
+                                    {...field}
+                                    id={field.name}
+                                    aria-invalid={
+                                      fieldState.invalid || undefined
+                                    }
+                                    placeholder={`Nombre en ${activeLocaleLabel}`}
+                                  />
+                                  <FieldDescription className="text-pretty">
+                                    Original: {sourceName || "Sin nombre"}
+                                  </FieldDescription>
+                                  {fieldState.invalid && (
+                                    <FieldError errors={[fieldState.error]} />
+                                  )}
+                                </Field>
+                              )}
+                            />
+                            <Controller
+                              name={
+                                `translations.${selectedTranslationIndex}.description` as const
+                              }
+                              control={form.control}
+                              render={({ field, fieldState }) => (
+                                <Field
+                                  data-invalid={fieldState.invalid || undefined}
+                                >
+                                  <FieldLabel htmlFor={field.name}>
+                                    Descripción
+                                  </FieldLabel>
+                                  <Textarea
+                                    {...field}
+                                    id={field.name}
+                                    value={field.value ?? ""}
+                                    aria-invalid={
+                                      fieldState.invalid || undefined
+                                    }
+                                    placeholder={`Descripción en ${activeLocaleLabel}`}
+                                  />
+                                  {sourceDescription && (
+                                    <FieldDescription className="text-pretty">
+                                      Original: {sourceDescription}
+                                    </FieldDescription>
+                                  )}
+                                  {fieldState.invalid && (
+                                    <FieldError errors={[fieldState.error]} />
+                                  )}
+                                </Field>
+                              )}
+                            />
+                          </FieldGroup>
+                        ) : (
+                          <Alert>
+                            <Languages className="size-4" />
+                            <AlertTitle>Sin traducción del producto</AlertTitle>
+                            <AlertDescription>
+                              Genera la traducción con IA o agrégala desde
+                              traducciones del menú.
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                      </FieldSet>
+                    </section>
+
+                    {shouldShowVariantTranslationSection && (
+                      <section className="border-border border-t pt-6">
+                        <FieldSet>
+                          <FieldLegend>
+                            Variantes en {activeLocaleLabel || "este idioma"}
+                          </FieldLegend>
+                          {variantTranslationEntries.length > 0 ? (
+                            <Accordion type="multiple">
                               {variantTranslationEntries.map(entry => {
+                                const sourceVariantName =
+                                  variants?.[entry.variantIndex]?.name
+                                const isFilled =
+                                  hasMeaningfulTranslationContent(
+                                    variants?.[entry.variantIndex]
+                                      ?.translations?.[entry.translationIndex]
+                                  )
+
                                 return (
                                   <AccordionItem
                                     key={`${entry.variantIndex}-${entry.translationIndex}`}
                                     value={`${entry.variantIndex}-${entry.translationIndex}`}
-                                    className="px-1"
                                   >
                                     <AccordionTrigger
                                       className="gap-4 hover:no-underline"
                                     >
-                                      <div className="min-w-0 flex-1">
-                                        <div
-                                          className="flex flex-wrap items-center
-                                            gap-2"
+                                      <span
+                                        className="flex min-w-0 flex-1
+                                          items-center gap-2"
+                                      >
+                                        <span
+                                          aria-hidden="true"
+                                          className={cn(
+                                            "size-2 shrink-0 rounded-full",
+                                            isFilled
+                                              ? "bg-green-500"
+                                              : "bg-yellow-500"
+                                          )}
+                                        />
+                                        <span className="font-medium">
+                                          {entry.variantName}
+                                        </span>
+                                        <span
+                                          className="text-muted-foreground
+                                            text-xs font-normal"
                                         >
-                                          <span className="font-medium">
-                                            {entry.variantName}
-                                          </span>
-                                        </div>
-                                      </div>
+                                          {isFilled ? "Traducida" : "Pendiente"}
+                                        </span>
+                                      </span>
                                     </AccordionTrigger>
                                     <AccordionContent>
                                       <FieldGroup>
@@ -1886,7 +1835,7 @@ export default function ItemForm({
                                               }
                                             >
                                               <FieldLabel htmlFor={field.name}>
-                                                Nombre de la variante
+                                                Nombre
                                               </FieldLabel>
                                               <Input
                                                 {...field}
@@ -1897,6 +1846,11 @@ export default function ItemForm({
                                                 }
                                                 placeholder={`Nombre en ${activeLocaleLabel}`}
                                               />
+                                              {sourceVariantName && (
+                                                <FieldDescription>
+                                                  Original: {sourceVariantName}
+                                                </FieldDescription>
+                                              )}
                                               {fieldState.invalid && (
                                                 <FieldError
                                                   errors={[fieldState.error]}
@@ -1918,15 +1872,15 @@ export default function ItemForm({
                                 Sin traducciones de variantes
                               </AlertTitle>
                               <AlertDescription>
-                                No hay variantes editables en
+                                Las variantes aparecerán aquí cuando existan en
                                 {` ${activeLocaleLabel || "este idioma"}`}.
                               </AlertDescription>
                             </Alert>
                           )}
-                        </section>
-                      )}
-                    </FieldGroup>
-                  </>
+                        </FieldSet>
+                      </section>
+                    )}
+                  </FieldGroup>
                 ) : (
                   <Empty
                     className="border-border bg-muted/20 items-start rounded-xl
@@ -1937,7 +1891,7 @@ export default function ItemForm({
                         <Languages />
                       </EmptyMedia>
                       <EmptyTitle className="text-balance">
-                        Sin traducciones para editar
+                        Aún no hay idiomas
                       </EmptyTitle>
                       <EmptyDescription className="text-pretty">
                         Agrega un idioma en traducciones del menú para editarlo
@@ -1948,7 +1902,7 @@ export default function ItemForm({
                       <Button asChild variant="outline">
                         <Link href="/dashboard/menu-items/translations">
                           <Languages data-icon="inline-start" />
-                          Administrar traducciones
+                          Agregar idioma
                         </Link>
                       </Button>
                     </EmptyContent>
@@ -1959,55 +1913,44 @@ export default function ItemForm({
           </Tabs>
         </div>
 
-        <aside
-          className="hidden space-y-4 group-[.is-dialog]:top-0
-            @3xl/item-form:sticky @3xl/item-form:top-24 @3xl/item-form:block
-            @3xl/item-form:self-start"
+        <div
+          className="border-border bg-background sticky bottom-0 z-10 -mx-4 flex
+            items-center justify-between gap-3 border-t px-4 py-3 sm:-mx-6
+            sm:px-6"
         >
-          <section
-            className="border-border bg-background rounded-2xl border px-5 py-5
-              shadow-xs"
-          >
-            <FieldLegend>Resumen operativo</FieldLegend>
-            <dl className="mt-4 space-y-4 text-sm">
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Estado</dt>
-                <dd>
-                  <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Categoría</dt>
-                <dd>
-                  <Badge
-                    variant="outline"
-                    className="max-w-44 text-right text-pretty"
-                  >
-                    {selectedCategoryName}
-                  </Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Variantes</dt>
-                <dd>
-                  <Badge variant="secondary">
-                    {fields.length > 0
-                      ? `${fields.length} configurada${fields.length === 1 ? "" : "s"}`
-                      : "Sin variantes"}
-                  </Badge>
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-3">
-                <dt className="text-muted-foreground">Cobertura</dt>
-                <dd className="max-w-44 text-right font-medium text-pretty">
-                  {availableLocales.length > 0
-                    ? `${availableLocales.length} idioma${availableLocales.length === 1 ? "" : "s"}, ${activeVariantTranslationCount} variante${activeVariantTranslationCount === 1 ? "" : "s"} editables`
-                    : "Sin traducciones cargadas"}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        </aside>
+          <div className="flex min-w-0 items-center gap-2">
+            {form.formState.isDirty && (
+              <span
+                role="status"
+                className="text-muted-foreground flex items-center gap-1.5
+                  text-sm"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full bg-yellow-500"
+                />
+                Cambios sin guardar
+              </span>
+            )}
+            {form.formState.submitCount > 0 && validationIssues.length > 0 && (
+              <Badge variant="destructive">
+                {validationIssues.length} pendiente
+                {validationIssues.length === 1 ? "" : "s"}
+              </Badge>
+            )}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button type="button" variant="secondary" onClick={handleClose}>
+              Cerrar
+            </Button>
+            <Button disabled={status === "executing"} type="submit">
+              {status === "executing" && <Ring className="mr-2" size={16} />}
+              <TextMorph>
+                {status === "executing" ? "Guardando" : "Guardar"}
+              </TextMorph>
+            </Button>
+          </div>
+        </div>
       </form>
       <MenuSyncDialog
         open={syncPrompt.open}
@@ -2027,6 +1970,31 @@ export default function ItemForm({
         open={openVariant}
         setOpen={setOpenVariant}
       />
+      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Descartar los cambios?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Los cambios de este producto no se han guardado y se perderán si
+              cierras ahora.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Seguir editando</AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(buttonVariants({ variant: "destructive" }))}
+              onClick={() => {
+                // Activity keeps this tree mounted, so drop edits before leaving
+                form.reset()
+                setDiscardOpen(false)
+                router.back()
+              }}
+            >
+              Descartar cambios
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {proGuardDialog}
       {/* <DevTool control={form.control} /> */}
     </div>
