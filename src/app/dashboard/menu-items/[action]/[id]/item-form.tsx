@@ -1900,7 +1900,15 @@ export default function ItemForm({
                     </EmptyHeader>
                     <EmptyContent className="items-start">
                       <Button asChild variant="outline">
-                        <Link href="/dashboard/menu-items/translations">
+                        <Link
+                          href="/dashboard/menu-items/translations"
+                          onNavigate={event => {
+                            if (form.formState.isDirty) {
+                              event.preventDefault()
+                              toast("Guarda los cambios antes de agregar un idioma")
+                            }
+                          }}
+                        >
                           <Languages data-icon="inline-start" />
                           Agregar idioma
                         </Link>
