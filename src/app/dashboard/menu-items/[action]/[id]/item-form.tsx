@@ -765,6 +765,10 @@ export default function ItemForm({
   }
 
   const handleClose = () => {
+    if (form.formState.isSubmitting || status === "executing") {
+      toast("Espera a que termine de guardarse el producto")
+      return
+    }
     if (form.formState.isDirty) {
       setDiscardOpen(true)
       return
@@ -773,6 +777,10 @@ export default function ItemForm({
   }
 
   usePanelCloseGuard(() => {
+    if (form.formState.isSubmitting || status === "executing") {
+      toast("Espera a que termine de guardarse el producto")
+      return true
+    }
     if (!form.formState.isDirty) return false
     setDiscardOpen(true)
     return true
@@ -1594,7 +1602,15 @@ export default function ItemForm({
                               </Select>
                             </Field>
                             <Button asChild variant="outline" size="sm">
-                              <Link href="/dashboard/menu-items/translations">
+                              <Link
+                                href="/dashboard/menu-items/translations"
+                                onNavigate={event => {
+                                  if (form.formState.isDirty) {
+                                    event.preventDefault()
+                                    toast("Guarda los cambios antes de agregar un idioma")
+                                  }
+                                }}
+                              >
                                 <PlusCircle data-icon="inline-start" />
                                 Agregar idioma
                               </Link>
