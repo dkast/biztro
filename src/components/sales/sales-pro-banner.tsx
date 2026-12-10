@@ -17,9 +17,9 @@ export function SalesProBanner() {
       inset
       className="bg-background text-foreground border-border border"
     >
-      <BannerIcon icon={Crown} className="text-amber-500" />
+      <BannerIcon icon={Crown} className="text-warning-foreground" />
       <BannerTitle>
-        Actualiza a Pro para acceder a todas las funciones de ventas.
+        Actualiza a Pro para desbloquear punto de venta, cobros y cierre diario.
       </BannerTitle>
       <BannerAction asChild>
         <Link

@@ -1,13 +1,14 @@
-import { Banknote } from "lucide-react"
+import { Banknote, ClipboardCheck, Plus } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { createLoader, parseAsStringEnum } from "nuqs/server"
 
 import PageSubtitle from "@/components/dashboard/page-subtitle"
 import { SalesDashboard } from "@/components/sales/sales-dashboard"
-import { SalesDashboardPeriodFilter } from "@/components/sales/sales-dashboard-period-filter"
 import { SalesProBanner } from "@/components/sales/sales-pro-banner"
+import { Button } from "@/components/ui/button"
 import { getSalesDashboardData } from "@/server/actions/sales/queries"
 import {
   getCurrentOrganization,
@@ -56,12 +57,22 @@ export default async function SalesPage(props: {
         <PageSubtitle.Description>
           Resumen de ventas y actividad reciente
         </PageSubtitle.Description>
-        <PageSubtitle.Actions className="w-full sm:mt-0 sm:w-auto sm:flex-none">
-          <SalesDashboardPeriodFilter
-            inline
-            label="Periodo"
-            className="w-full sm:w-auto"
-          />
+        <PageSubtitle.Actions
+          className="grid w-full grid-cols-2 gap-2 sm:mt-0 sm:flex sm:w-auto
+            sm:flex-none"
+        >
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard/sales/closing">
+              <ClipboardCheck data-icon="inline-start" />
+              Cierre diario
+            </Link>
+          </Button>
+          <Button size="sm" asChild>
+            <Link href="/dashboard/sales/new">
+              <Plus data-icon="inline-start" />
+              Nueva venta
+            </Link>
+          </Button>
         </PageSubtitle.Actions>
       </PageSubtitle>
 

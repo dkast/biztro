@@ -244,6 +244,13 @@ export type SalesFinancialMetrics = {
   receivableCollection: number
 }
 
+export type SalesDashboardPreviousPeriod = {
+  sales: number
+  collected: number
+  orders: number
+  averageTicket: number
+}
+
 export type SalesDashboardData = {
   currency: Currency
   period: SalesDashboardPeriod
@@ -252,6 +259,7 @@ export type SalesDashboardData = {
   periodRevenue: number
   periodOrders: number
   periodAverageTicket: number
+  periodTotalUnits: number
   todaySales: number
   todayCollected: number
   todayPaidAtSale: number
@@ -264,6 +272,7 @@ export type SalesDashboardData = {
   periodReceivableCollection: number
   periodVoidedSales: number
   periodVoidedAmount: number
+  previousPeriod: SalesDashboardPreviousPeriod
   collectionBreakdown: SalesCollectionBreakdown[]
   collectionChart: SalesCollectionChartBucket[]
   hasCreditHistory: boolean

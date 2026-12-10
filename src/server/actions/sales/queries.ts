@@ -289,6 +289,19 @@ function startOfRollingPeriod(period: SalesDashboardPeriod, now: Date): Date {
     .toDate(salesReportingTimeZone)
 }
 
+function startOfPreviousRollingPeriod(
+  period: SalesDashboardPeriod,
+  periodStart: Date
+): Date {
+  const startDate = getSalesReportingDate(periodStart)
+  if (period === "7d") {
+    return startDate.subtract({ days: 7 }).toDate(salesReportingTimeZone)
+  }
+
+  const months = period === "1m" ? 1 : period === "3m" ? 3 : 12
+  return startDate.subtract({ months }).toDate(salesReportingTimeZone)
+}
+
 function getSalesChartBucketType(period: SalesDashboardPeriod) {
   return period === "1y" ? "month" : "day"
 }
@@ -598,13 +611,13 @@ async function getVoidedSalesTotals(
   }
 }
 
-async function getBestSellers(
+async function getBestSellersSummary(
   organizationId: string,
   startDate: Date,
   endDate: Date,
   currency: Currency,
   limit = 10
-): Promise<SalesBestSeller[]> {
+): Promise<{ items: SalesBestSeller[]; totalUnits: number }> {
   const rows = await prisma.saleItem.findMany({
     where: {
       sale: {
@@ -618,6 +631,7 @@ async function getBestSellers(
     }
   })
 
+  let totalUnits = 0
   const products = new Map<
     string,
     {
@@ -628,6 +642,7 @@ async function getBestSellers(
   >()
 
   for (const row of rows) {
+    totalUnits += row.quantity
     const current = products.get(row.productName) ?? {
       productName: row.productName,
       quantity: 0,
@@ -639,7 +654,7 @@ async function getBestSellers(
     products.set(row.productName, current)
   }
 
-  return [...products.values()]
+  const items = [...products.values()]
     .sort((a, b) => {
       if (b.quantity !== a.quantity) return b.quantity - a.quantity
       if (b.revenue !== a.revenue) return b.revenue - a.revenue
@@ -651,6 +666,25 @@ async function getBestSellers(
       quantity: product.quantity,
       revenue: roundMoney(product.revenue)
     }))
+
+  return { items, totalUnits }
+}
+
+async function getBestSellers(
+  organizationId: string,
+  startDate: Date,
+  endDate: Date,
+  currency: Currency,
+  limit = 10
+): Promise<SalesBestSeller[]> {
+  const { items } = await getBestSellersSummary(
+    organizationId,
+    startDate,
+    endDate,
+    currency,
+    limit
+  )
+  return items
 }
 
 async function getRecentSales(
@@ -1082,6 +1116,7 @@ export async function getSalesDashboardData(
       periodRevenue: 0,
       periodOrders: 0,
       periodAverageTicket: 0,
+      periodTotalUnits: 0,
       todaySales: 0,
       todayCollected: 0,
       todayPaidAtSale: 0,
@@ -1094,6 +1129,12 @@ export async function getSalesDashboardData(
       periodReceivableCollection: 0,
       periodVoidedSales: 0,
       periodVoidedAmount: 0,
+      previousPeriod: {
+        sales: 0,
+        collected: 0,
+        orders: 0,
+        averageTicket: 0
+      },
       collectionBreakdown: [],
       collectionChart: [],
       hasCreditHistory: false,
@@ -1111,18 +1152,27 @@ export async function getSalesDashboardData(
   const todayStart = startOfDay(now)
   const tomorrowStart = startOfNextDay(now)
   const periodStart = startOfRollingPeriod(period, now)
+  const previousPeriodStart = startOfPreviousRollingPeriod(period, periodStart)
 
   const currency = await getOrganizationCurrency(organizationId)
   const [
     periodSales,
+    previousPeriodSales,
     todayPayments,
     periodPayments,
-    bestSellers,
+    previousPeriodPayments,
+    bestSellersSummary,
     recentSales,
     receivablesSummary,
     periodVoided
   ] = await Promise.all([
     getSalesChartRows(organizationId, periodStart, tomorrowStart, currency),
+    getSalesChartRows(
+      organizationId,
+      previousPeriodStart,
+      periodStart,
+      currency
+    ),
     getCollectionPaymentRows(
       organizationId,
       todayStart,
@@ -1135,7 +1185,19 @@ export async function getSalesDashboardData(
       tomorrowStart,
       currency
     ),
-    getBestSellers(organizationId, periodStart, tomorrowStart, currency, 5),
+    getCollectionPaymentRows(
+      organizationId,
+      previousPeriodStart,
+      periodStart,
+      currency
+    ),
+    getBestSellersSummary(
+      organizationId,
+      periodStart,
+      tomorrowStart,
+      currency,
+      5
+    ),
     getRecentSales(organizationId, currency, undefined, 5),
     getReceivablesDashboardSummary(organizationId),
     getVoidedSalesTotals(organizationId, periodStart, tomorrowStart, currency)
@@ -1152,8 +1214,13 @@ export async function getSalesDashboardData(
     sales: periodSales,
     payments: periodPayments
   })
+  const previousPeriodMetrics = getFinancialMetrics({
+    sales: previousPeriodSales,
+    payments: previousPeriodPayments
+  })
   const periodRevenue = periodMetrics.sales
   const periodOrders = periodSales.length
+  const previousPeriodOrders = previousPeriodSales.length
 
   return {
     currency,
@@ -1164,6 +1231,7 @@ export async function getSalesDashboardData(
     periodOrders,
     periodAverageTicket:
       periodOrders > 0 ? roundMoney(periodRevenue / periodOrders) : 0,
+    periodTotalUnits: bestSellersSummary.totalUnits,
     todaySales: todayMetrics.sales,
     todayCollected: todayMetrics.collected,
     todayPaidAtSale: todayMetrics.paidAtSale,
@@ -1176,6 +1244,15 @@ export async function getSalesDashboardData(
     periodReceivableCollection: periodMetrics.receivableCollection,
     periodVoidedSales: periodVoided.sales,
     periodVoidedAmount: periodVoided.amount,
+    previousPeriod: {
+      sales: previousPeriodMetrics.sales,
+      collected: previousPeriodMetrics.collected,
+      orders: previousPeriodOrders,
+      averageTicket:
+        previousPeriodOrders > 0
+          ? roundMoney(previousPeriodMetrics.sales / previousPeriodOrders)
+          : 0
+    },
     collectionBreakdown: getCollectionBreakdown(periodPayments),
     collectionChart: buildCollectionChartBuckets({
       payments: periodPayments,
@@ -1191,7 +1268,7 @@ export async function getSalesDashboardData(
       endDate: tomorrowStart,
       period
     }),
-    bestSellers,
+    bestSellers: bestSellersSummary.items,
     recentSales,
     receivables: receivablesSummary.receivables
   }

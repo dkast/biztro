@@ -67,6 +67,10 @@ export interface BarChartProps {
   xDataKey?: string
   /** Chart margins */
   margin?: Partial<Margin>
+  /** Chart margins below 640px container width */
+  mobileMargin?: Partial<Margin>
+  /** Accessible label for the chart SVG */
+  ariaLabel?: string
   /** Animation duration in milliseconds. Default: 1100 */
   animationDuration?: number
   /** CSS easing for bar grow transitions. */
@@ -164,14 +168,18 @@ interface ChartInnerProps {
   containerRef: React.RefObject<HTMLDivElement | null>
   onPhaseChange?: (phase: ChartPhase) => void
   status: ChartStatus
+  mobileMargin?: Partial<Margin>
+  ariaLabel?: string
 }
 
 function ChartInner(props: ChartInnerProps) {
-  const { width, height } = props
+  const { width, height, margin, mobileMargin } = props
   if (width < 10 || height < 10) {
     return null
   }
-  return <ChartCore {...props} />
+  const resolvedMargin =
+    width < 640 && mobileMargin ? { ...margin, ...mobileMargin } : margin
+  return <ChartCore {...props} margin={resolvedMargin} />
 }
 
 const ChartCore = memo(function ChartCore({
@@ -192,7 +200,8 @@ const ChartCore = memo(function ChartCore({
   children,
   containerRef,
   onPhaseChange,
-  status
+  status,
+  ariaLabel
 }: ChartInnerProps) {
   const plotClipId = `bar-chart-clip-${useId().replaceAll(":", "")}`
   const { tooltipData, setTooltipData, scheduleTooltip, clearTooltip } =
@@ -356,32 +365,18 @@ const ChartCore = memo(function ChartCore({
     onPhaseChange?.(isLoaded ? "ready" : "revealing")
   }, [isLoaded, onPhaseChange])
 
-  // Mouse move handler
-  const handleMouseMove = useCallback(
-    (event: React.MouseEvent<SVGGElement>) => {
-      const point = localPoint(event)
-      if (!point) {
-        return
-      }
-
-      const pos = isHorizontal ? point.y - margin.top : point.x - margin.left
-
-      // Find which band the mouse is over
-      const bandIndex = Math.floor(pos / columnWidth)
-      const clampedIndex = Math.max(0, Math.min(data.length - 1, bandIndex))
+  const buildTooltipForIndex = useCallback(
+    (index: number): TooltipData | null => {
+      if (data.length === 0) return null
+      const clampedIndex = Math.max(0, Math.min(data.length - 1, index))
       const d = data[clampedIndex]
+      if (!d) return null
 
-      if (!d) {
-        return
-      }
-
-      // Calculate positions for each bar
       const yPositions: Record<string, number> = {}
       const xPositions: Record<string, number> = {}
       const barPos = categoryScale(categoryAccessor(d)) ?? 0
 
       if (isHorizontal) {
-        // Horizontal bars: dots at end of bar (x = value), centered vertically in band
         const seriesCount = lines.length
         const groupGap = seriesCount > 1 ? 4 : 0
         const individualBarHeight =
@@ -390,7 +385,6 @@ const ChartCore = memo(function ChartCore({
             : bandWidth
 
         if (stacked) {
-          // Stacked horizontal: all bars same y, x at cumulative end
           let cumulative = 0
           for (const line of lines) {
             const value = d[line.dataKey]
@@ -403,7 +397,6 @@ const ChartCore = memo(function ChartCore({
             }
           }
         } else {
-          // Grouped horizontal: each bar at its own y position
           lines.forEach((line, idx) => {
             const value = d[line.dataKey]
             if (typeof value === "number") {
@@ -418,7 +411,6 @@ const ChartCore = memo(function ChartCore({
           })
         }
       } else if (stacked) {
-        // Vertical stacked bars
         let cumulative = 0
         let seriesIdx = 0
         for (const line of lines) {
@@ -433,7 +425,6 @@ const ChartCore = memo(function ChartCore({
           }
         }
       } else {
-        // Vertical grouped bars
         const seriesCount = lines.length
         const groupGap = seriesCount > 1 ? 4 : 0
         const individualBarWidth =
@@ -455,46 +446,148 @@ const ChartCore = memo(function ChartCore({
         })
       }
 
-      // Tooltip position: for horizontal, position at max bar end; for vertical, center of band
-      let tooltipX: number
-      if (isHorizontal) {
-        // Position tooltip at the end of the longest bar
-        const maxX = Math.max(...Object.values(xPositions), 0)
-        tooltipX = maxX
-      } else {
-        tooltipX = barPos + bandWidth / 2
-      }
+      const tooltipX = isHorizontal
+        ? Math.max(...Object.values(xPositions), 0)
+        : barPos + bandWidth / 2
 
-      scheduleTooltip({
+      return {
         point: d,
         index: clampedIndex,
         x: tooltipX,
         yPositions,
         xPositions: Object.keys(xPositions).length > 0 ? xPositions : undefined
-      })
+      }
     },
     [
       categoryScale,
       valueScale,
       data,
       lines,
-      margin.left,
-      margin.top,
       categoryAccessor,
-      columnWidth,
       bandWidth,
       isHorizontal,
       stacked,
       stackGap,
-      scheduleTooltip,
       yScales,
       primaryYScale
     ]
   )
 
+  const getIndexFromEvent = useCallback(
+    (
+      event: React.MouseEvent<SVGGElement> | React.PointerEvent<SVGGElement>
+    ) => {
+      const point = localPoint(event)
+      if (!point || columnWidth <= 0) return null
+      const pos = isHorizontal ? point.y - margin.top : point.x - margin.left
+      const bandIndex = Math.floor(pos / columnWidth)
+      return Math.max(0, Math.min(data.length - 1, bandIndex))
+    },
+    [columnWidth, data.length, isHorizontal, margin.left, margin.top]
+  )
+
+  // Mouse move handler
+  const handleMouseMove = useCallback(
+    (event: React.MouseEvent<SVGGElement>) => {
+      const idx = getIndexFromEvent(event)
+      if (idx === null) return
+      const next = buildTooltipForIndex(idx)
+      if (next) scheduleTooltip(next)
+    },
+    [buildTooltipForIndex, getIndexFromEvent, scheduleTooltip]
+  )
+
+  // Touch/pen tap & drag handlers
+  const handlePointerDown = useCallback(
+    (event: React.PointerEvent<SVGGElement>) => {
+      if (event.pointerType === "mouse") return
+      const idx = getIndexFromEvent(event)
+      if (idx === null) return
+      if (tooltipData?.index === idx) {
+        clearTooltip()
+        return
+      }
+      const next = buildTooltipForIndex(idx)
+      if (next) setTooltipData(next)
+    },
+    [
+      buildTooltipForIndex,
+      clearTooltip,
+      getIndexFromEvent,
+      setTooltipData,
+      tooltipData?.index
+    ]
+  )
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<SVGGElement>) => {
+      if (event.pointerType === "mouse" || event.buttons === 0) return
+      const idx = getIndexFromEvent(event)
+      if (idx === null) return
+      const next = buildTooltipForIndex(idx)
+      if (next) scheduleTooltip(next)
+    },
+    [buildTooltipForIndex, getIndexFromEvent, scheduleTooltip]
+  )
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<SVGSVGElement>) => {
+      if (!isLoaded || data.length === 0) return
+      const current = tooltipData?.index ?? data.length - 1
+      let nextIndex: number | null = null
+
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        nextIndex = Math.min(data.length - 1, current + 1)
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        nextIndex = Math.max(0, current - 1)
+      } else if (event.key === "Home") {
+        nextIndex = 0
+      } else if (event.key === "End") {
+        nextIndex = data.length - 1
+      } else if (event.key === "Escape") {
+        event.preventDefault()
+        clearTooltip()
+        return
+      } else {
+        return
+      }
+
+      event.preventDefault()
+      const next = buildTooltipForIndex(nextIndex)
+      if (next) setTooltipData(next)
+    },
+    [
+      buildTooltipForIndex,
+      clearTooltip,
+      data.length,
+      isLoaded,
+      setTooltipData,
+      tooltipData?.index
+    ]
+  )
+
+  const handleFocus = useCallback(() => {
+    if (!isLoaded || data.length === 0 || tooltipData !== null) return
+    const next = buildTooltipForIndex(data.length - 1)
+    if (next) setTooltipData(next)
+  }, [buildTooltipForIndex, data.length, isLoaded, setTooltipData, tooltipData])
+
   const handleMouseLeave = useCallback(() => {
     clearTooltip()
   }, [clearTooltip])
+
+  const liveAnnouncement = useMemo(() => {
+    if (!tooltipData) return ""
+    const label = categoryAccessor(tooltipData.point)
+    const values = lines
+      .map(line => {
+        const val = tooltipData.point[line.dataKey]
+        return typeof val === "number" ? `${line.dataKey}: ${val}` : null
+      })
+      .filter(Boolean)
+      .join(", ")
+    return values ? `${label}: ${values}` : label
+  }, [categoryAccessor, lines, tooltipData])
 
   const canInteract = isLoaded
 
@@ -569,9 +662,20 @@ const ChartCore = memo(function ChartCore({
 
   return (
     <ChartProvider value={contextValue}>
+      <span className="sr-only" aria-live="polite">
+        {liveAnnouncement}
+      </span>
       <svg
-        aria-hidden="true"
-        className="overflow-visible"
+        role="application"
+        aria-roledescription="gráfico de barras"
+        aria-label={ariaLabel ?? "Gráfico de barras"}
+        tabIndex={canInteract && data.length > 0 ? 0 : undefined}
+        onFocus={canInteract ? handleFocus : undefined}
+        onBlur={canInteract ? handleMouseLeave : undefined}
+        onKeyDown={canInteract ? handleKeyDown : undefined}
+        className="focus-visible:ring-ring touch-pan-y overflow-visible
+          focus-visible:rounded-md focus-visible:ring-2
+          focus-visible:outline-none"
         height={height}
         width={width}
       >
@@ -588,6 +692,8 @@ const ChartCore = memo(function ChartCore({
         <g
           onMouseLeave={canInteract ? handleMouseLeave : undefined}
           onMouseMove={canInteract ? handleMouseMove : undefined}
+          onPointerDown={canInteract ? handlePointerDown : undefined}
+          onPointerMove={canInteract ? handlePointerMove : undefined}
           style={{ cursor: canInteract ? "crosshair" : "default" }}
           transform={`translate(${margin.left},${margin.top})`}
         >
@@ -626,6 +732,8 @@ export function BarChart({
   data,
   xDataKey = "name",
   margin: marginProp,
+  mobileMargin,
+  ariaLabel,
   animationDuration = 1100,
   animationEasing = DEFAULT_ANIMATION_EASING,
   enterTransition,
@@ -664,6 +772,7 @@ export function BarChart({
           <ChartInner
             animationDuration={animationDuration}
             animationEasing={animationEasing}
+            ariaLabel={ariaLabel}
             barGap={barGap}
             barWidthProp={barWidth}
             containerRef={containerRef}
@@ -671,6 +780,7 @@ export function BarChart({
             enterTransition={enterTransition}
             height={height}
             margin={margin}
+            mobileMargin={mobileMargin}
             onPhaseChange={onPhaseChange}
             orientation={orientation}
             revealSignature={revealSignature}

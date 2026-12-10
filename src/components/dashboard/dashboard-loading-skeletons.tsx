@@ -338,67 +338,103 @@ function SalesOverviewLoadingSkeleton() {
     >
       <PageSubtitleSkeleton
         className="gap-3 pb-4 sm:items-end sm:gap-4 sm:pb-5"
-        actionCount={1}
+        actionCount={2}
       />
       <div
-        className="flex flex-col gap-2 sm:flex-row sm:items-end
+        className="border-border/80 bg-muted/30 flex flex-col gap-3 rounded-lg
+          border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between
+          sm:px-5"
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <Skeleton className="h-4 w-10" />
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+        <Skeleton className="h-8 w-32 rounded-md" />
+      </div>
+      <div
+        className="flex flex-col gap-3 sm:flex-row sm:items-end
           sm:justify-between"
       >
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-20" />
           <Skeleton className="h-4 w-24" />
         </div>
-        <Skeleton className="h-4 w-44" />
+        <Skeleton className="h-9 w-full rounded-lg sm:w-64" />
       </div>
       <MetricGridSkeleton />
-      {Array.from({ length: 2 }).map((_, index) => (
-        <section key={index} className="flex flex-col gap-5 sm:gap-6">
+      <section className="flex flex-col gap-4 sm:gap-5">
+        <Skeleton className="h-5 w-44" />
+        <ChartSkeleton />
+      </section>
+      <section className="flex flex-col gap-4 sm:gap-5">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-64" />
+        </div>
+        <div
+          className="border-border/80 flex flex-col gap-5 rounded-lg border p-4
+            sm:p-5"
+        >
           <div
-            className="flex flex-col items-start gap-2 sm:flex-row
-              sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 sm:flex-row sm:items-baseline
+              sm:justify-between"
           >
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-5 w-56" />
-              {index === 1 && <Skeleton className="h-4 w-64" />}
-            </div>
-            <Skeleton className="h-6 w-24 rounded-md" />
+            <Skeleton className="h-7 w-36" />
+            <Skeleton className="h-4 w-56" />
           </div>
-          <ChartSkeleton />
-        </section>
-      ))}
-      <div
-        className="flex flex-col gap-4 border-y py-5 sm:flex-row sm:items-center
-          sm:justify-between"
-      >
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-8 rounded-lg" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-4 w-44" />
+          <Skeleton className="h-2.5 w-full rounded-full" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="border-border/70 flex flex-col gap-2 rounded-md
+                  border px-3.5 py-3"
+              >
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-3.5 w-10" />
+                </div>
+                <div className="flex items-baseline justify-between">
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-3.5 w-14" />
+                </div>
+                <Skeleton className="h-1.5 w-full rounded-full" />
+              </div>
+            ))}
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <Skeleton className="h-6 w-28" />
-          <Skeleton className="h-9 w-28 rounded-lg" />
-        </div>
-      </div>
+      </section>
       <section
         className="grid gap-y-8 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]
-          lg:gap-x-12"
+          lg:gap-x-10"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-6 w-10 rounded-md" />
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-8 w-24 rounded-md" />
           </div>
           <DashboardTableSkeleton columnCount={5} rowCount={5} />
         </div>
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <Skeleton className="h-5 w-36" />
-            <Skeleton className="h-6 w-10 rounded-md" />
+          <div
+            className="flex flex-col gap-3 sm:flex-row sm:items-center
+              sm:justify-between"
+          >
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-9 w-full rounded-lg sm:w-44" />
           </div>
-          <Skeleton className="h-72 rounded-2xl" />
+          <div
+            className="border-border/80 flex flex-col gap-3 rounded-lg border
+              p-4 sm:p-5"
+          >
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-5 w-44 rounded-full" />
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Skeleton key={index} className="h-16 w-full rounded-md" />
+            ))}
+          </div>
         </div>
       </section>
     </div>
