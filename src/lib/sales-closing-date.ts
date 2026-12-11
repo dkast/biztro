@@ -9,6 +9,11 @@ const salesClosingDateFormatter = new Intl.DateTimeFormat("es-MX", {
   year: "numeric"
 })
 
+const salesClosingShortDateFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "short"
+})
+
 const salesClosingDateLongFormatter = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "long"
 })
@@ -39,6 +44,12 @@ export function formatSalesClosingDateLabel(value: string) {
   const date = parseSalesClosingDateValue(value)
 
   return date ? salesClosingDateFormatter.format(date) : ""
+}
+
+export function formatSalesClosingShortDateLabel(value: string) {
+  const date = parseSalesClosingDateValue(value)
+
+  return date ? salesClosingShortDateFormatter.format(date) : ""
 }
 
 export function formatSalesClosingDateLongLabel(value: string) {

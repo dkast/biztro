@@ -14,7 +14,10 @@ import {
   getCurrentOrganization,
   isProMember
 } from "@/server/actions/user/queries"
-import { resolveSalesClosingDateValue } from "@/lib/sales-closing-date"
+import {
+  getSalesClosingDateValue,
+  resolveSalesClosingDateValue
+} from "@/lib/sales-closing-date"
 
 export const metadata: Metadata = {
   title: "Cierre diario"
@@ -39,7 +42,8 @@ export default async function SalesClosingPage(props: {
     notFound()
   }
 
-  const selectedDateValue = resolveSalesClosingDateValue(date)
+  const todayDateValue = getSalesClosingDateValue()
+  const selectedDateValue = resolveSalesClosingDateValue(date, todayDateValue)
   const data = await getSalesClosingData(currentOrg.id, selectedDateValue)
 
   return (
@@ -51,11 +55,14 @@ export default async function SalesClosingPage(props: {
         <PageSubtitle.Icon icon={ReceiptText} />
         <PageSubtitle.Title>Cierre diario</PageSubtitle.Title>
         <PageSubtitle.Description>
-          Reporte de fin de jornada para restaurante
+          Corte de caja y conciliación del día
         </PageSubtitle.Description>
         <PageSubtitle.Actions className="w-full sm:mt-0 sm:w-auto sm:flex-none">
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            <SalesClosingDateFilter selectedDateValue={selectedDateValue} />
+            <SalesClosingDateFilter
+              selectedDateValue={selectedDateValue}
+              todayDateValue={todayDateValue}
+            />
             <SalesClosingExportButton
               data={data}
               className="w-full sm:w-auto"
@@ -66,7 +73,10 @@ export default async function SalesClosingPage(props: {
 
       {!isPro && <SalesProBanner />}
 
-      <SalesClosingReport data={data} />
+      <SalesClosingReport
+        data={data}
+        isToday={selectedDateValue === todayDateValue}
+      />
     </div>
   )
 }
