@@ -9,6 +9,7 @@ import {
   getPaymentStatus
 } from "@/lib/payments"
 import prisma from "@/lib/prisma"
+import { getRecordedCashCollected } from "@/lib/sales-closing-cash"
 import type { SalesDashboardPeriod } from "@/lib/sales-dashboard-period"
 import {
   getCollectionBreakdown,
@@ -1300,6 +1301,8 @@ export async function getSalesClosingData(
       todayPaidAtSale: 0,
       todayCreditGenerated: 0,
       todayReceivableCollection: 0,
+      recordedCashCollected: 0,
+      cashClosing: null,
       collectionBreakdown: [],
       collectionChart: [],
       hasCreditHistory: false,
@@ -1340,7 +1343,8 @@ export async function getSalesClosingData(
     bestSellers,
     revenueByOrderType,
     recentSales,
-    hasCreditHistory
+    hasCreditHistory,
+    cashClosingRow
   ] = await Promise.all([
     getVoidedSalesTotals(
       organizationId,
@@ -1371,7 +1375,31 @@ export async function getSalesClosingData(
       startDate: selectedDayStart,
       endDate: tomorrowStart
     }),
-    hasSalesCreditHistory(organizationId)
+    hasSalesCreditHistory(organizationId),
+    prisma.dailySalesClosing.findUnique({
+      where: {
+        organizationId_closingDate: {
+          organizationId,
+          closingDate: normalizedSelectedDateValue
+        }
+      },
+      select: {
+        id: true,
+        closingDate: true,
+        currency: true,
+        openingFloat: true,
+        recordedCashCollected: true,
+        cashPayouts: true,
+        expectedCash: true,
+        countedCash: true,
+        discrepancy: true,
+        notes: true,
+        status: true,
+        closedAt: true,
+        closedByUserId: true,
+        closedByName: true
+      }
+    })
   ])
 
   const todaySalesRows = salesRows.filter(
@@ -1404,6 +1432,8 @@ export async function getSalesClosingData(
     previousSalesRows.length > 0
       ? roundMoney(previousMetrics.sales / previousSalesRows.length)
       : 0
+  const collectionBreakdown = getCollectionBreakdown(todayPayments)
+  const recordedCashCollected = getRecordedCashCollected(collectionBreakdown)
 
   return {
     selectedDateValue: normalizedSelectedDateValue,
@@ -1417,7 +1447,14 @@ export async function getSalesClosingData(
     todayPaidAtSale: todayMetrics.paidAtSale,
     todayCreditGenerated: todayMetrics.creditGenerated,
     todayReceivableCollection: todayMetrics.receivableCollection,
-    collectionBreakdown: getCollectionBreakdown(todayPayments),
+    recordedCashCollected,
+    cashClosing: cashClosingRow
+      ? {
+          ...cashClosingRow,
+          closedAt: cashClosingRow.closedAt?.toISOString() ?? null
+        }
+      : null,
+    collectionBreakdown,
     collectionChart: buildCollectionChartBuckets({
       payments: todayPayments,
       startDate: selectedDayStart,

@@ -24,6 +24,11 @@ enum SaleStatus {
   VOID
 }
 
+enum DailySalesClosingStatus {
+  OPEN
+  CLOSED
+}
+
 enum PaymentMethod {
   CASH
   CARD
@@ -414,6 +419,30 @@ model SaleItem {
   @@index([menuItemId])
   @@index([variantId])
   @@index([productName])
+}
+
+model DailySalesClosing {
+  id                    String                  @id @default(cuid())
+  organizationId        String
+  organization          Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  closingDate           String
+  currency              Currency                @default(MXN)
+  openingFloat          Float                   @default(0)
+  recordedCashCollected Float                   @default(0)
+  cashPayouts           Float                   @default(0)
+  expectedCash          Float                   @default(0)
+  countedCash           Float                   @default(0)
+  discrepancy           Float                   @default(0)
+  notes                 String?
+  status                DailySalesClosingStatus @default(OPEN)
+  closedAt              DateTime?
+  closedByUserId        String?
+  closedByName          String?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  @@unique([organizationId, closingDate])
+  @@index([organizationId, status, closingDate])
 }
 
 // Media asset management models for tracking R2 storage

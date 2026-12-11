@@ -2,6 +2,7 @@ import NumberFlow, { type Format } from "@number-flow/react"
 import { ShoppingCart, TrendingDown, TrendingUp } from "lucide-react"
 import Link from "next/link"
 
+import { SalesClosingCashDrawer } from "@/components/sales/sales-closing-cash-drawer"
 import { SalesClosingCollectionsPieChart } from "@/components/sales/sales-closing-collections-pie-chart"
 import { SalesClosingHourlyChart } from "@/components/sales/sales-closing-hourly-chart"
 import { SalesRecentSaleRow } from "@/components/sales/sales-recent-sale-row"
@@ -208,6 +209,14 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
 
   return (
     <div className="flex flex-col gap-10 pb-6 sm:gap-12">
+      <SalesClosingCashDrawer
+        key={data.selectedDateValue}
+        closingDate={data.selectedDateValue}
+        currency={data.currency}
+        recordedCashCollected={data.recordedCashCollected}
+        cashClosing={data.cashClosing}
+      />
+
       <div className="rounded-xl bg-gray-200/50 dark:bg-gray-900/70">
         <section
           className="inset-ring-border overflow-hidden rounded-lg border
