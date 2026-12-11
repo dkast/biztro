@@ -65,6 +65,7 @@ export default async function SalesClosingPage(props: {
             />
             <SalesClosingExportButton
               data={data}
+              organizationName={currentOrg.name}
               className="w-full sm:w-auto"
             />
           </div>
