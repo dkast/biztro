@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import { Plus, WalletCards } from "lucide-react"
 import Link from "next/link"
 
@@ -14,6 +17,7 @@ import {
 import { formatPrice, type Currency } from "@/lib/currency"
 import { paymentMethodLabels, type PaymentMethod } from "@/lib/types/payments"
 import type { SalesCollectionBreakdown } from "@/lib/types/sales"
+import { cn } from "@/lib/utils"
 
 type CollectionMethodKey = PaymentMethod | "LEGACY"
 
@@ -94,6 +98,7 @@ export function SalesCollectionsChart({
   saleCollections: number
   receivableCollections: number
 }) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const summary = aggregateBreakdownByMethod(breakdown)
 
   if (summary.items.length === 0 || summary.totalAmount <= 0) {
@@ -126,7 +131,7 @@ export function SalesCollectionsChart({
         sm:p-5"
     >
       <div
-        className="flex flex-col gap-2 sm:flex-row sm:items-baseline
+        className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline
           sm:justify-between"
       >
         <div className="flex items-baseline gap-2.5">
@@ -158,73 +163,99 @@ export function SalesCollectionsChart({
       </div>
 
       <div
-        aria-hidden="true"
-        className="bg-muted flex h-2.5 w-full overflow-hidden rounded-full"
+        role="img"
+        aria-label="Distribución porcentual de cobros por método de pago"
+        className="bg-muted flex h-3 w-full gap-0.5 overflow-hidden rounded-md"
       >
-        {summary.items.map(item => (
-          <div
-            key={item.method}
-            className="h-full first:rounded-l-full last:rounded-r-full"
-            style={{
-              width: `${Math.max(item.share * 100, 1)}%`,
-              backgroundColor: item.color
-            }}
-          />
-        ))}
+        {summary.items.map((item, index) => {
+          const isDimmed = activeIndex !== null && activeIndex !== index
+          return (
+            <button
+              key={item.method}
+              type="button"
+              aria-label={`${item.label}: ${formatPrice(item.amount, currency)} (${shareFormatter.format(item.share)})`}
+              onMouseEnter={() => setActiveIndex(index)}
+              onMouseLeave={() => setActiveIndex(null)}
+              onFocus={() => setActiveIndex(index)}
+              onBlur={() => setActiveIndex(null)}
+              onClick={() =>
+                setActiveIndex(current => (current === index ? null : index))
+              }
+              className={cn(
+                `h-full cursor-pointer transition-opacity focus-visible:ring-2
+                focus-visible:outline-none`,
+                isDimmed ? "opacity-35" : "opacity-100"
+              )}
+              style={{
+                width: `${Math.max(item.share * 100, 1.5)}%`,
+                backgroundColor: item.color
+              }}
+            />
+          )
+        })}
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {summary.items.map(item => (
-          <li
-            key={item.method}
-            className="border-border/70 bg-muted/30 flex flex-col gap-2
-              rounded-md border px-3.5 py-3"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="inline-flex min-w-0 items-center gap-2 text-sm
-                  font-medium"
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span className="truncate">{item.label}</span>
-              </span>
-              <span
-                className="text-muted-foreground shrink-0 text-xs font-medium
-                  tabular-nums"
-              >
-                {shareFormatter.format(item.share)}
-              </span>
-            </div>
+      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {summary.items.map((item, index) => {
+          const isActive = activeIndex === index
+          const isDimmed = activeIndex !== null && activeIndex !== index
 
-            <div className="flex items-baseline justify-between gap-2">
-              <span
-                className="text-foreground text-base font-semibold tabular-nums"
+          return (
+            <li key={item.method}>
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onMouseEnter={() => setActiveIndex(index)}
+                onMouseLeave={() => setActiveIndex(null)}
+                onFocus={() => setActiveIndex(index)}
+                onBlur={() => setActiveIndex(null)}
+                onClick={() =>
+                  setActiveIndex(current => (current === index ? null : index))
+                }
+                className={cn(
+                  `border-border/70 hover:bg-muted/50 focus-visible:ring-ring
+                  flex w-full flex-col gap-1.5 rounded-md border px-3.5 py-3
+                  text-left transition-colors focus-visible:ring-2
+                  focus-visible:outline-none`,
+                  isActive && "border-border bg-muted/60",
+                  isDimmed && "opacity-60"
+                )}
               >
-                {formatPrice(item.amount, currency)}
-              </span>
-              <span className="text-muted-foreground text-xs tabular-nums">
-                {item.payments} {item.payments === 1 ? "cobro" : "cobros"}
-              </span>
-            </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="inline-flex min-w-0 items-center gap-2 text-sm
+                      font-medium"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span
+                    className="text-muted-foreground shrink-0 text-xs
+                      font-medium tabular-nums"
+                  >
+                    {shareFormatter.format(item.share)}
+                  </span>
+                </div>
 
-            <div
-              aria-hidden="true"
-              className="bg-muted h-1.5 w-full overflow-hidden rounded-full"
-            >
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${Math.max(item.share * 100, 2)}%`,
-                  backgroundColor: item.color
-                }}
-              />
-            </div>
-          </li>
-        ))}
+                <div className="flex items-baseline justify-between gap-2">
+                  <span
+                    className="text-foreground text-base font-semibold
+                      tabular-nums"
+                  >
+                    {formatPrice(item.amount, currency)}
+                  </span>
+                  <span className="text-muted-foreground text-xs tabular-nums">
+                    {item.payments} {item.payments === 1 ? "cobro" : "cobros"}
+                  </span>
+                </div>
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

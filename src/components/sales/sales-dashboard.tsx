@@ -1,4 +1,3 @@
-import NumberFlow from "@number-flow/react"
 import {
   AlertTriangle,
   ArrowRight,
@@ -16,6 +15,7 @@ import InfoHelper from "@/components/dashboard/info-helper"
 import { SalesBestSellersPieChart } from "@/components/sales/sales-best-sellers-pie-chart"
 import { SalesCollectionsChart } from "@/components/sales/sales-collections-chart"
 import { SalesDashboardPeriodFilter } from "@/components/sales/sales-dashboard-period-filter"
+import { SalesKpiAmount } from "@/components/sales/sales-kpi-amount"
 import { SalesRecentSaleRow } from "@/components/sales/sales-recent-sale-row"
 import { SalesRevenueChart } from "@/components/sales/sales-revenue-chart"
 import { Button } from "@/components/ui/button"
@@ -254,8 +254,8 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
                   <span>{item.title}</span>
                   {item.helpText && <InfoHelper>{item.helpText}</InfoHelper>}
                 </ItemTitle>
-                <NumberFlow
-                  aria-label={item.ariaLabel}
+                <SalesKpiAmount
+                  ariaLabel={item.ariaLabel}
                   className="text-foreground text-xl leading-none font-semibold
                     tabular-nums sm:text-2xl"
                   value={item.value}
