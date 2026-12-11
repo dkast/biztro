@@ -3,23 +3,14 @@ import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
 import { SalesClosingCashDrawer } from "@/components/sales/sales-closing-cash-drawer"
-import { SalesClosingCollectionsPieChart } from "@/components/sales/sales-closing-collections-pie-chart"
+import { SalesClosingCollections } from "@/components/sales/sales-closing-collections"
 import { SalesClosingHourlyChart } from "@/components/sales/sales-closing-hourly-chart"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Item, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from "@/components/ui/table"
 import { formatPrice } from "@/lib/currency"
 import { roundClosingCurrency } from "@/lib/sales-closing-cash"
 import { formatSalesClosingDateLongLabel } from "@/lib/sales-closing-date"
-import { paymentMethodLabels } from "@/lib/types/payments"
 import {
   normalizeVoidReason,
   salesOrderTypeBadgeVariants,
@@ -104,12 +95,6 @@ function getSummaryItems(data: SalesClosingData): SalesClosingSummaryItem[] {
 
 function getVoidReasonLabel(reason: string | null) {
   return normalizeVoidReason(reason) ?? "Sin motivo"
-}
-
-function getPaymentMethodLabel(method: string) {
-  return method === "LEGACY"
-    ? "Pago histórico"
-    : paymentMethodLabels[method as keyof typeof paymentMethodLabels]
 }
 
 export function SalesClosingReport({ data }: { data: SalesClosingData }) {
@@ -203,71 +188,13 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
           </p>
         </div>
 
-        <div className="grid w-full min-w-0 gap-6 xl:grid-cols-5 xl:items-start">
-          <div className="min-w-0 xl:col-span-2">
-            <SalesClosingCollectionsPieChart
-              chart={data.collectionChart}
-              currency={data.currency}
-            />
-          </div>
-
-          <div
-            className="border-border min-w-0 overflow-hidden rounded-lg border
-              xl:col-span-3"
-          >
-            <Table className="min-w-120">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="h-9 px-3">Método</TableHead>
-                  <TableHead className="h-9 px-3">Origen</TableHead>
-                  <TableHead className="h-9 px-3 text-right">Pagos</TableHead>
-                  <TableHead className="h-9 px-3 text-right">Monto</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.collectionBreakdown.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="text-muted-foreground px-3 py-6 text-center"
-                    >
-                      No hubo cobros en esta fecha.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  data.collectionBreakdown.map(row => (
-                    <TableRow key={`${row.method}-${row.origin}`}>
-                      <TableCell className="px-3 py-2.5">
-                        {getPaymentMethodLabel(row.method)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground px-3 py-2.5">
-                        {row.origin === "RECEIVABLE"
-                          ? "Abono de cartera"
-                          : "Cobro de venta"}
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5 text-right tabular-nums">
-                        {row.payments}
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5 text-right tabular-nums">
-                        {formatPrice(row.amount, data.currency)}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-                {data.collectionBreakdown.length > 0 && (
-                  <TableRow className="bg-muted/30 font-medium">
-                    <TableCell className="px-3 py-2.5" colSpan={3}>
-                      Total cobrado
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 text-right tabular-nums">
-                      {formatPrice(data.todayCollected, data.currency)}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+        <SalesClosingCollections
+          breakdown={data.collectionBreakdown}
+          currency={data.currency}
+          totalCollected={data.todayCollected}
+          saleCollections={data.todayPaidAtSale}
+          receivableCollections={data.todayReceivableCollection}
+        />
       </section>
 
       {data.voidedSales > 0 && (
@@ -294,31 +221,50 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
               Ver transacciones anuladas
             </Link>
           </div>
-          <div className="border-border overflow-hidden rounded-lg border">
-            <Table className="min-w-88">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="h-9 px-3">Motivo</TableHead>
-                  <TableHead className="h-9 px-3 text-right">Ventas</TableHead>
-                  <TableHead className="h-9 px-3 text-right">Monto</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.voidedByReason.map(row => (
-                  <TableRow key={row.reason ?? "none"}>
-                    <TableCell className="px-3 py-2.5">
-                      {getVoidReasonLabel(row.reason)}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 text-right tabular-nums">
-                      {row.sales}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 text-right tabular-nums">
-                      {formatPrice(row.amount, data.currency)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+
+          <div
+            className="border-border divide-border divide-y overflow-hidden
+              rounded-lg border"
+          >
+            <div
+              className="text-muted-foreground hidden grid-cols-12 gap-3 px-3.5
+                py-2.5 text-xs font-medium sm:grid"
+            >
+              <span className="col-span-6">Motivo</span>
+              <span className="col-span-3 text-right">Ventas</span>
+              <span className="col-span-3 text-right">Monto</span>
+            </div>
+            {data.voidedByReason.map(row => (
+              <div
+                key={row.reason ?? "none"}
+                className="flex items-center justify-between gap-3 px-3.5 py-3
+                  sm:grid sm:grid-cols-12 sm:items-center"
+              >
+                <div className="min-w-0 space-y-0.5 sm:col-span-6">
+                  <p className="truncate text-sm font-medium sm:font-normal">
+                    {getVoidReasonLabel(row.reason)}
+                  </p>
+                  <p
+                    className="text-muted-foreground text-xs tabular-nums
+                      sm:hidden"
+                  >
+                    {row.sales} {row.sales === 1 ? "venta" : "ventas"}
+                  </p>
+                </div>
+                <span
+                  className="hidden text-right text-sm tabular-nums
+                    sm:col-span-3 sm:block"
+                >
+                  {row.sales}
+                </span>
+                <span
+                  className="shrink-0 text-right text-sm font-semibold
+                    tabular-nums sm:col-span-3 sm:font-normal"
+                >
+                  {formatPrice(row.amount, data.currency)}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -362,57 +308,65 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
                 {data.revenueByOrderType.length}
               </Badge>
             </div>
-            <div className="border-border overflow-hidden rounded-lg border">
-              <Table className="min-w-88">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="h-9 px-3">Tipo de orden</TableHead>
-                    <TableHead className="h-9 px-3 text-right">
-                      Órdenes
-                    </TableHead>
-                    <TableHead className="h-9 px-3 text-right">
-                      Ventas
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.revenueByOrderType.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={3}
-                        className="text-muted-foreground px-3 py-6 text-center"
+            <div
+              className="border-border divide-border divide-y overflow-hidden
+                rounded-lg border"
+            >
+              <div
+                className="text-muted-foreground hidden grid-cols-12 gap-3
+                  px-3.5 py-2.5 text-xs font-medium sm:grid"
+              >
+                <span className="col-span-6">Tipo de orden</span>
+                <span className="col-span-2 text-right">Órdenes</span>
+                <span className="col-span-4 text-right">Ventas</span>
+              </div>
+              {data.revenueByOrderType.length === 0 ? (
+                <p
+                  className="text-muted-foreground px-3.5 py-6 text-center
+                    text-sm"
+                >
+                  Sin ventas registradas.
+                </p>
+              ) : (
+                data.revenueByOrderType.map(item => (
+                  <div
+                    key={item.orderType}
+                    className="flex items-center justify-between gap-3 px-3.5
+                      py-3 sm:grid sm:grid-cols-12 sm:items-center"
+                  >
+                    <div
+                      className="flex min-w-0 items-center gap-2 sm:col-span-6"
+                    >
+                      <Badge
+                        variant={
+                          salesOrderTypeBadgeVariants[item.orderType] as
+                            "blue" | "indigo" | "yellow"
+                        }
                       >
-                        Sin ventas registradas.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    data.revenueByOrderType.map(item => (
-                      <TableRow key={item.orderType}>
-                        <TableCell className="px-3 py-2.5">
-                          <Badge
-                            variant={
-                              salesOrderTypeBadgeVariants[item.orderType] as
-                                "blue" | "indigo" | "yellow"
-                            }
-                          >
-                            {salesOrderTypeLabels[item.orderType]}
-                          </Badge>
-                        </TableCell>
-                        <TableCell
-                          className="px-3 py-2.5 text-right tabular-nums"
-                        >
-                          {item.orders}
-                        </TableCell>
-                        <TableCell
-                          className="px-3 py-2.5 text-right tabular-nums"
-                        >
-                          {formatPrice(item.revenue, data.currency)}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                        {salesOrderTypeLabels[item.orderType]}
+                      </Badge>
+                      <span
+                        className="text-muted-foreground text-xs tabular-nums
+                          sm:hidden"
+                      >
+                        {item.orders} {item.orders === 1 ? "orden" : "órdenes"}
+                      </span>
+                    </div>
+                    <span
+                      className="hidden text-right text-sm tabular-nums
+                        sm:col-span-2 sm:block"
+                    >
+                      {item.orders}
+                    </span>
+                    <span
+                      className="shrink-0 text-right text-sm font-semibold
+                        tabular-nums sm:col-span-4 sm:font-normal"
+                    >
+                      {formatPrice(item.revenue, data.currency)}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
