@@ -109,10 +109,20 @@ beforeAll(async () => {
       id TEXT PRIMARY KEY, organizationId TEXT, currency TEXT, createdAt DATETIME
     )
   `)
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE DailySalesClosing (
+      id TEXT PRIMARY KEY, organizationId TEXT, closingDate TEXT,
+      currency TEXT, openingFloat REAL, recordedCashCollected REAL,
+      cashPayouts REAL, expectedCash REAL, countedCash REAL,
+      discrepancy REAL, notes TEXT, status TEXT, closedAt DATETIME,
+      closedByUserId TEXT, closedByName TEXT, createdAt DATETIME, updatedAt DATETIME
+    )
+  `)
 })
 
 beforeEach(async () => {
   for (const table of [
+    "DailySalesClosing",
     "PaymentAllocation",
     "SaleItem",
     "Payment",
@@ -314,8 +324,8 @@ describe("closing report query baseline", () => {
     })
 
     expect(report).toMatchSnapshot()
-    expect(measurements.statements).toHaveLength(13)
-    expect(measurements.operations).toHaveLength(8)
+    expect(measurements.statements).toHaveLength(14)
+    expect(measurements.operations).toHaveLength(9)
     expect(report.todaySales).toBe(100)
     expect(report.previous.sales).toBe(50)
     expect(report.todayCollected).toBe(100)

@@ -9,6 +9,7 @@ exports[`closing report query baseline > preserves the complete report across tw
       "revenue": 100,
     },
   ],
+  "cashClosing": null,
   "collectionBreakdown": [
     {
       "amount": 60,
@@ -89,6 +90,7 @@ exports[`closing report query baseline > preserves the complete report across tw
       "total": 30,
     },
   ],
+  "recordedCashCollected": 100,
   "revenueByOrderType": [
     {
       "orderType": "DINE_IN",
@@ -135,6 +137,7 @@ exports[`closing report query baseline > preserves the complete report across tw
 exports[`closing report query baseline > returns an empty report for an organization without sales 1`] = `
 {
   "bestSellers": [],
+  "cashClosing": null,
   "collectionBreakdown": [],
   "collectionChart": [
     {
@@ -162,6 +165,7 @@ exports[`closing report query baseline > returns an empty report for an organiza
   },
   "previousDateValue": "2026-10-29",
   "recentSales": [],
+  "recordedCashCollected": 0,
   "revenueByOrderType": [
     {
       "orderType": "DINE_IN",

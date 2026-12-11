@@ -111,11 +111,12 @@ model Organization {
   location         Location[]
   menus            Menu[]
   menuItems        MenuItem[]
-  sales            Sale[]
-  orders           Order[]
-  customers        Customer[]
-  payments         Payment[]
-  themes           Theme[]
+  sales              Sale[]
+  orders             Order[]
+  customers          Customer[]
+  payments           Payment[]
+  dailySalesClosings DailySalesClosing[]
+  themes             Theme[]
   mediaAssets      MediaAsset[]
 
   slug        String?      @unique

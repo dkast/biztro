@@ -7,6 +7,9 @@ import type { SalesClosingData } from "@/lib/types/sales"
 vi.mock("@/lib/utils", async () => ({
   cn: (await import("cn")).cn
 }))
+vi.mock("@/components/sales/sales-closing-cash-drawer", () => ({
+  SalesClosingCashDrawer: () => null
+}))
 vi.mock("@/components/sales/sales-closing-collections-pie-chart", () => ({
   SalesClosingCollectionsPieChart: () => null
 }))
@@ -28,6 +31,8 @@ describe("SalesClosingReport void reasons", () => {
       todayPaidAtSale: 0,
       todayCreditGenerated: 0,
       todayReceivableCollection: 0,
+      recordedCashCollected: 0,
+      cashClosing: null,
       collectionBreakdown: [],
       collectionChart: [],
       hasCreditHistory: false,
