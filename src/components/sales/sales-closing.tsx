@@ -1,10 +1,10 @@
-import NumberFlow, { type Format } from "@number-flow/react"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 
 import { SalesClosingCashDrawer } from "@/components/sales/sales-closing-cash-drawer"
 import { SalesClosingCollections } from "@/components/sales/sales-closing-collections"
 import { SalesClosingHourlyChart } from "@/components/sales/sales-closing-hourly-chart"
+import { SalesKpiAmount } from "@/components/sales/sales-kpi-amount"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Item, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item"
@@ -97,14 +97,20 @@ function getVoidReasonLabel(reason: string | null) {
   return normalizeVoidReason(reason) ?? "Sin motivo"
 }
 
-export function SalesClosingReport({ data }: { data: SalesClosingData }) {
+export function SalesClosingReport({
+  data,
+  isToday = false
+}: {
+  data: SalesClosingData
+  isToday?: boolean
+}) {
   const selectedDateLabel =
     formatSalesClosingDateLongLabel(data.selectedDateValue) ||
     "la fecha seleccionada"
   const summaryItems = getSummaryItems(data)
   const transactionsDayHref = `/dashboard/sales/transactions?range=custom&from=${data.selectedDateValue}&to=${data.selectedDateValue}`
   const currencyLocale = data.currency === "MXN" ? "es-MX" : "en-US"
-  const currencyFormat: Format = {
+  const currencyFormat: Intl.NumberFormatOptions = {
     style: "currency",
     currency: data.currency,
     currencyDisplay: "symbol",
@@ -149,8 +155,8 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
                   >
                     {item.title}
                   </ItemTitle>
-                  <NumberFlow
-                    aria-label={
+                  <SalesKpiAmount
+                    ariaLabel={
                       item.kind === "currency"
                         ? formatPrice(item.value, data.currency)
                         : item.value.toString()
@@ -296,6 +302,8 @@ export function SalesClosingReport({ data }: { data: SalesClosingData }) {
             <SalesClosingHourlyChart
               hourly={data.hourly}
               currency={data.currency}
+              selectedDateValue={data.selectedDateValue}
+              isToday={isToday}
             />
           </div>
 
