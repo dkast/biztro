@@ -119,8 +119,7 @@ export function SalesClosingCollections({
 
   return (
     <div
-      className="border-border bg-card flex flex-col gap-5 rounded-lg border p-4
-        sm:p-5"
+      className="border-border flex flex-col gap-5 rounded-lg border p-4 sm:p-5"
     >
       <div
         className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline

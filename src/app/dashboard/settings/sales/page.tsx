@@ -4,7 +4,6 @@ import { type Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import PageSubtitle from "@/components/dashboard/page-subtitle"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getOrganizationSalesAndPaymentSettings } from "@/server/actions/organization/queries"
@@ -74,12 +73,12 @@ function SalesSettingsSkeleton() {
         <Skeleton className="h-9 w-36 md:w-full" />
         <Skeleton className="h-9 w-24 md:w-full" />
       </div>
-      <Card className="min-w-0 flex-1">
-        <CardHeader className="gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className="flex flex-col gap-2">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-4 w-4/5" />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        </div>
+        <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between gap-6">
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-40" />
@@ -95,8 +94,8 @@ function SalesSettingsSkeleton() {
             </div>
             <Skeleton className="h-6 w-11 rounded-full" />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }

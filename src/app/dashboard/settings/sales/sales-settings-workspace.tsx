@@ -19,14 +19,6 @@ import { SalesProBanner } from "@/components/sales/sales-pro-banner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle
-} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
@@ -204,8 +196,7 @@ export function SalesSettingsWorkspace({
           <LockKeyhole />
           <AlertTitle>Configuración de solo lectura</AlertTitle>
           <AlertDescription>
-            Solo el propietario del negocio puede cambiar la operación de
-            ventas, los métodos de pago y la política de crédito.
+            Solo el propietario puede cambiar esta configuración.
           </AlertDescription>
         </Alert>
       )}
@@ -276,16 +267,16 @@ export function SalesSettingsWorkspace({
         <div className="min-w-0 flex-1">
           <TabsContent value="operations" className="mt-0">
             <form onSubmit={handleOperationsSubmit}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Operación y módulos</CardTitle>
-                  <CardDescription>
-                    Activa solo las herramientas de ventas que utiliza tu
-                    negocio. Tu historial y registros previos siempre siguen
-                    disponibles.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-6">
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-lg font-semibold">Operación y módulos</h2>
+                  <p className="text-muted-foreground text-sm">
+                    {" "}
+                    Activa solo lo que usa tu negocio. Tu historial se
+                    conserva.{" "}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-6">
                   <FieldSet disabled={!canEdit || isSavingOperations}>
                     <FieldLabel htmlFor="sales-enabled">
                       <Field
@@ -295,9 +286,8 @@ export function SalesSettingsWorkspace({
                         <FieldContent>
                           <FieldTitle>Registrar ventas (POS)</FieldTitle>
                           <FieldDescription>
-                            Habilita el punto de venta para crear órdenes y
-                            registrar cobros. Desactívalo si solo utilizas
-                            Biztro para tu menú digital.
+                            {" "}
+                            Crea órdenes y registra cobros.{" "}
                           </FieldDescription>
                         </FieldContent>
                         <Switch
@@ -325,9 +315,6 @@ export function SalesSettingsWorkspace({
                     className="gap-5"
                   >
                     <FieldLegend>Herramientas opcionales</FieldLegend>
-                    <FieldDescription>
-                      Disponibles cuando el registro de ventas está activo.
-                    </FieldDescription>
 
                     <FieldLabel htmlFor="kds-enabled">
                       <Field
@@ -347,16 +334,15 @@ export function SalesSettingsWorkspace({
                             )}
                           </div>
                           <FieldDescription>
-                            Envía comandas nuevas a cocina y requiere
-                            confirmación de cocina al cancelar una venta. Cuando
-                            está desactivada, las ventas no pasan por cocina y
-                            las cancelaciones se aplican al instante.
+                            {" "}
+                            Envía comandas a cocina y confirma
+                            cancelaciones.{" "}
                           </FieldDescription>
                           {pendingKitchenTotal > 0 &&
                             operationValues.kdsEnabled && (
                               <p className="text-muted-foreground mt-1 text-xs">
-                                Completa o confirma las comandas pendientes en
-                                Cocina antes de desactivar este módulo.
+                                Resuelve las comandas pendientes antes de
+                                desactivarlo.
                               </p>
                             )}
                         </FieldContent>
@@ -381,10 +367,8 @@ export function SalesSettingsWorkspace({
                         <FieldContent>
                           <FieldTitle>Corte de caja</FieldTitle>
                           <FieldDescription>
-                            Agrega el arqueo de efectivo (fondo inicial,
-                            retiros, efectivo contado y diferencia) al reporte
-                            de cierre diario. El resumen diario de ventas sigue
-                            disponible aunque esté desactivado.
+                            {" "}
+                            Agrega el arqueo de efectivo al cierre diario.{" "}
                           </FieldDescription>
                         </FieldContent>
                         <Switch
@@ -400,15 +384,15 @@ export function SalesSettingsWorkspace({
                       </Field>
                     </FieldLabel>
                   </FieldSet>
-                </CardContent>
+                </div>
                 {canEdit && (
-                  <CardFooter
+                  <div
                     className="flex flex-col justify-between gap-4 border-t pt-6
                       sm:flex-row"
                   >
                     <p className="text-muted-foreground text-xs">
-                      Los cambios aplican a nuevas ventas y órdenes sin borrar
-                      tu historial.
+                      {" "}
+                      Aplica a nuevas ventas.{" "}
                     </p>
                     <Button disabled={isSavingOperations} type="submit">
                       {isSavingOperations && <Ring size={16} />}
@@ -416,23 +400,25 @@ export function SalesSettingsWorkspace({
                         {isSavingOperations ? "Guardando..." : "Guardar"}
                       </TextMorph>
                     </Button>
-                  </CardFooter>
+                  </div>
                 )}
-              </Card>
+              </div>
             </form>
           </TabsContent>
 
           <TabsContent value="payments" className="mt-0">
             <form onSubmit={handlePaymentsSubmit}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Métodos y momento de cobro</CardTitle>
-                  <CardDescription>
-                    Define cómo y cuándo recibe dinero tu negocio al registrar
-                    ventas.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-6">
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-lg font-semibold">
+                    Métodos y momento de cobro
+                  </h2>
+                  <p className="text-muted-foreground text-sm">
+                    {" "}
+                    Cómo y cuándo cobra tu negocio.{" "}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-6">
                   {!isSalesActive && (
                     <Alert>
                       <AlertCircle />
@@ -442,8 +428,7 @@ export function SalesSettingsWorkspace({
                           sm:items-center sm:justify-between"
                       >
                         <span>
-                          Activa el registro de ventas en Operación para
-                          configurar métodos y momento de cobro.
+                          Actívalo en Operación para configurar el cobro.
                         </span>
                         <Button
                           type="button"
@@ -461,10 +446,7 @@ export function SalesSettingsWorkspace({
                     disabled={!canEdit || isSavingPayments || !isSalesActive}
                   >
                     <FieldLegend>Métodos de pago</FieldLegend>
-                    <FieldDescription>
-                      Estos métodos aparecerán al cobrar una venta o registrar
-                      un abono.
-                    </FieldDescription>
+
                     <FieldGroup className="gap-1">
                       {paymentMethodOptions.map(method => (
                         <Field
@@ -495,8 +477,8 @@ export function SalesSettingsWorkspace({
                       </p>
                     )}
                     <FieldDescription className="mt-2">
-                      Mantén activo al menos un método. Los métodos desactivados
-                      permanecen visibles en el historial.
+                      {" "}
+                      Mantén al menos un método activo.{" "}
                     </FieldDescription>
                   </FieldSet>
 
@@ -506,10 +488,7 @@ export function SalesSettingsWorkspace({
                     disabled={!canEdit || isSavingPayments || !isSalesActive}
                   >
                     <FieldLegend>Momento del cobro</FieldLegend>
-                    <FieldDescription>
-                      Define si las órdenes se cobran al crear la venta o cuando
-                      se entregan al cliente.
-                    </FieldDescription>
+
                     <RadioGroup
                       value={paymentValues.paymentTiming}
                       onValueChange={value =>
@@ -546,14 +525,10 @@ export function SalesSettingsWorkspace({
                         </FieldLabel>
                       ))}
                     </RadioGroup>
-                    <FieldDescription className="mt-2">
-                      El cambio aplica a nuevas órdenes. Las órdenes abiertas se
-                      mantienen en Por cobrar.
-                    </FieldDescription>
                   </FieldSet>
-                </CardContent>
+                </div>
                 {canEdit && (
-                  <CardFooter className="flex justify-end border-t pt-6">
+                  <div className="flex justify-end border-t pt-6">
                     <Button
                       disabled={isSavingPayments || !isSalesActive}
                       type="submit"
@@ -563,23 +538,23 @@ export function SalesSettingsWorkspace({
                         {isSavingPayments ? "Guardando..." : "Guardar"}
                       </TextMorph>
                     </Button>
-                  </CardFooter>
+                  </div>
                 )}
-              </Card>
+              </div>
             </form>
           </TabsContent>
 
           <TabsContent value="credit" className="mt-0">
             <form onSubmit={handlePaymentsSubmit}>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Crédito y cartera</CardTitle>
-                  <CardDescription>
-                    Permite registrar ventas con saldo pendiente y llevar el
-                    control de abonos por cliente.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-6">
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-lg font-semibold">Crédito y cartera</h2>
+                  <p className="text-muted-foreground text-sm">
+                    {" "}
+                    Ventas con saldo pendiente y abonos por cliente.{" "}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-6">
                   {!isSalesActive && (
                     <Alert>
                       <AlertCircle />
@@ -588,10 +563,7 @@ export function SalesSettingsWorkspace({
                         className="flex flex-col items-start gap-3 sm:flex-row
                           sm:items-center sm:justify-between"
                       >
-                        <span>
-                          Activa el registro de ventas en Operación para
-                          habilitar ventas a crédito.
-                        </span>
+                        <span>Actívalo en Operación para usar crédito.</span>
                         <Button
                           type="button"
                           variant="outline"
@@ -615,8 +587,7 @@ export function SalesSettingsWorkspace({
                         <FieldContent>
                           <FieldTitle>Ventas a crédito</FieldTitle>
                           <FieldDescription>
-                            El cliente será obligatorio cuando una venta quede
-                            con saldo pendiente.
+                            Exige un cliente cuando queda saldo pendiente.
                           </FieldDescription>
                         </FieldContent>
                         <Switch
@@ -632,15 +603,14 @@ export function SalesSettingsWorkspace({
                       </Field>
                     </FieldLabel>
                   </FieldSet>
-                </CardContent>
+                </div>
                 {canEdit && (
-                  <CardFooter
+                  <div
                     className="flex flex-col justify-between gap-4 border-t pt-6
                       sm:flex-row"
                   >
                     <p className="text-muted-foreground text-xs">
-                      Desactivar crédito requiere liquidar primero cualquier
-                      saldo pendiente.
+                      Para desactivarlo, liquida primero los saldos pendientes.
                     </p>
                     <Button
                       disabled={isSavingPayments || !isSalesActive}
@@ -651,9 +621,9 @@ export function SalesSettingsWorkspace({
                         {isSavingPayments ? "Guardando..." : "Guardar"}
                       </TextMorph>
                     </Button>
-                  </CardFooter>
+                  </div>
                 )}
-              </Card>
+              </div>
             </form>
           </TabsContent>
         </div>

@@ -5,12 +5,14 @@ import toast from "react-hot-toast"
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Lock,
   LockOpen,
   Wallet
 } from "lucide-react"
 import { useAction } from "next-safe-action/hooks"
 import { useRouter } from "next/navigation"
+import { odometer } from "torph/plugins/odometer"
 import { TextMorph } from "torph/react"
 
 import {
@@ -25,6 +27,11 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger
+} from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -41,6 +48,8 @@ import {
 import { salesReportingTimeZone } from "@/lib/sales-reporting-date"
 import type { SalesClosingCashRecord } from "@/lib/types/sales"
 import { cn } from "@/lib/utils"
+
+const cashQuantityPlugins = [odometer()]
 
 const closedTimeFormatter = new Intl.DateTimeFormat("es-MX", {
   hour: "2-digit",
@@ -92,6 +101,7 @@ export function SalesClosingCashDrawer({
   )
   const [notesInput, setNotesInput] = useState(() => cashClosing?.notes ?? "")
   const [reopenDialogOpen, setReopenDialogOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(true)
 
   const {
     execute: executeSave,
@@ -222,316 +232,447 @@ export function SalesClosingCashDrawer({
     })
   }
 
+  const differenceText =
+    !hasCountedCashValue || hasInvalidAmounts
+      ? formatPrice(0, currency)
+      : `${discrepancy > 0 ? "+" : ""}${formatPrice(discrepancy, currency)}`
+
   return (
-    <section className="border-border bg-card rounded-lg border p-4 sm:p-6">
-      <div
-        className="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-start
-          sm:justify-between"
+    <Collapsible open={isOpen} onOpenChange={setIsOpen} asChild>
+      <section
+        className="border-border bg-card overflow-hidden rounded-lg border"
       >
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Wallet
-              className="text-muted-foreground size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <h2 className="text-base font-semibold text-balance">
-              Corte de caja
-            </h2>
-            {isClosed ? (
-              <Badge variant="green" className="gap-1">
-                <Lock className="size-3" aria-hidden="true" />
-                {closedBadgeText}
-              </Badge>
-            ) : (
-              <Badge variant="secondary">Abierto</Badge>
-            )}
-          </div>
-          <p className="text-muted-foreground text-sm">
-            Cuadra el efectivo físico en caja contra el efectivo cobrado del
-            día.
-          </p>
-        </div>
-
-        {isClosed && (
-          <AlertDialog
-            open={reopenDialogOpen}
-            onOpenChange={setReopenDialogOpen}
-          >
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                <LockOpen data-icon="inline-start" />
-                Reabrir cierre
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Reabrir cierre del día</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Podrás ajustar el fondo inicial, los retiros o el efectivo
-                  contado y volver a confirmar el corte de caja.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={isReopening}>
-                  Cancelar
-                </AlertDialogCancel>
-                <Button
-                  type="button"
-                  disabled={isReopening}
-                  onClick={() => executeReopen({ closingDate })}
-                >
-                  <TextMorph>
-                    {isReopening ? "Reabriendo..." : "Reabrir cierre"}
-                  </TextMorph>
-                </Button>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
-      </div>
-
-      {cashChangedSinceClose && (
         <div
-          role="status"
-          className="mt-4 flex items-start gap-2.5 rounded-md border
-            border-amber-500/30 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900
-            dark:bg-amber-950/30 dark:text-amber-200"
-        >
-          <AlertTriangle
-            className="mt-0.5 size-4 shrink-0 text-amber-600
-              dark:text-amber-400"
-            aria-hidden="true"
-          />
-          <p>
-            El efectivo registrado cambió a{" "}
-            <span className="font-semibold tabular-nums">
-              {formatPrice(recordedCashCollected, currency)}
-            </span>{" "}
-            después de cerrar. Reabre el cierre si necesitas actualizar el
-            arqueo.
-          </p>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {isClosed ? (
-            <div className="border-border/80 rounded-md border px-3.5 py-3">
-              <p className="text-muted-foreground text-xs font-medium">
-                Fondo inicial
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {formatPrice(activeOpeningFloat, currency)}
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                Cambio al abrir caja
-              </p>
-            </div>
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="closing-opening-float">
-                Fondo inicial
-              </FieldLabel>
-              <Input
-                id="closing-opening-float"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={openingFloatInput}
-                onChange={event => setOpeningFloatInput(event.target.value)}
-                disabled={isSaving}
-                className="tabular-nums"
-              />
-              <FieldDescription>Efectivo inicial en caja.</FieldDescription>
-            </Field>
+          className={cn(
+            `flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center
+            sm:justify-between sm:px-6`,
+            (isOpen || cashChangedSinceClose) && "border-border border-b"
           )}
-
-          <div
-            className="border-border/80 bg-muted/30 rounded-md border px-3.5
-              py-3"
-          >
-            <p className="text-muted-foreground text-xs font-medium">
-              Efectivo cobrado hoy
-            </p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">
-              {formatPrice(activeCashCollected, currency)}
-            </p>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              Ventas y abonos pagados en efectivo
-            </p>
-          </div>
-
-          {isClosed ? (
-            <div className="border-border/80 rounded-md border px-3.5 py-3">
-              <p className="text-muted-foreground text-xs font-medium">
-                Retiros de efectivo
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {formatPrice(activeCashPayouts, currency)}
-              </p>
-              <p className="text-muted-foreground mt-0.5 text-xs">
-                Salidas o compras pagadas de caja
-              </p>
-            </div>
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="closing-cash-payouts">
-                Retiros de efectivo
-              </FieldLabel>
-              <Input
-                id="closing-cash-payouts"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={cashPayoutsInput}
-                onChange={event => setCashPayoutsInput(event.target.value)}
-                disabled={isSaving}
-                className="tabular-nums"
-              />
-              <FieldDescription>
-                Pagos a proveedores o retiros de caja.
-              </FieldDescription>
-            </Field>
-          )}
-        </div>
-
-        <div
-          className="border-border bg-muted/20 grid gap-4 rounded-lg border p-4
-            sm:grid-cols-3 sm:items-start"
         >
           <div className="space-y-1">
-            <p className="text-muted-foreground text-xs font-medium">
-              Efectivo esperado en caja
-            </p>
-            <p className="text-foreground text-xl font-semibold tabular-nums">
-              {formatPrice(expectedCash, currency)}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              Fondo inicial + efectivo cobrado - retiros
+            <div className="flex flex-wrap items-center gap-2">
+              <Wallet
+                className="text-muted-foreground size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <h2 className="text-base font-semibold text-balance">
+                Corte de caja
+              </h2>
+              {isClosed ? (
+                <Badge variant="green" className="gap-1">
+                  <Lock className="size-3" aria-hidden="true" />
+                  {closedBadgeText}
+                </Badge>
+              ) : (
+                <Badge variant="secondary">Abierto</Badge>
+              )}
+            </div>
+            <p className="text-muted-foreground text-sm">
+              Compara el efectivo físico en caja contra lo cobrado hoy.
             </p>
           </div>
 
-          {isClosed ? (
-            <div className="space-y-1">
-              <p className="text-muted-foreground text-xs font-medium">
-                Efectivo contado
-              </p>
-              <p className="text-foreground text-xl font-semibold tabular-nums">
-                {formatPrice(activeCountedCash, currency)}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                Conteo físico confirmado
-              </p>
-            </div>
-          ) : (
-            <Field>
-              <FieldLabel htmlFor="closing-counted-cash">
-                Efectivo contado
-              </FieldLabel>
-              <Input
-                id="closing-counted-cash"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                placeholder={expectedCash.toFixed(2)}
-                value={countedCashInput}
-                onChange={event => setCountedCashInput(event.target.value)}
-                disabled={isSaving}
-                className="bg-background font-semibold tabular-nums"
-              />
-              <FieldDescription>
-                Total de billetes y monedas en caja.
-              </FieldDescription>
-            </Field>
-          )}
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            {isClosed && (
+              <AlertDialog
+                open={reopenDialogOpen}
+                onOpenChange={setReopenDialogOpen}
+              >
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <LockOpen data-icon="inline-start" />
+                    Reabrir cierre
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reabrir cierre del día</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Podrás ajustar el fondo inicial, los retiros o el efectivo
+                      contado y volver a confirmar el corte de caja.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isReopening}>
+                      Cancelar
+                    </AlertDialogCancel>
+                    <Button
+                      type="button"
+                      disabled={isReopening}
+                      onClick={() => executeReopen({ closingDate })}
+                    >
+                      <TextMorph>
+                        {isReopening ? "Reabriendo..." : "Reabrir cierre"}
+                      </TextMorph>
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-muted-foreground text-xs font-medium">
-                Diferencia
-              </p>
-              {hasCountedCashValue && !hasInvalidAmounts && (
-                <Badge variant={discrepancyBadgeVariant}>
-                  {discrepancyStatus.label}
-                </Badge>
-              )}
-            </div>
-            <p
-              className={cn(
-                "text-xl font-semibold tabular-nums",
-                !hasCountedCashValue || hasInvalidAmounts
-                  ? "text-muted-foreground"
-                  : discrepancyStatus.kind === "BALANCED"
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : discrepancyStatus.kind === "SHORT"
-                      ? "text-rose-700 dark:text-rose-400"
-                      : "text-sky-700 dark:text-sky-400"
-              )}
-            >
-              {!hasCountedCashValue || hasInvalidAmounts
-                ? formatPrice(0, currency)
-                : `${discrepancy > 0 ? "+" : ""}${formatPrice(discrepancy, currency)}`}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {!hasCountedCashValue
-                ? "Ingresa el efectivo contado para calcular"
-                : discrepancyStatus.kind === "BALANCED"
-                  ? "Caja cuadrada sin diferencia"
-                  : discrepancyStatus.kind === "SHORT"
-                    ? "Falta efectivo frente a lo esperado"
-                    : "Hay efectivo adicional frente a lo esperado"}
-            </p>
+            <CollapsibleTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label={
+                  isOpen ? "Ocultar corte de caja" : "Mostrar corte de caja"
+                }
+                className="text-muted-foreground hover:text-foreground gap-1.5"
+              >
+                <span>{isOpen ? "Ocultar" : "Mostrar"}</span>
+                <ChevronDown
+                  className={cn(
+                    "size-4 transition-transform duration-200",
+                    isOpen && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
+              </Button>
+            </CollapsibleTrigger>
           </div>
         </div>
 
-        {isClosed ? (
-          cashClosing.notes ? (
-            <div className="border-border/80 rounded-md border px-3.5 py-2.5">
-              <p className="text-muted-foreground text-xs font-medium">
-                Notas de conciliación
-              </p>
-              <p className="mt-1 text-sm whitespace-pre-wrap">
-                {cashClosing.notes}
-              </p>
-            </div>
-          ) : null
-        ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            <Field className="flex-1">
-              <FieldLabel htmlFor="closing-notes">
-                Notas de conciliación (opcional)
-              </FieldLabel>
-              <Textarea
-                id="closing-notes"
-                rows={2}
-                maxLength={500}
-                placeholder="Ej. Retiro de $300 para compra de hielo o aclaración de diferencia"
-                value={notesInput}
-                onChange={event => setNotesInput(event.target.value)}
-                disabled={isSaving}
-              />
-            </Field>
-
-            <Button
-              type="submit"
-              disabled={isSaving || hasInvalidAmounts}
-              className="w-full sm:w-auto"
-            >
-              <CheckCircle2 data-icon="inline-start" />
-              <TextMorph>
-                {isSaving
-                  ? "Confirmando cierre..."
-                  : "Confirmar cierre del día"}
-              </TextMorph>
-            </Button>
+        {cashChangedSinceClose && (
+          <div
+            role="status"
+            className={cn(
+              `flex items-start gap-2.5 bg-amber-50 px-4 py-3 text-sm
+              text-amber-900 sm:px-6 dark:bg-amber-950/30 dark:text-amber-200`,
+              isOpen && "border-b border-amber-500/30"
+            )}
+          >
+            <AlertTriangle
+              className="mt-0.5 size-4 shrink-0 text-amber-600
+                dark:text-amber-400"
+              aria-hidden="true"
+            />
+            <p>
+              El efectivo registrado cambió a{" "}
+              <span className="font-semibold tabular-nums">
+                {formatPrice(recordedCashCollected, currency)}
+              </span>{" "}
+              después de cerrar. Reabre el cierre para actualizar el arqueo.
+            </p>
           </div>
         )}
-      </form>
-    </section>
+
+        <CollapsibleContent>
+          {isClosed ? (
+            <div
+              className="divide-border grid divide-y lg:grid-cols-12 lg:divide-x
+                lg:divide-y-0"
+            >
+              <div className="space-y-5 p-4 sm:p-6 lg:col-span-7">
+                <dl className="space-y-3 text-sm">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-muted-foreground">Fondo inicial</dt>
+                    <dd className="font-medium tabular-nums">
+                      <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                        {formatPrice(activeOpeningFloat, currency)}
+                      </TextMorph>
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-muted-foreground">
+                      + Efectivo cobrado hoy
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                        {formatPrice(activeCashCollected, currency)}
+                      </TextMorph>
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-muted-foreground">
+                      − Retiros de efectivo
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                        {formatPrice(activeCashPayouts, currency)}
+                      </TextMorph>
+                    </dd>
+                  </div>
+                  <div
+                    className="border-border flex items-baseline justify-between
+                      gap-4 border-t pt-3"
+                  >
+                    <dt className="font-medium">Efectivo esperado</dt>
+                    <dd className="text-base font-semibold tabular-nums">
+                      <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                        {formatPrice(expectedCash, currency)}
+                      </TextMorph>
+                    </dd>
+                  </div>
+                </dl>
+
+                {cashClosing.notes && (
+                  <div className="border-border space-y-1 border-t pt-4">
+                    <p className="text-muted-foreground text-xs font-medium">
+                      Notas de conciliación
+                    </p>
+                    <p className="text-sm whitespace-pre-wrap">
+                      {cashClosing.notes}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div
+                className="bg-muted/20 flex flex-col justify-between gap-5 p-4
+                  sm:p-6 lg:col-span-5"
+              >
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-xs font-medium">
+                    Efectivo contado
+                  </p>
+                  <p className="text-xl font-semibold tabular-nums">
+                    <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                      {formatPrice(activeCountedCash, currency)}
+                    </TextMorph>
+                  </p>
+                </div>
+
+                <div className="border-border space-y-1.5 border-t pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-muted-foreground text-xs font-medium">
+                      Diferencia
+                    </p>
+                    <Badge variant={discrepancyBadgeVariant}>
+                      {discrepancyStatus.label}
+                    </Badge>
+                  </div>
+                  <p
+                    className={cn(
+                      "text-2xl font-semibold tabular-nums",
+                      discrepancyStatus.kind === "BALANCED"
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : discrepancyStatus.kind === "SHORT"
+                          ? "text-rose-700 dark:text-rose-400"
+                          : "text-sky-700 dark:text-sky-400"
+                    )}
+                  >
+                    <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                      {`${discrepancy > 0 ? "+" : ""}${formatPrice(discrepancy, currency)}`}
+                    </TextMorph>
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {discrepancyStatus.kind === "BALANCED"
+                      ? "Caja cuadrada sin diferencia."
+                      : discrepancyStatus.kind === "SHORT"
+                        ? "Falta efectivo frente a lo esperado."
+                        : "Sobra efectivo frente a lo esperado."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              className="divide-border grid divide-y lg:grid-cols-12 lg:divide-x
+                lg:divide-y-0"
+            >
+              <div className="space-y-5 p-4 sm:p-6 lg:col-span-7">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="closing-opening-float">
+                      Fondo inicial
+                    </FieldLabel>
+                    <Input
+                      id="closing-opening-float"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={openingFloatInput}
+                      onChange={event =>
+                        setOpeningFloatInput(event.target.value)
+                      }
+                      disabled={isSaving}
+                      className="tabular-nums"
+                    />
+                    <FieldDescription>Cambio al abrir caja.</FieldDescription>
+                  </Field>
+
+                  <Field>
+                    <FieldLabel htmlFor="closing-cash-payouts">
+                      Retiros de efectivo
+                    </FieldLabel>
+                    <Input
+                      id="closing-cash-payouts"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={cashPayoutsInput}
+                      onChange={event =>
+                        setCashPayoutsInput(event.target.value)
+                      }
+                      disabled={isSaving}
+                      className="tabular-nums"
+                    />
+                    <FieldDescription>
+                      Salidas o pagos a proveedores.
+                    </FieldDescription>
+                  </Field>
+                </div>
+
+                <Field>
+                  <FieldLabel htmlFor="closing-counted-cash">
+                    Efectivo contado
+                  </FieldLabel>
+                  <Input
+                    id="closing-counted-cash"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    placeholder={expectedCash.toFixed(2)}
+                    value={countedCashInput}
+                    onChange={event => setCountedCashInput(event.target.value)}
+                    disabled={isSaving}
+                    className="font-semibold tabular-nums"
+                  />
+                  <FieldDescription>
+                    Total de billetes y monedas en caja.
+                  </FieldDescription>
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="closing-notes">
+                    Notas (opcional)
+                  </FieldLabel>
+                  <Textarea
+                    id="closing-notes"
+                    rows={2}
+                    maxLength={500}
+                    placeholder="Ej. Retiro de $300 para hielo o aclaración de diferencia"
+                    value={notesInput}
+                    onChange={event => setNotesInput(event.target.value)}
+                    disabled={isSaving}
+                  />
+                </Field>
+              </div>
+
+              <div
+                className="bg-muted/20 flex flex-col justify-between gap-6 p-4
+                  sm:p-6 lg:col-span-5"
+              >
+                <div className="space-y-4">
+                  <p className="text-sm font-medium">Resumen del arqueo</p>
+
+                  <dl className="space-y-2.5 text-sm">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">Fondo inicial</dt>
+                      <dd className="tabular-nums">
+                        <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                          {formatPrice(activeOpeningFloat, currency)}
+                        </TextMorph>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">
+                        + Efectivo cobrado hoy
+                      </dt>
+                      <dd className="tabular-nums">
+                        <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                          {formatPrice(activeCashCollected, currency)}
+                        </TextMorph>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">
+                        − Retiros de efectivo
+                      </dt>
+                      <dd className="tabular-nums">
+                        <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                          {formatPrice(activeCashPayouts, currency)}
+                        </TextMorph>
+                      </dd>
+                    </div>
+                    <div
+                      className="border-border flex items-baseline
+                        justify-between gap-4 border-t pt-2.5"
+                    >
+                      <dt className="font-medium">Efectivo esperado</dt>
+                      <dd className="font-semibold tabular-nums">
+                        <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                          {formatPrice(expectedCash, currency)}
+                        </TextMorph>
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground">
+                        Efectivo contado
+                      </dt>
+                      <dd className="font-medium tabular-nums">
+                        <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                          {hasCountedCashValue && !hasInvalidAmounts
+                            ? formatPrice(activeCountedCash, currency)
+                            : "—"}
+                        </TextMorph>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="border-border space-y-1.5 border-t pt-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-muted-foreground text-xs font-medium">
+                        Diferencia
+                      </p>
+                      {hasCountedCashValue && !hasInvalidAmounts && (
+                        <Badge variant={discrepancyBadgeVariant}>
+                          {discrepancyStatus.label}
+                        </Badge>
+                      )}
+                    </div>
+                    <p
+                      className={cn(
+                        "text-2xl font-semibold tabular-nums",
+                        !hasCountedCashValue || hasInvalidAmounts
+                          ? "text-muted-foreground"
+                          : discrepancyStatus.kind === "BALANCED"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : discrepancyStatus.kind === "SHORT"
+                              ? "text-rose-700 dark:text-rose-400"
+                              : "text-sky-700 dark:text-sky-400"
+                      )}
+                    >
+                      <TextMorph plugins={cashQuantityPlugins} duration={260}>
+                        {differenceText}
+                      </TextMorph>
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {!hasCountedCashValue
+                        ? "Ingresa el efectivo contado para calcular."
+                        : discrepancyStatus.kind === "BALANCED"
+                          ? "Caja cuadrada sin diferencia."
+                          : discrepancyStatus.kind === "SHORT"
+                            ? "Falta efectivo frente a lo esperado."
+                            : "Sobra efectivo frente a lo esperado."}
+                    </p>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSaving || hasInvalidAmounts}
+                  className="w-full"
+                >
+                  <CheckCircle2 data-icon="inline-start" />
+                  <TextMorph>
+                    {isSaving
+                      ? "Confirmando cierre..."
+                      : "Confirmar cierre del día"}
+                  </TextMorph>
+                </Button>
+              </div>
+            </form>
+          )}
+        </CollapsibleContent>
+      </section>
+    </Collapsible>
   )
 }
