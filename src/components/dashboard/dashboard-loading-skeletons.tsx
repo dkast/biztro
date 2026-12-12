@@ -498,36 +498,24 @@ function SalesClosingLoadingSkeleton() {
     >
       <PageSubtitleSkeleton
         className="gap-3 pb-4 sm:items-end sm:gap-4 sm:pb-5"
-        actionCount={2}
+        actionCount={3}
         titleWidth="w-36"
       />
+      <Skeleton className="h-72 rounded-lg" />
       <MetricGridSkeleton count={4} />
       <section className="flex flex-col gap-4">
-        <Skeleton className="h-5 w-32" />
-        <ChartSkeleton />
+        <Skeleton className="h-5 w-52" />
+        <Skeleton className="h-44 rounded-lg" />
       </section>
-      <section className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-6 w-10 rounded-md" />
-          </div>
-          <DashboardTableSkeleton columnCount={3} rowCount={4} />
+      <section className="grid gap-8 xl:grid-cols-6 xl:items-start">
+        <div className="flex flex-col gap-4 xl:col-span-4">
+          <Skeleton className="h-5 w-32" />
+          <ChartSkeleton />
         </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-6 w-10 rounded-md" />
-          </div>
-          <Skeleton className="h-72 rounded-2xl" />
+        <div className="flex flex-col gap-4 xl:col-span-2">
+          <Skeleton className="h-5 w-44" />
+          <DashboardTableSkeleton columnCount={3} rowCount={3} />
         </div>
-      </section>
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <Skeleton className="h-5 w-36" />
-          <Skeleton className="h-6 w-10 rounded-md" />
-        </div>
-        <DashboardTableSkeleton columnCount={5} rowCount={6} />
       </section>
     </div>
   )
