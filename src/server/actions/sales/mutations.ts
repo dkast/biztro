@@ -119,10 +119,21 @@ export const completeSale = authMemberActionClient
         prisma.$transaction(async tx => {
           const organization = await tx.organization.findUnique({
             where: { id: organizationId },
-            select: { paymentTiming: true }
+            select: {
+              paymentTiming: true,
+              salesEnabled: true,
+              kdsEnabled: true
+            }
           })
 
-          if (organization?.paymentTiming === "PAY_ON_DELIVERY") {
+          if (!organization?.salesEnabled) {
+            return {
+              failure:
+                "El registro de ventas está desactivado. Actívalo en Configuración > Ventas y operación." as const
+            }
+          }
+
+          if (organization.paymentTiming === "PAY_ON_DELIVERY") {
             return {
               failure:
                 "Este negocio ahora cobra al entregar. Recarga el punto de venta para enviar la orden a cocina." as const
@@ -154,7 +165,8 @@ export const completeSale = authMemberActionClient
             label: normalizeOptionalText(parsedInput.label),
             notes: normalizeOptionalText(parsedInput.notes),
             requestId,
-            saleId: sale.success.id
+            saleId: sale.success.id,
+            routedToKitchen: organization.kdsEnabled
           })
 
           return { success: { ...sale.success, orderNumber: order.number } }
@@ -287,6 +299,14 @@ export const saveDailySalesClosing = authMemberActionClient
       }
     }
 
+    if (!(await isProMember())) {
+      return {
+        failure: {
+          reason: "El corte de caja requiere el plan Pro"
+        }
+      }
+    }
+
     const closingDate = parseSalesReportingDate(parsedInput.closingDate)
     const today = getSalesReportingDate()
 
@@ -299,6 +319,31 @@ export const saveDailySalesClosing = authMemberActionClient
     }
 
     const closingDateValue = closingDate.toString()
+
+    const [organization, existingClosing] = await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { cashRegisterEnabled: true }
+      }),
+      prisma.dailySalesClosing.findUnique({
+        where: {
+          organizationId_closingDate: {
+            organizationId,
+            closingDate: closingDateValue
+          }
+        },
+        select: { id: true }
+      })
+    ])
+
+    if (!organization?.cashRegisterEnabled && !existingClosing) {
+      return {
+        failure: {
+          reason:
+            "El corte de caja está desactivado. Actívalo en Configuración > Ventas y operación."
+        }
+      }
+    }
     const dayStart = closingDate.toDate(salesReportingTimeZone)
     const nextDayStart = closingDate
       .add({ days: 1 })

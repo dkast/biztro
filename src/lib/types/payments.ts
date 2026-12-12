@@ -33,6 +33,25 @@ export type OrganizationPaymentSettings = {
   paymentTiming: PaymentTiming
 }
 
+export type OrganizationSalesOperationSettings = {
+  salesEnabled: boolean
+  kdsEnabled: boolean
+  cashRegisterEnabled: boolean
+}
+
+export type OrganizationSalesAndPaymentSettings = OrganizationPaymentSettings &
+  OrganizationSalesOperationSettings
+
+export const organizationSalesOperationSettingsSchema = z.object({
+  salesEnabled: z.boolean(),
+  kdsEnabled: z.boolean(),
+  cashRegisterEnabled: z.boolean()
+})
+
+export type OrganizationSalesOperationSettingsInput = z.infer<
+  typeof organizationSalesOperationSettingsSchema
+>
+
 export type OrganizationPaymentMethodSettings = Pick<
   OrganizationPaymentSettings,
   | "acceptsCash"

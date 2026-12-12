@@ -135,7 +135,7 @@ function PendingOrdersBoardContent({
                 <>
                   Tu negocio cobra al ordenar. Puedes cambiarlo en{" "}
                   <Link
-                    href="/dashboard/settings/payments"
+                    href="/dashboard/settings/sales?section=payments"
                     className="text-primary underline-offset-4 hover:underline"
                   >
                     Configuración de pagos
