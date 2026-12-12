@@ -95,13 +95,16 @@ model Organization {
   status           String        @default("ACTIVE")
   plan             String        @default("BASIC")
   stripeCustomerId String?
-  acceptsCash      Boolean       @default(true)
-  acceptsCard      Boolean       @default(true)
-  acceptsTransfer  Boolean       @default(true)
-  acceptsCodi      Boolean       @default(false)
-  acceptsVoucher   Boolean       @default(false)
-  creditEnabled    Boolean       @default(false)
-  paymentTiming    PaymentTiming @default(PAY_FIRST)
+  acceptsCash         Boolean       @default(true)
+  acceptsCard         Boolean       @default(true)
+  acceptsTransfer     Boolean       @default(true)
+  acceptsCodi         Boolean       @default(false)
+  acceptsVoucher      Boolean       @default(false)
+  creditEnabled       Boolean       @default(false)
+  paymentTiming       PaymentTiming @default(PAY_FIRST)
+  salesEnabled        Boolean       @default(true)
+  kdsEnabled          Boolean       @default(false)
+  cashRegisterEnabled Boolean       @default(false)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
   customDomain     String?       @unique

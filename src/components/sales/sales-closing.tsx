@@ -4,6 +4,7 @@ import Link from "next/link"
 import { SalesClosingCashDrawer } from "@/components/sales/sales-closing-cash-drawer"
 import { SalesClosingCollections } from "@/components/sales/sales-closing-collections"
 import { SalesClosingHourlyChart } from "@/components/sales/sales-closing-hourly-chart"
+import { SalesFeatureActivationCard } from "@/components/sales/sales-feature-activation-card"
 import { SalesKpiAmount } from "@/components/sales/sales-kpi-amount"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -99,10 +100,16 @@ function getVoidReasonLabel(reason: string | null) {
 
 export function SalesClosingReport({
   data,
-  isToday = false
+  isToday = false,
+  cashRegisterEnabled = true,
+  isPro = true,
+  canManageSettings = false
 }: {
   data: SalesClosingData
   isToday?: boolean
+  cashRegisterEnabled?: boolean
+  isPro?: boolean
+  canManageSettings?: boolean
 }) {
   const selectedDateLabel =
     formatSalesClosingDateLongLabel(data.selectedDateValue) ||
@@ -120,13 +127,25 @@ export function SalesClosingReport({
 
   return (
     <div className="flex flex-col gap-8 pb-6 sm:gap-10">
-      <SalesClosingCashDrawer
-        key={data.selectedDateValue}
-        closingDate={data.selectedDateValue}
-        currency={data.currency}
-        recordedCashCollected={data.recordedCashCollected}
-        cashClosing={data.cashClosing}
-      />
+      {cashRegisterEnabled || data.cashClosing ? (
+        <SalesClosingCashDrawer
+          key={data.selectedDateValue}
+          closingDate={data.selectedDateValue}
+          currency={data.currency}
+          recordedCashCollected={data.recordedCashCollected}
+          cashClosing={data.cashClosing}
+        />
+      ) : (
+        <SalesFeatureActivationCard
+          compact
+          title="Corte de caja desactivado"
+          description="Activa el arqueo de efectivo para registrar fondo inicial, retiros y diferencias al cierre del día."
+          settingsHref="/dashboard/settings/sales?section=operations"
+          ctaLabel="Activar corte de caja"
+          isPro={isPro}
+          canManageSettings={canManageSettings}
+        />
+      )}
 
       <section className="space-y-3">
         <div>

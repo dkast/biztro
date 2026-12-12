@@ -8,16 +8,21 @@ import type { PaymentTiming } from "@/lib/types/order"
 import {
   paymentMethodValues,
   type OrganizationPaymentSettings,
+  type OrganizationSalesAndPaymentSettings,
   type PaymentMethod
 } from "@/lib/types/payments"
 
-export type PaymentFeatureState = OrganizationPaymentSettings & {
+export type PaymentFeatureState = OrganizationSalesAndPaymentSettings & {
   acceptedMethods: PaymentMethod[]
   hasCreditHistory: boolean
   outstandingMinor: number
   customersWithBalance: number
   openSales: number
   openOrders: number
+  hasSalesHistory: boolean
+  activeKitchenOrders: number
+  pendingKitchenVoids: number
+  hasCashClosingHistory: boolean
 }
 
 function getAcceptedMethods(
@@ -34,9 +39,13 @@ function getAcceptedMethods(
   return paymentMethodValues.filter(method => settings[settingKeys[method]])
 }
 
-export type PaymentSettingsState = OrganizationPaymentSettings & {
+export type PaymentSettingsState = OrganizationSalesAndPaymentSettings & {
   acceptedMethods: PaymentMethod[]
   openOrders: number
+  hasSalesHistory: boolean
+  activeKitchenOrders: number
+  pendingKitchenVoids: number
+  hasCashClosingHistory: boolean
 }
 
 type CreditSummary = {
@@ -55,38 +64,75 @@ export async function getPaymentSettingsState(
   if (!organizationId) return null
 
   cacheTag(`payment-settings-${organizationId}`)
+  cacheTag(`sales-settings-${organizationId}`)
   cacheTag(`orders-${organizationId}`)
+  cacheTag(`sales-${organizationId}`)
 
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: {
-      acceptsCash: true,
-      acceptsCard: true,
-      acceptsTransfer: true,
-      acceptsCodi: true,
-      acceptsVoucher: true,
-      creditEnabled: true,
-      paymentTiming: true,
-      _count: { select: { orders: { where: { status: "OPEN" } } } }
-    }
-  })
+  const [organization, activeKitchenOrders, pendingKitchenVoids] =
+    await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: {
+          acceptsCash: true,
+          acceptsCard: true,
+          acceptsTransfer: true,
+          acceptsCodi: true,
+          acceptsVoucher: true,
+          creditEnabled: true,
+          paymentTiming: true,
+          salesEnabled: true,
+          kdsEnabled: true,
+          cashRegisterEnabled: true,
+          _count: {
+            select: {
+              orders: { where: { status: "OPEN" } },
+              sales: true,
+              dailySalesClosings: true
+            }
+          }
+        }
+      }),
+      prisma.order.count({
+        where: {
+          organizationId,
+          routedToKitchen: true,
+          status: { in: ["OPEN", "SETTLED"] },
+          kitchenStatus: { in: ["NEW", "PREPARING"] }
+        }
+      }),
+      prisma.order.count({
+        where: {
+          organizationId,
+          routedToKitchen: true,
+          status: "CANCELLED",
+          cancellationAcknowledgedAt: null
+        }
+      })
+    ])
 
   if (!organization) return null
 
-  const settings: OrganizationPaymentSettings = {
+  const settings: OrganizationSalesAndPaymentSettings = {
     acceptsCash: organization.acceptsCash,
     acceptsCard: organization.acceptsCard,
     acceptsTransfer: organization.acceptsTransfer,
     acceptsCodi: organization.acceptsCodi,
     acceptsVoucher: organization.acceptsVoucher,
     creditEnabled: organization.creditEnabled,
-    paymentTiming: organization.paymentTiming as PaymentTiming
+    paymentTiming: organization.paymentTiming as PaymentTiming,
+    salesEnabled: organization.salesEnabled,
+    kdsEnabled: organization.kdsEnabled,
+    cashRegisterEnabled: organization.cashRegisterEnabled
   }
 
   return {
     ...settings,
     acceptedMethods: getAcceptedMethods(settings),
-    openOrders: organization._count.orders
+    openOrders: organization._count.orders,
+    hasSalesHistory: organization._count.sales > 0,
+    activeKitchenOrders,
+    pendingKitchenVoids,
+    hasCashClosingHistory: organization._count.dailySalesClosings > 0
   }
 }
 

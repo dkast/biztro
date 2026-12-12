@@ -9,6 +9,7 @@ import PageSubtitle from "@/components/dashboard/page-subtitle"
 import { SalesDashboard } from "@/components/sales/sales-dashboard"
 import { SalesProBanner } from "@/components/sales/sales-pro-banner"
 import { Button } from "@/components/ui/button"
+import { getPaymentSettingsState } from "@/server/actions/payments/queries"
 import { getSalesDashboardData } from "@/server/actions/sales/queries"
 import {
   getCurrentOrganization,
@@ -44,7 +45,11 @@ export default async function SalesPage(props: {
     notFound()
   }
 
-  const data = await getSalesDashboardData(currentOrg.id, period)
+  const [data, paymentSettings] = await Promise.all([
+    getSalesDashboardData(currentOrg.id, period),
+    getPaymentSettingsState(currentOrg.id)
+  ])
+  const salesEnabled = paymentSettings?.salesEnabled ?? true
 
   return (
     <div
@@ -67,12 +72,14 @@ export default async function SalesPage(props: {
               Cierre diario
             </Link>
           </Button>
-          <Button size="sm" asChild>
-            <Link href="/dashboard/sales/new">
-              <Plus data-icon="inline-start" />
-              Nueva venta
-            </Link>
-          </Button>
+          {salesEnabled && (
+            <Button size="sm" asChild>
+              <Link href="/dashboard/sales/new">
+                <Plus data-icon="inline-start" />
+                Nueva venta
+              </Link>
+            </Button>
+          )}
         </PageSubtitle.Actions>
       </PageSubtitle>
 

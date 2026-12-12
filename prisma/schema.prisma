@@ -349,6 +349,7 @@ model Order {
   number                     Int
   status                     OrderStatus   @default(OPEN)
   paymentTiming              PaymentTiming
+  routedToKitchen            Boolean       @default(true)
   kitchenStatus              KitchenStatus @default(NEW)
   orderType                  OrderType     @default(DINE_IN)
   currency                   Currency      @default(MXN)

@@ -9,8 +9,10 @@ import { SalesClosingReport } from "@/components/sales/sales-closing"
 import { SalesClosingDateFilter } from "@/components/sales/sales-closing-date-filter"
 import { SalesClosingExportButton } from "@/components/sales/sales-closing-export"
 import { SalesProBanner } from "@/components/sales/sales-pro-banner"
+import { getPaymentSettingsState } from "@/server/actions/payments/queries"
 import { getSalesClosingData } from "@/server/actions/sales/queries"
 import {
+  getCurrentMembershipRole,
   getCurrentOrganization,
   isProMember
 } from "@/server/actions/user/queries"
@@ -18,6 +20,7 @@ import {
   getSalesClosingDateValue,
   resolveSalesClosingDateValue
 } from "@/lib/sales-closing-date"
+import { MembershipRole } from "@/lib/types/organization"
 
 export const metadata: Metadata = {
   title: "Cierre diario"
@@ -32,9 +35,10 @@ export default async function SalesClosingPage(props: {
 }) {
   await connection()
 
-  const [{ date }, currentOrg, isPro] = await Promise.all([
+  const [{ date }, currentOrg, role, isPro] = await Promise.all([
     loadSalesClosingSearchParams(props.searchParams),
     getCurrentOrganization(),
+    getCurrentMembershipRole(),
     isProMember()
   ])
 
@@ -44,7 +48,10 @@ export default async function SalesClosingPage(props: {
 
   const todayDateValue = getSalesClosingDateValue()
   const selectedDateValue = resolveSalesClosingDateValue(date, todayDateValue)
-  const data = await getSalesClosingData(currentOrg.id, selectedDateValue)
+  const [data, paymentSettings] = await Promise.all([
+    getSalesClosingData(currentOrg.id, selectedDateValue),
+    getPaymentSettingsState(currentOrg.id)
+  ])
 
   return (
     <div
@@ -77,6 +84,9 @@ export default async function SalesClosingPage(props: {
       <SalesClosingReport
         data={data}
         isToday={selectedDateValue === todayDateValue}
+        cashRegisterEnabled={paymentSettings?.cashRegisterEnabled ?? false}
+        isPro={isPro}
+        canManageSettings={role === MembershipRole.OWNER}
       />
     </div>
   )
