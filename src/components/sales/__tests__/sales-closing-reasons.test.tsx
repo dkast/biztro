@@ -10,8 +10,8 @@ vi.mock("@/lib/utils", async () => ({
 vi.mock("@/components/sales/sales-closing-cash-drawer", () => ({
   SalesClosingCashDrawer: () => null
 }))
-vi.mock("@/components/sales/sales-closing-collections-pie-chart", () => ({
-  SalesClosingCollectionsPieChart: () => null
+vi.mock("@/components/sales/sales-closing-collections", () => ({
+  SalesClosingCollections: () => null
 }))
 vi.mock("@/components/sales/sales-closing-hourly-chart", () => ({
   SalesClosingHourlyChart: () => null
