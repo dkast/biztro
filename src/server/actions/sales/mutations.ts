@@ -300,9 +300,20 @@ export const saveDailySalesClosing = authMemberActionClient
     }
 
     if (!(await isProMember())) {
-      return {
-        failure: {
-          reason: "El corte de caja requiere el plan Pro"
+      const existingClosing = await prisma.dailySalesClosing.findUnique({
+        where: {
+          organizationId_closingDate: {
+            organizationId,
+            closingDate: parsedInput.closingDate
+          }
+        },
+        select: { id: true }
+      })
+      if (!existingClosing) {
+        return {
+          failure: {
+            reason: "El corte de caja requiere el plan Pro"
+          }
         }
       }
     }
@@ -332,7 +343,7 @@ export const saveDailySalesClosing = authMemberActionClient
             closingDate: closingDateValue
           }
         },
-        select: { id: true }
+        select: { id: true, currency: true }
       })
     ])
 
@@ -349,7 +360,8 @@ export const saveDailySalesClosing = authMemberActionClient
       .add({ days: 1 })
       .toDate(salesReportingTimeZone)
 
-    const currency = await resolveClosingCurrency(organizationId)
+    const currency =
+      existingClosing?.currency ?? (await resolveClosingCurrency(organizationId))
     const cashPaymentAggregate = await prisma.payment.aggregate({
       where: {
         organizationId,

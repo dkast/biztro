@@ -159,6 +159,7 @@ export function SalesClosingCashDrawer({
   const parsedCountedCash = parseAmountInput(countedCashInput)
 
   const hasInvalidAmounts =
+    countedCashInput.trim() === "" ||
     Number.isNaN(parsedOpeningFloat) ||
     Number.isNaN(parsedCashPayouts) ||
     Number.isNaN(parsedCountedCash)

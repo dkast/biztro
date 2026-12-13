@@ -129,7 +129,7 @@ export function SalesClosingReport({
     <div className="flex flex-col gap-8 pb-6 sm:gap-10">
       {cashRegisterEnabled || data.cashClosing ? (
         <SalesClosingCashDrawer
-          key={data.selectedDateValue}
+          key={`${data.selectedDateValue}:${data.cashClosing?.status ?? "new"}:${data.cashClosing?.closedAt ?? ""}`}
           closingDate={data.selectedDateValue}
           currency={data.currency}
           recordedCashCollected={data.recordedCashCollected}

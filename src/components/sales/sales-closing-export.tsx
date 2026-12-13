@@ -17,7 +17,10 @@ import { cn } from "@/lib/utils"
 
 function downloadCsv(data: SalesClosingData) {
   const rows = buildClosingCsvRows(data)
-  const csv = Papa.unparse(rows, { columns: closingCsvFields })
+  const csv = Papa.unparse(rows, {
+    columns: closingCsvFields,
+    escapeFormulae: true
+  })
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")

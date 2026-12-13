@@ -140,6 +140,8 @@ export default function AppSidebar({
     paymentFeatureState.salesEnabled ||
     paymentFeatureState.hasSalesHistory ||
     paymentFeatureState.openOrders > 0 ||
+    paymentFeatureState.activeKitchenOrders > 0 ||
+    paymentFeatureState.pendingKitchenVoids > 0 ||
     paymentFeatureState.hasCreditHistory ||
     paymentFeatureState.hasCashClosingHistory
 
