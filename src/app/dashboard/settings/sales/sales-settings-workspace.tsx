@@ -610,7 +610,8 @@ export function SalesSettingsWorkspace({
                       sm:flex-row"
                   >
                     <p className="text-muted-foreground text-xs">
-                      Para desactivarlo, liquida primero los saldos pendientes.
+                      Si existen saldos pendientes, liquídalos antes de
+                      desactivar el crédito.
                     </p>
                     <Button
                       disabled={isSavingPayments || !isSalesActive}

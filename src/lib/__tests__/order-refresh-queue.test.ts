@@ -2,8 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   createOrderRefreshQueue,
-  getOrderLiveState
+  getOrderLiveState,
+  getOrderReconnectDelay
 } from "@/lib/order-refresh-queue"
+
+describe("order reconnect delay", () => {
+  it("backs off retries with a one-minute cap", () => {
+    expect([0, 1, 2, 3, 4, 10].map(getOrderReconnectDelay)).toEqual([
+      5_000, 10_000, 20_000, 40_000, 60_000, 60_000
+    ])
+  })
+})
 
 describe("order refresh queue", () => {
   beforeEach(() => vi.useFakeTimers())

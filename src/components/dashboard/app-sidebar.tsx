@@ -191,9 +191,9 @@ export default function AppSidebar({
   return (
     <>
       <SidebarWorkgroup onNavigate={closeMobileSidebar} />
-      <SidebarContent className="no-scrollbar scroll-fade scroll-fade-16">
+      <SidebarContent className="no-scrollbar">
         <SidebarGroup>
-          <SidebarContent className="no-scrollbar scroll-fade scroll-fade-16">
+          <SidebarGroupContent>
             <SidebarMenu>
               {visibleNavigation.map(item => (
                 <Fragment key={item.title}>
@@ -240,7 +240,7 @@ export default function AppSidebar({
                 </Fragment>
               ))}
             </SidebarMenu>
-          </SidebarContent>
+          </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
-    <div className="flex h-dvh w-full flex-col">
+    <div className="flex min-h-dvh w-full flex-col">
       <Navbar />
       <div
-        className="flex h-96 grow flex-col items-center justify-center gap-6
-          sm:gap-12"
+        className="flex grow flex-col items-center justify-center gap-6 px-4
+          py-12 sm:gap-12"
       >
         <h1
           className="font-display text-6xl font-medium text-gray-800

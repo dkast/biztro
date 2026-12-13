@@ -14,7 +14,8 @@ import { useRouter } from "next/navigation"
 
 import {
   createOrderRefreshQueue,
-  getOrderLiveState
+  getOrderLiveState,
+  getOrderReconnectDelay
 } from "@/lib/order-refresh-queue"
 import {
   getOrdersChannel,
@@ -44,6 +45,7 @@ export function useLiveRefresh(
   const snapshotRef = useRef(serverTime)
   const requestedSnapshotRef = useRef(serverTime)
   const wasRefreshingRef = useRef(false)
+  const reconnectAttemptsRef = useRef(0)
 
   const queue = useMemo(
     () =>
@@ -80,6 +82,21 @@ export function useLiveRefresh(
     }, 15_000)
     return () => window.clearTimeout(timeout)
   }, [enabled, isConnected])
+
+  useEffect(() => {
+    if (isConnected) {
+      reconnectAttemptsRef.current = 0
+      return
+    }
+    if (!enabled || (!hasConnectionError && status !== "error")) return
+
+    const timeout = window.setTimeout(() => {
+      reconnectAttemptsRef.current += 1
+      setIsReconciled(false)
+      setIsRestarting(true)
+    }, getOrderReconnectDelay(reconnectAttemptsRef.current))
+    return () => window.clearTimeout(timeout)
+  }, [enabled, hasConnectionError, isConnected, status])
 
   useEffect(() => {
     snapshotRef.current = serverTime
