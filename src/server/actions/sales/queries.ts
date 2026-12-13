@@ -291,16 +291,18 @@ function startOfRollingPeriod(period: SalesDashboardPeriod, now: Date): Date {
 }
 
 function startOfPreviousRollingPeriod(
-  period: SalesDashboardPeriod,
-  periodStart: Date
+  periodStart: Date,
+  periodEnd: Date
 ): Date {
   const startDate = getSalesReportingDate(periodStart)
-  if (period === "7d") {
-    return startDate.subtract({ days: 7 }).toDate(salesReportingTimeZone)
-  }
-
-  const months = period === "1m" ? 1 : period === "3m" ? 3 : 12
-  return startDate.subtract({ months }).toDate(salesReportingTimeZone)
+  const endDate = getSalesReportingDate(periodEnd)
+  const periodDays = Math.round(
+    (endDate.toDate("UTC").getTime() - startDate.toDate("UTC").getTime()) /
+      86_400_000
+  )
+  return startDate
+    .subtract({ days: periodDays })
+    .toDate(salesReportingTimeZone)
 }
 
 function getSalesChartBucketType(period: SalesDashboardPeriod) {
@@ -1153,7 +1155,10 @@ export async function getSalesDashboardData(
   const todayStart = startOfDay(now)
   const tomorrowStart = startOfNextDay(now)
   const periodStart = startOfRollingPeriod(period, now)
-  const previousPeriodStart = startOfPreviousRollingPeriod(period, periodStart)
+  const previousPeriodStart = startOfPreviousRollingPeriod(
+    periodStart,
+    tomorrowStart
+  )
 
   const currency = await getOrganizationCurrency(organizationId)
   const [
@@ -1335,7 +1340,32 @@ export async function getSalesClosingData(
     .toDate(salesReportingTimeZone)
   const previousDayStart = previousDate.toDate(salesReportingTimeZone)
 
-  const currency = await getOrganizationCurrency(organizationId)
+  const cashClosingRow = await prisma.dailySalesClosing.findUnique({
+    where: {
+      organizationId_closingDate: {
+        organizationId,
+        closingDate: normalizedSelectedDateValue
+      }
+    },
+    select: {
+      id: true,
+      closingDate: true,
+      currency: true,
+      openingFloat: true,
+      recordedCashCollected: true,
+      cashPayouts: true,
+      expectedCash: true,
+      countedCash: true,
+      discrepancy: true,
+      notes: true,
+      status: true,
+      closedAt: true,
+      closedByUserId: true,
+      closedByName: true
+    }
+  })
+  const currency =
+    cashClosingRow?.currency ?? (await getOrganizationCurrency(organizationId))
   const [
     voidedTotals,
     salesRows,
@@ -1343,8 +1373,7 @@ export async function getSalesClosingData(
     bestSellers,
     revenueByOrderType,
     recentSales,
-    hasCreditHistory,
-    cashClosingRow
+    hasCreditHistory
   ] = await Promise.all([
     getVoidedSalesTotals(
       organizationId,
@@ -1375,31 +1404,7 @@ export async function getSalesClosingData(
       startDate: selectedDayStart,
       endDate: tomorrowStart
     }),
-    hasSalesCreditHistory(organizationId),
-    prisma.dailySalesClosing.findUnique({
-      where: {
-        organizationId_closingDate: {
-          organizationId,
-          closingDate: normalizedSelectedDateValue
-        }
-      },
-      select: {
-        id: true,
-        closingDate: true,
-        currency: true,
-        openingFloat: true,
-        recordedCashCollected: true,
-        cashPayouts: true,
-        expectedCash: true,
-        countedCash: true,
-        discrepancy: true,
-        notes: true,
-        status: true,
-        closedAt: true,
-        closedByUserId: true,
-        closedByName: true
-      }
-    })
+    hasSalesCreditHistory(organizationId)
   ])
 
   const todaySalesRows = salesRows.filter(

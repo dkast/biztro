@@ -183,6 +183,39 @@ async function addPayment(
 }
 
 describe("closing report query baseline", () => {
+  it("uses the saved closing currency for report totals", async () => {
+    const date = "2026-11-30"
+    const mxnSaleDate = "2026-11-30T12:00:00-06:00"
+    await addSale("mxn-sale", mxnSaleDate, 100, { currency: "MXN" })
+    await addSale("usd-sale", "2026-11-30T13:00:00-06:00", 200, {
+      currency: "USD"
+    })
+    await addPayment("mxn-payment", "mxn-sale", mxnSaleDate, 10000)
+    const timestamp = new Date(mxnSaleDate)
+    await prisma.$executeRaw`
+      INSERT INTO DailySalesClosing (
+        id, organizationId, closingDate, currency, openingFloat,
+        recordedCashCollected, cashPayouts, expectedCash, countedCash,
+        discrepancy, notes, status, closedAt, closedByUserId, closedByName,
+        createdAt, updatedAt
+      ) VALUES (
+        'closing-mxn', 'org', ${date}, 'MXN', 0,
+        100, 0, 100, 100, 0, null, 'CLOSED', ${timestamp}, 'user', 'Cashier',
+        ${timestamp}, ${timestamp}
+      )
+    `
+
+    const closing = await getSalesClosingData("org", date)
+
+    expect(closing).toMatchObject({
+      currency: "MXN",
+      todayOrders: 1,
+      todaySales: 100,
+      todayCollected: 100,
+      cashClosing: { currency: "MXN" }
+    })
+  })
+
   it("uses the same local day as transactions for late-night sales and payments", async () => {
     const evening = "2026-11-30T19:00:00-06:00"
     const lateNight = "2026-11-30T23:30:00-06:00"
@@ -495,5 +528,29 @@ describe("closing report query baseline", () => {
       (await getSalesClosingData("org' OR 1=1 --", "2026-10-30"))
         .hasCreditHistory
     ).toBe(false)
+  })
+
+  it("compares rolling periods with the same number of days", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      vi.setSystemTime(new Date("2026-11-13T12:00:00-06:00"))
+      const start = new Date("2026-09-11T12:00:00-06:00")
+      for (let day = 0; day < 64; day++) {
+        const saleDate = new Date(start.getTime() + day * 86_400_000)
+        await addSale(`daily-${day}`, saleDate.toISOString(), 10, {
+          customerId: null
+        })
+      }
+
+      const dashboard = await getSalesDashboardData("org", "1m")
+
+      expect(dashboard.periodOrders).toBe(32)
+      expect(dashboard.previousPeriod).toMatchObject({
+        orders: 32,
+        sales: 320
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

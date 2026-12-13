@@ -508,13 +508,13 @@ const ChartCore = memo(function ChartCore({
         return
       }
       const next = buildTooltipForIndex(idx)
-      if (next) setTooltipData(next)
+      if (next) scheduleTooltip(next)
     },
     [
       buildTooltipForIndex,
       clearTooltip,
       getIndexFromEvent,
-      setTooltipData,
+      scheduleTooltip,
       tooltipData?.index
     ]
   )
@@ -554,14 +554,14 @@ const ChartCore = memo(function ChartCore({
 
       event.preventDefault()
       const next = buildTooltipForIndex(nextIndex)
-      if (next) setTooltipData(next)
+      if (next) scheduleTooltip(next)
     },
     [
       buildTooltipForIndex,
       clearTooltip,
       data.length,
       isLoaded,
-      setTooltipData,
+      scheduleTooltip,
       tooltipData?.index
     ]
   )
@@ -569,8 +569,8 @@ const ChartCore = memo(function ChartCore({
   const handleFocus = useCallback(() => {
     if (!isLoaded || data.length === 0 || tooltipData !== null) return
     const next = buildTooltipForIndex(data.length - 1)
-    if (next) setTooltipData(next)
-  }, [buildTooltipForIndex, data.length, isLoaded, setTooltipData, tooltipData])
+    if (next) scheduleTooltip(next)
+  }, [buildTooltipForIndex, data.length, isLoaded, scheduleTooltip, tooltipData])
 
   const handleMouseLeave = useCallback(() => {
     clearTooltip()

@@ -343,7 +343,7 @@ export const saveDailySalesClosing = authMemberActionClient
             closingDate: closingDateValue
           }
         },
-        select: { id: true, currency: true }
+        select: { id: true, currency: true, status: true }
       })
     ])
 
@@ -355,6 +355,14 @@ export const saveDailySalesClosing = authMemberActionClient
         }
       }
     }
+    if (existingClosing?.status === "CLOSED") {
+      return {
+        failure: {
+          reason: "El corte ya fue cerrado. Reábrelo antes de guardar cambios."
+        }
+      }
+    }
+
     const dayStart = closingDate.toDate(salesReportingTimeZone)
     const nextDayStart = closingDate
       .add({ days: 1 })
@@ -392,54 +400,60 @@ export const saveDailySalesClosing = authMemberActionClient
     })
     const closedAt = new Date()
     const notes = normalizeOptionalText(parsedInput.notes)
+    const closingData = {
+      currency,
+      openingFloat: parsedInput.openingFloat,
+      recordedCashCollected,
+      cashPayouts: parsedInput.cashPayouts,
+      expectedCash,
+      countedCash: parsedInput.countedCash,
+      discrepancy,
+      notes,
+      status: "CLOSED" as const,
+      closedAt,
+      closedByUserId: member.user.id,
+      closedByName: member.user.name
+    }
 
-    const saved = await prisma.dailySalesClosing.upsert({
-      where: {
-        organizationId_closingDate: {
-          organizationId,
-          closingDate: closingDateValue
+    if (existingClosing) {
+      const updated = await prisma.dailySalesClosing.updateMany({
+        where: { id: existingClosing.id, status: "OPEN" },
+        data: closingData
+      })
+      if (updated.count === 0) {
+        return {
+          failure: {
+            reason: "El corte ya fue cerrado. Reábrelo antes de guardar cambios."
+          }
         }
-      },
-      create: {
-        organizationId,
-        closingDate: closingDateValue,
-        currency,
-        openingFloat: parsedInput.openingFloat,
-        recordedCashCollected,
-        cashPayouts: parsedInput.cashPayouts,
-        expectedCash,
-        countedCash: parsedInput.countedCash,
-        discrepancy,
-        notes,
-        status: "CLOSED",
-        closedAt,
-        closedByUserId: member.user.id,
-        closedByName: member.user.name
-      },
-      update: {
-        currency,
-        openingFloat: parsedInput.openingFloat,
-        recordedCashCollected,
-        cashPayouts: parsedInput.cashPayouts,
-        expectedCash,
-        countedCash: parsedInput.countedCash,
-        discrepancy,
-        notes,
-        status: "CLOSED",
-        closedAt,
-        closedByUserId: member.user.id,
-        closedByName: member.user.name
-      },
-      select: {
-        id: true,
-        closingDate: true,
-        expectedCash: true,
-        discrepancy: true,
-        status: true,
-        closedAt: true,
-        closedByName: true
       }
-    })
+    }
+    const saved = existingClosing
+      ? {
+          id: existingClosing.id,
+          closingDate: closingDateValue,
+          expectedCash,
+          discrepancy,
+          status: "CLOSED" as const,
+          closedAt,
+          closedByName: member.user.name
+        }
+      : await prisma.dailySalesClosing.create({
+          data: {
+            organizationId,
+            closingDate: closingDateValue,
+            ...closingData
+          },
+          select: {
+            id: true,
+            closingDate: true,
+            expectedCash: true,
+            discrepancy: true,
+            status: true,
+            closedAt: true,
+            closedByName: true
+          }
+        })
 
     updateTag(`sales-${organizationId}`)
 
