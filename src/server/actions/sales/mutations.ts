@@ -20,7 +20,19 @@ import {
 import prisma from "@/lib/prisma"
 import { authMemberActionClient } from "@/lib/safe-actions"
 import {
+  calculateCashDiscrepancy,
+  calculateExpectedCash
+} from "@/lib/sales-closing-cash"
+import { minorToMoney } from "@/lib/sales-reporting"
+import {
+  getSalesReportingDate,
+  parseSalesReportingDate,
+  salesReportingTimeZone
+} from "@/lib/sales-reporting-date"
+import {
   completeSaleSchema,
+  reopenDailySalesClosingSchema,
+  saveDailySalesClosingSchema,
   voidReasonLabels,
   voidSaleSchema
 } from "@/lib/types/sales"
@@ -107,10 +119,21 @@ export const completeSale = authMemberActionClient
         prisma.$transaction(async tx => {
           const organization = await tx.organization.findUnique({
             where: { id: organizationId },
-            select: { paymentTiming: true }
+            select: {
+              paymentTiming: true,
+              salesEnabled: true,
+              kdsEnabled: true
+            }
           })
 
-          if (organization?.paymentTiming === "PAY_ON_DELIVERY") {
+          if (!organization?.salesEnabled) {
+            return {
+              failure:
+                "El registro de ventas está desactivado. Actívalo en Configuración > Ventas y operación." as const
+            }
+          }
+
+          if (organization.paymentTiming === "PAY_ON_DELIVERY") {
             return {
               failure:
                 "Este negocio ahora cobra al entregar. Recarga el punto de venta para enviar la orden a cocina." as const
@@ -142,7 +165,8 @@ export const completeSale = authMemberActionClient
             label: normalizeOptionalText(parsedInput.label),
             notes: normalizeOptionalText(parsedInput.notes),
             requestId,
-            saleId: sale.success.id
+            saleId: sale.success.id,
+            routedToKitchen: organization.kdsEnabled
           })
 
           return { success: { ...sale.success, orderNumber: order.number } }
@@ -240,6 +264,228 @@ export const voidSale = authMemberActionClient
       success: {
         id: parsedInput.saleId,
         cancellationPending: result.cancellationPending
+      }
+    }
+  })
+
+async function resolveClosingCurrency(organizationId: string) {
+  const latestSale = await prisma.sale.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: "desc" },
+    select: { currency: true }
+  })
+
+  if (latestSale?.currency) return latestSale.currency
+
+  const location = await prisma.location.findFirst({
+    where: { organizationId },
+    orderBy: { createdAt: "asc" },
+    select: { currency: true }
+  })
+
+  return location?.currency ?? "MXN"
+}
+
+export const saveDailySalesClosing = authMemberActionClient
+  .inputSchema(saveDailySalesClosingSchema)
+  .action(async ({ parsedInput, ctx: { member } }) => {
+    const organizationId = member.organizationId
+
+    if (!organizationId) {
+      return {
+        failure: {
+          reason: "No se pudo obtener la organización actual"
+        }
+      }
+    }
+
+    if (!(await isProMember())) {
+      return {
+        failure: {
+          reason: "El corte de caja requiere el plan Pro"
+        }
+      }
+    }
+
+    const closingDate = parseSalesReportingDate(parsedInput.closingDate)
+    const today = getSalesReportingDate()
+
+    if (!closingDate || closingDate.compare(today) > 0) {
+      return {
+        failure: {
+          reason: "No puedes cerrar una fecha futura o inválida"
+        }
+      }
+    }
+
+    const closingDateValue = closingDate.toString()
+
+    const [organization, existingClosing] = await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { cashRegisterEnabled: true }
+      }),
+      prisma.dailySalesClosing.findUnique({
+        where: {
+          organizationId_closingDate: {
+            organizationId,
+            closingDate: closingDateValue
+          }
+        },
+        select: { id: true }
+      })
+    ])
+
+    if (!organization?.cashRegisterEnabled && !existingClosing) {
+      return {
+        failure: {
+          reason:
+            "El corte de caja está desactivado. Actívalo en Configuración > Ventas y operación."
+        }
+      }
+    }
+    const dayStart = closingDate.toDate(salesReportingTimeZone)
+    const nextDayStart = closingDate
+      .add({ days: 1 })
+      .toDate(salesReportingTimeZone)
+
+    const currency = await resolveClosingCurrency(organizationId)
+    const cashPaymentAggregate = await prisma.payment.aggregate({
+      where: {
+        organizationId,
+        currency,
+        method: "CASH",
+        status: "ACTIVE",
+        createdAt: {
+          gte: dayStart,
+          lt: nextDayStart
+        }
+      },
+      _sum: {
+        amountMinor: true
+      }
+    })
+
+    const recordedCashCollected = minorToMoney(
+      cashPaymentAggregate._sum.amountMinor ?? 0
+    )
+    const expectedCash = calculateExpectedCash({
+      openingFloat: parsedInput.openingFloat,
+      recordedCashCollected,
+      cashPayouts: parsedInput.cashPayouts
+    })
+    const discrepancy = calculateCashDiscrepancy({
+      countedCash: parsedInput.countedCash,
+      expectedCash
+    })
+    const closedAt = new Date()
+    const notes = normalizeOptionalText(parsedInput.notes)
+
+    const saved = await prisma.dailySalesClosing.upsert({
+      where: {
+        organizationId_closingDate: {
+          organizationId,
+          closingDate: closingDateValue
+        }
+      },
+      create: {
+        organizationId,
+        closingDate: closingDateValue,
+        currency,
+        openingFloat: parsedInput.openingFloat,
+        recordedCashCollected,
+        cashPayouts: parsedInput.cashPayouts,
+        expectedCash,
+        countedCash: parsedInput.countedCash,
+        discrepancy,
+        notes,
+        status: "CLOSED",
+        closedAt,
+        closedByUserId: member.user.id,
+        closedByName: member.user.name
+      },
+      update: {
+        currency,
+        openingFloat: parsedInput.openingFloat,
+        recordedCashCollected,
+        cashPayouts: parsedInput.cashPayouts,
+        expectedCash,
+        countedCash: parsedInput.countedCash,
+        discrepancy,
+        notes,
+        status: "CLOSED",
+        closedAt,
+        closedByUserId: member.user.id,
+        closedByName: member.user.name
+      },
+      select: {
+        id: true,
+        closingDate: true,
+        expectedCash: true,
+        discrepancy: true,
+        status: true,
+        closedAt: true,
+        closedByName: true
+      }
+    })
+
+    updateTag(`sales-${organizationId}`)
+
+    return {
+      success: {
+        ...saved,
+        closedAt: saved.closedAt?.toISOString() ?? null
+      }
+    }
+  })
+
+export const reopenDailySalesClosing = authMemberActionClient
+  .inputSchema(reopenDailySalesClosingSchema)
+  .action(async ({ parsedInput, ctx: { member } }) => {
+    const organizationId = member.organizationId
+
+    if (!organizationId) {
+      return {
+        failure: {
+          reason: "No se pudo obtener la organización actual"
+        }
+      }
+    }
+
+    const existing = await prisma.dailySalesClosing.findUnique({
+      where: {
+        organizationId_closingDate: {
+          organizationId,
+          closingDate: parsedInput.closingDate
+        }
+      },
+      select: { id: true }
+    })
+
+    if (!existing) {
+      return {
+        failure: {
+          reason: "No existe un cierre guardado para esta fecha"
+        }
+      }
+    }
+
+    await prisma.dailySalesClosing.update({
+      where: { id: existing.id },
+      data: {
+        status: "OPEN",
+        closedAt: null,
+        closedByUserId: null,
+        closedByName: null
+      }
+    })
+
+    updateTag(`sales-${organizationId}`)
+
+    return {
+      success: {
+        closingDate: parsedInput.closingDate,
+        status: "OPEN" as const
       }
     }
   })

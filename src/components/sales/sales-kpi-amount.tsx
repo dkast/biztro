@@ -2,9 +2,14 @@
 
 import { blur } from "torph/plugins/blur"
 import { odometer } from "torph/plugins/odometer"
+import { trend } from "torph/plugins/trend"
 import { TextMorph } from "torph/react"
 
-const amountPlugins = [odometer(), blur()]
+const amountPlugins = [
+  odometer(),
+  blur(),
+  trend({ up: "#10b981", down: "#f43f5e" })
+]
 
 export function SalesKpiAmount({
   value,

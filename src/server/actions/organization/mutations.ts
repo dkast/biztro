@@ -21,6 +21,7 @@ import {
   organizationPaymentSettingsSchema,
   orgSchema
 } from "@/lib/types/organization"
+import { organizationSalesOperationSettingsSchema } from "@/lib/types/payments"
 
 /**
  * Bootstrap an organization by creating a new organization with the provided name, description, and subdomain.
@@ -461,8 +462,108 @@ export const saveOrganizationPaymentSettings = authMemberActionClient
     updateTag("organization-current")
     updateTag("page-settings")
     updateTag(`payment-settings-${organizationId}`)
+    updateTag(`sales-settings-${organizationId}`)
     updateTag(`sales-${organizationId}`)
     updateTag(`receivables-${organizationId}`)
+    await publishOrderChange(organizationId, "settings")
+
+    return { success: true }
+  })
+
+export const saveOrganizationSalesSettings = authMemberActionClient
+  .inputSchema(organizationSalesOperationSettingsSchema)
+  .action(async ({ parsedInput, ctx: { member } }) => {
+    const organizationId = member.organizationId
+
+    if (!organizationId) {
+      return {
+        failure: {
+          reason: "No se pudo obtener la organización actual"
+        }
+      }
+    }
+
+    if (member.role !== "owner") {
+      return {
+        failure: {
+          reason:
+            "Solo el propietario puede actualizar la configuración de ventas y operación"
+        }
+      }
+    }
+
+    const result = await prisma.$transaction(async tx => {
+      const organization = await tx.organization.findUnique({
+        where: { id: organizationId },
+        select: {
+          id: true,
+          salesEnabled: true,
+          kdsEnabled: true,
+          cashRegisterEnabled: true
+        }
+      })
+
+      if (!organization) {
+        return { failure: "No se pudo obtener la organización actual" as const }
+      }
+
+      const settingKeys = [
+        "salesEnabled",
+        "kdsEnabled",
+        "cashRegisterEnabled"
+      ] as const
+      if (settingKeys.every(key => organization[key] === parsedInput[key])) {
+        return { success: true as const, changed: false }
+      }
+
+      if (organization.kdsEnabled && !parsedInput.kdsEnabled) {
+        const [activeKitchenOrders, pendingKitchenVoids] = await Promise.all([
+          tx.order.count({
+            where: {
+              organizationId,
+              routedToKitchen: true,
+              status: { in: ["OPEN", "SETTLED"] },
+              kitchenStatus: { in: ["NEW", "PREPARING"] }
+            }
+          }),
+          tx.order.count({
+            where: {
+              organizationId,
+              routedToKitchen: true,
+              status: "CANCELLED",
+              cancellationAcknowledgedAt: null
+            }
+          })
+        ])
+
+        const totalPending = activeKitchenOrders + pendingKitchenVoids
+        if (totalPending > 0) {
+          return {
+            failure: `No puedes desactivar la pantalla de cocina mientras haya ${totalPending} ${totalPending === 1 ? "comanda o cancelación pendiente" : "comandas o cancelaciones pendientes"} en cocina`
+          }
+        }
+      }
+
+      await tx.organization.update({
+        where: { id: organizationId },
+        data: parsedInput
+      })
+
+      return { success: true as const, changed: true }
+    })
+
+    if ("failure" in result) {
+      return { failure: { reason: result.failure } }
+    }
+    if (!result.changed) return { success: true }
+
+    updateTag(`organization-${organizationId}`)
+    updateTag("organization-current")
+    updateTag("page-settings")
+    updateTag(`payment-settings-${organizationId}`)
+    updateTag(`sales-settings-${organizationId}`)
+    updateTag(`orders-${organizationId}`)
+    updateTag(`sales-${organizationId}`)
     await publishOrderChange(organizationId, "settings")
 
     return { success: true }

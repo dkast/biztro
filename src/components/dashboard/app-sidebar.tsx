@@ -118,7 +118,7 @@ const navigation: NavigationItem[] = [
     items: [
       { title: "General", url: "/dashboard/settings" },
       { title: "Sucursal", url: "/dashboard/settings/locations" },
-      { title: "Pagos", url: "/dashboard/settings/payments" },
+      { title: "Ventas y operación", url: "/dashboard/settings/sales" },
       { title: "Miembros", url: "/dashboard/settings/members" },
       { title: "Suscripción", url: "/dashboard/settings/billing" }
     ]
@@ -135,27 +135,52 @@ export default function AppSidebar({
   const currentOrg = use(promiseOrganization)
   const paymentFeatureState = use(promisePaymentFeatureState)
   const { isMobile, setOpenMobile } = useSidebar()
-  const visibleNavigation = navigation.map(item => {
-    if (item.title !== "Ventas" || !item.items) return item
+  const showSalesGroup =
+    !paymentFeatureState ||
+    paymentFeatureState.salesEnabled ||
+    paymentFeatureState.hasSalesHistory ||
+    paymentFeatureState.openOrders > 0 ||
+    paymentFeatureState.hasCreditHistory ||
+    paymentFeatureState.hasCashClosingHistory
 
-    return {
-      ...item,
-      items: item.items.filter(subItem => {
-        if (subItem.title === "Cartera") {
-          return Boolean(paymentFeatureState?.hasCreditHistory)
-        }
+  const visibleNavigation = navigation
+    .filter(item => item.title !== "Ventas" || showSalesGroup)
+    .map(item => {
+      if (item.title !== "Ventas" || !item.items) return item
 
-        if (subItem.title === "Por cobrar") {
-          return (
-            paymentFeatureState?.paymentTiming === "PAY_ON_DELIVERY" ||
-            Boolean(paymentFeatureState?.openOrders)
-          )
-        }
+      return {
+        ...item,
+        items: item.items.filter(subItem => {
+          if (subItem.title === "Punto de venta") {
+            return paymentFeatureState?.salesEnabled !== false
+          }
 
-        return true
-      })
-    }
-  })
+          if (subItem.title === "Cocina") {
+            return (
+              paymentFeatureState?.salesEnabled !== false ||
+              Boolean(paymentFeatureState?.activeKitchenOrders) ||
+              Boolean(paymentFeatureState?.pendingKitchenVoids)
+            )
+          }
+
+          if (subItem.title === "Cartera") {
+            return (
+              Boolean(paymentFeatureState?.creditEnabled) ||
+              Boolean(paymentFeatureState?.hasCreditHistory)
+            )
+          }
+
+          if (subItem.title === "Por cobrar") {
+            return (
+              paymentFeatureState?.paymentTiming === "PAY_ON_DELIVERY" ||
+              Boolean(paymentFeatureState?.openOrders)
+            )
+          }
+
+          return true
+        })
+      }
+    })
 
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false)
