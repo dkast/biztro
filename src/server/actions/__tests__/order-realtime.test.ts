@@ -162,9 +162,7 @@ const paymentSettings = {
   acceptsCodi: false,
   acceptsVoucher: false,
   creditEnabled: true,
-  paymentTiming: "PAY_FIRST" as const,
-  salesEnabled: true,
-  kdsEnabled: false
+  paymentTiming: "PAY_FIRST" as const
 }
 
 function duplicateRequestError() {
@@ -609,7 +607,8 @@ describe("voidSale realtime publication", () => {
       db.order.findFirst.mockResolvedValue({
         id: "order_1",
         status: "SETTLED",
-        kitchenStatus
+        kitchenStatus,
+        routedToKitchen: true
       })
 
       const result = await voidSale(voidInput)

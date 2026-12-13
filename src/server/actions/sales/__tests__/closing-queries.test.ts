@@ -146,7 +146,7 @@ async function addSale(
   total: number,
   {
     organizationId = "org",
-    customerId = "customer",
+    customerId = "customer" as string | null,
     currency = "MXN",
     status = "COMPLETED",
     voidedAt = null as string | null,
