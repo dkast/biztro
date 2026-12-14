@@ -592,7 +592,8 @@ export function QuickSaleScreen({
 
           <div
             key={`${selectedCategory}:${deferredSearch}`}
-            className="no-scrollbar lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+            className="no-scrollbar scroll-fade scroll-fade-6 lg:min-h-0
+              lg:flex-1 lg:overflow-y-auto"
           >
             <ProductGrid
               products={filteredProducts}
