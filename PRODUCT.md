@@ -1,8 +1,10 @@
 # Product
 
-## Register
+<!-- impeccable:product-schema 1 -->
 
-product
+## Platform
+
+web
 
 ## Users
 
@@ -10,23 +12,36 @@ Restaurant owners, operators, and small hospitality teams using Biztro to create
 
 ## Product Purpose
 
-Biztro helps hospitality businesses manage digital menus from draft to publication with less friction. Success means teams can update pricing, categories, translations, media, and publishing state confidently, without losing context or second-guessing what customers will see.
+Biztro helps restaurant teams manage digital menus and coordinate day-to-day restaurant work through sales and kitchen workflows. Success means teams can update menu content and pricing, follow sales and orders, move orders through kitchen workflows, and manage related organization settings without losing context or second-guessing what customers will see.
 
-## Brand Personality
+## Positioning
 
-Clear, reliable, efficient. The interface should feel calm under pressure, operationally trustworthy, and fast to act on. It should support expert work without visual noise or decorative flourish competing with the task.
+The product's distinctive market position or mechanism has not been confirmed. Avoid comparative, superiority, or unique-mechanism claims until confirmed.
 
-## Anti-references
+## Operating Context
 
-Avoid crypto-style neon dashboards, over-gamified creator tools, and template SaaS admin panels that bury the task under marketing-like decoration. Avoid interfaces that feel playful when the user is trying to make precise menu updates before service.
+Teams use Biztro between service, menu updates, and operational tasks. The product is used on laptops and has mobile-first expectations. Work spans menu preparation and publication, sales and order activity, kitchen order handling, and organization setup.
 
-## Design Principles
+## Capabilities and Constraints
 
-- Keep operators oriented: the current state, selected locale, and editable scope should always be obvious.
-- Reduce hesitation: make destructive or irreversible decisions feel deliberate, but make routine editing feel immediate.
-- Prioritize operational clarity over novelty: familiar patterns, explicit labels, and stable layout beat cleverness.
-- Show the customer-facing impact: when editing menu content, help users understand what guests will actually read.
-- Support rapid updates with confidence: validation, loading, and empty states should guide the next action instead of merely reporting status.
+- Menu workflows include products, categories, translations, media, imports, and publishing.
+- Restaurant operations include a sales overview, orders, kitchen order handling, sales closing, transactions, and receivables.
+- Organization settings include members, locations, and subscription billing.
+- The product scope is broader than menu management, but its market differentiation remains undecided.
+
+## Brand Commitments
+
+Biztro's voice is clear, reliable, and efficient. It should feel calm under pressure and operationally trustworthy.
+
+Previously established anti-references: crypto-style neon dashboards, over-gamified creator tools, template SaaS admin panels that bury tasks under marketing-like decoration, and playful treatments during precise menu updates.
+
+## Product Principles
+
+- Preserve operator context across menu, locale, pricing, and publishing workflows.
+- Keep routine updates efficient while making irreversible actions deliberate.
+- Help teams understand the customer-facing impact of menu changes.
+- Keep menu, sales, and kitchen information accurate and actionable.
+- Use clear validation and feedback to support confident operations.
 
 ## Accessibility & Inclusion
 

@@ -26,6 +26,11 @@ colors:
   warning: "var(--color-amber-500)"
   dark-background: "oklch(0.145 0 0)"
   dark-card: "oklch(0.205 0 0)"
+  chart-1: "oklch(0.488 0.243 264.376)"
+  chart-2: "oklch(0.696 0.17 162.48)"
+  chart-3: "oklch(0.769 0.188 70.08)"
+  chart-4: "oklch(0.627 0.265 303.9)"
+  chart-5: "oklch(0.645 0.246 16.439)"
 typography:
   display:
     fontFamily: "var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif"
@@ -59,12 +64,10 @@ typography:
     lineHeight: 1.333
     letterSpacing: "normal"
 rounded:
-  xs: "calc(0.65rem - 6px)"
-  sm: "calc(0.65rem - 4px)"
-  md: "calc(0.65rem - 2px)"
-  lg: "0.65rem"
-  xl: "calc(0.65rem + 4px)"
-  2xl: "1rem"
+  sm: "calc(var(--radius) - 4px)"
+  md: "calc(var(--radius) - 2px)"
+  lg: "var(--radius)"
+  xl: "calc(var(--radius) + 4px)"
   full: "9999px"
 spacing:
   xs: "0.25rem"
@@ -98,13 +101,28 @@ components:
     backgroundColor: "{colors.card}"
     textColor: "{colors.card-foreground}"
     rounded: "{rounded.lg}"
-    padding: "1.5rem"
   badge-neutral:
     backgroundColor: "{colors.muted}"
     textColor: "{colors.muted-foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     padding: "0.25rem 0.5rem"
+  badge-success:
+    backgroundColor: "var(--color-emerald-50)"
+    textColor: "var(--color-emerald-700)"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0.25rem 0.5rem"
+  alert-warning:
+    backgroundColor: "var(--color-amber-50)"
+    textColor: "var(--color-amber-800)"
+    rounded: "{rounded.lg}"
+    padding: "1rem"
+  dialog-default:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.lg}"
+    padding: "1.5rem"
   sidebar-default:
     backgroundColor: "{colors.sidebar}"
     textColor: "{colors.sidebar-foreground}"
@@ -134,7 +152,7 @@ The system supports light and dark themes as equal operating modes. Color, eleva
 
 ## Colors
 
-The palette is a cool near-monochrome field with a single clear sky-blue action color and conventional semantic colors for feedback.
+The palette is a cool near-monochrome field with a subdued taupe outer canvas, a clear sky-blue action color, and conventional semantic colors for feedback.
 
 ### Primary
 
@@ -144,7 +162,7 @@ The palette is a cool near-monochrome field with a single clear sky-blue action 
 
 ### Neutral
 
-- **Paper**: The light-theme page, input, and card plane.
+- **Paper**: The light-theme work surface for inputs and cards; the outer application shell uses a subdued taupe canvas.
 - **Ink**: Primary text and the dark-theme page plane.
 - **Prep Surface**: The quiet secondary and hover fill used to group related controls.
 - **Stone Copy**: Supporting text, descriptions, placeholders, and low-priority metadata.
@@ -158,6 +176,8 @@ The palette is a cool near-monochrome field with a single clear sky-blue action 
 - **Service Green**: Successful, available, or healthy states.
 - **Amber Caution**: Warnings, pending states, and decisions that need review.
 - **Information Blue**: Explanatory and synchronization messages that do not require destructive urgency.
+
+Dashboard visualizations use a separate five-color categorical palette. Keep those colors within chart marks and chart-specific status; they do not expand the product's action palette.
 
 ### Named Rules
 
@@ -189,9 +209,9 @@ The palette is a cool near-monochrome field with a single clear sky-blue action 
 
 ## Layout
 
-The application is mobile-first and edge-efficient. Page shells use 1rem horizontal padding on compact screens, 1.5rem from the small breakpoint, and 2rem on wider desktop headers. Task pages generally cap themselves between 42rem and 80rem, while dense editor surfaces can extend to 72rem and split into a flexible main column with an 18rem context rail.
+The application is mobile-first and edge-efficient. Common dashboard pages use 1rem horizontal padding on compact screens and 1.5rem from the small breakpoint; some wider layouts increase to 2rem. Task pages generally cap themselves between 42rem and 80rem, while dense editor surfaces can extend to 72rem and split into a flexible main column with an 18rem context rail.
 
-The desktop workspace pairs a 16rem collapsible sidebar with a flexible content plane. It contracts to a 3rem icon rail and becomes an 18rem sheet on mobile. Headers stay 4rem high; page titles, actions, and descriptions stack on compact widths and align horizontally when room permits.
+The desktop workspace pairs a 16rem collapsible sidebar with a flexible content plane. It contracts to a 3rem icon rail and becomes an 18rem sheet on mobile. The sidebar switches to its mobile treatment below the medium breakpoint (768px). Keep task content flexible and avoid horizontal overflow as navigation collapses.
 
 Spacing follows a 4px base rhythm. Use 8px for tightly related control anatomy, 16px for ordinary grouping, 24px for section separation and card padding, and 32px only between major regions. Prefer direct page sections separated by space or a hairline over nesting every group in a card.
 
@@ -244,7 +264,7 @@ Borders stay fine and neutral. Dashed borders indicate an empty drop zone or an 
 
 ### Inputs / Fields
 
-- **Style:** Transparent Paper surface, Hairline border, 36px height, 12px horizontal padding, and a Whisper shadow.
+- **Style:** Transparent Paper surface, Hairline border, 36px height, 12px horizontal padding, and a subtle shadow.
 - **Focus:** Shift the stroke to Focus Mist and add a 3px translucent ring.
 - **Invalid:** Use the destructive stroke and a restrained destructive ring; never fill the entire field red.
 - **Dark theme:** Introduce a faint input fill so the field remains distinct from the dark page.
@@ -252,7 +272,7 @@ Borders stay fine and neutral. Dashed borders indicate an empty drop zone or an 
 ### Cards / Containers
 
 - **Style:** Card plane, shared large radius, subtle inset edge, and a very restrained resting shadow.
-- **Padding:** 24px for standard header, content, and footer regions; compact sidebar cards may reduce this to 12px.
+- **Padding:** The Card wrapper is unpadded; standard header and content regions use 24px, with content removing its top padding when paired with a header.
 - **Behavior:** Cards are structural by default. Do not add hover lift unless the entire card is an explicit interactive target.
 
 ### Badges
@@ -269,7 +289,7 @@ Borders stay fine and neutral. Dashed borders indicate an empty drop zone or an 
 
 ### Navigation
 
-- **Style:** 16rem Cool Vellum sidebar with 32px menu rows, 8px internal padding, 4px row gaps, and compact Inter labels.
+- **Style:** 16rem Cool Vellum sidebar with 32px default menu rows, compact Inter labels, and 4px gaps between menu entries.
 - **Active / Hover:** Use the sidebar accent plane and stronger text. Active state adds weight, not a competing color block.
 - **Responsive:** Collapse to a 3rem icon rail on desktop or move into an 18rem sheet on mobile. Preserve tooltips for collapsed icon items.
 
