@@ -373,7 +373,7 @@ function KitchenBoardContent({
         </div>
       </div>
 
-      {!live.canWrite && (
+      {(live.state === "stale" || live.state === "offline") && (
         <p className="text-muted-foreground text-sm">
           Las acciones se habilitan cuando la pantalla vuelva a actualizarse.
         </p>
