@@ -96,19 +96,6 @@ export default async function SalesTransactionsPage(props: {
             </PageSubtitle.Actions>
           </PageSubtitle>
 
-          <p className="text-muted-foreground text-sm">
-            Esta lista muestra ventas, no movimientos individuales de abonos.
-            Consulta los pagos en el detalle del cliente o el resumen por método
-            en el{" "}
-            <Link
-              href="/dashboard/sales/closing"
-              className="underline underline-offset-4"
-            >
-              cierre diario
-            </Link>
-            .
-          </p>
-
           <SalesTransactionsFilterBar
             validationError={
               searchResult.valid ? undefined : searchResult.error
@@ -126,6 +113,19 @@ export default async function SalesTransactionsPage(props: {
               }
             />
           )}
+
+          <p className="text-muted-foreground text-sm">
+            Esta lista muestra ventas, no movimientos individuales de abonos.
+            Consulta los pagos en el detalle del cliente o el resumen por método
+            en el{" "}
+            <Link
+              href="/dashboard/sales/closing"
+              className="underline underline-offset-4"
+            >
+              cierre diario
+            </Link>
+            .
+          </p>
         </SalesTransactionsControlsProvider>
       </Suspense>
     </div>

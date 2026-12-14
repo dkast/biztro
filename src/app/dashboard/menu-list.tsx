@@ -4,7 +4,7 @@ import { use, useState } from "react"
 import toast from "react-hot-toast"
 import { type Menu } from "@/generated/prisma-client/client"
 import { CircleCheck, MoreHorizontal } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, MotionConfig } from "motion/react"
 import { useAction } from "next-safe-action/hooks"
 import Image from "next/image"
 import Link from "next/link"
@@ -29,6 +29,14 @@ import { MenuRename } from "@/app/dashboard/menu-rename"
 import { BasicPlanLimits } from "@/lib/types/billing"
 import { MenuStatus } from "@/lib/types/menu"
 
+const layoutTransition = { type: "spring", duration: 0.3, bounce: 0 } as const
+const cardInitial = { opacity: 0, scale: 0.97 }
+const cardAnimate = { opacity: 1, scale: 1 }
+const cardExit = {
+  opacity: 0,
+  transition: { duration: 0.1, ease: "easeOut" as const }
+}
+
 export default function MenuList({
   promiseMenus
 }: {
@@ -36,23 +44,26 @@ export default function MenuList({
 }) {
   const { menus, activeMenuId } = use(promiseMenus)
   return (
-    <AnimatePresence mode="popLayout">
-      {menus.map(menu => (
-        <MenuCard
-          key={menu.id}
-          menu={menu}
-          isActive={menu.id === activeMenuId}
-        />
-      ))}
-      <motion.div
-        layout
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.8, opacity: 0 }}
-        transition={{ type: "spring", damping: 13, stiffness: 100 }}
-      >
-        <MenuCreate />
-      </motion.div>
-    </AnimatePresence>
+    <MotionConfig reducedMotion="user" transition={layoutTransition}>
+      <AnimatePresence>
+        {menus.map(menu => (
+          <MenuCard
+            key={menu.id}
+            menu={menu}
+            isActive={menu.id === activeMenuId}
+          />
+        ))}
+        <motion.div
+          key="create"
+          layout
+          initial={cardInitial}
+          animate={cardAnimate}
+          exit={cardExit}
+        >
+          <MenuCreate />
+        </motion.div>
+      </AnimatePresence>
+    </MotionConfig>
   )
 }
 
@@ -112,9 +123,9 @@ function MenuCard({ menu, isActive }: { menu: Menu; isActive: boolean }) {
   return (
     <motion.div
       layout
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0.8, opacity: 0 }}
-      transition={{ type: "spring" }}
+      initial={cardInitial}
+      animate={cardAnimate}
+      exit={cardExit}
     >
       <motion.div
         whileHover={{ scale: 1.02 }}
