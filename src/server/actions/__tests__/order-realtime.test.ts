@@ -11,7 +11,11 @@ import {
   submitOrder
 } from "@/server/actions/orders/mutations"
 import { saveOrganizationPaymentSettings } from "@/server/actions/organization/mutations"
-import { completeSale, voidSale } from "@/server/actions/sales/mutations"
+import {
+  completeSale,
+  saveDailySalesClosing,
+  voidSale
+} from "@/server/actions/sales/mutations"
 import type * as RecordSale from "@/server/sales/record-sale"
 
 const ORG_ID = "org_realtime"
@@ -52,7 +56,12 @@ const mocks = vi.hoisted(() => {
       },
       organization: { findUnique: vi.fn(), update: vi.fn() },
       sale: { findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
-      payment: { findMany: vi.fn(), updateMany: vi.fn() }
+      payment: { aggregate: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+      dailySalesClosing: {
+        findUnique: vi.fn(),
+        updateMany: vi.fn(),
+        create: vi.fn()
+      }
     }
   }
 })
@@ -196,7 +205,9 @@ beforeEach(() => {
   resolveCatalogItems.mockResolvedValue(catalog)
   db.order.findUnique.mockResolvedValue(null)
   db.organization.findUnique.mockResolvedValue({
-    paymentTiming: "PAY_ON_DELIVERY"
+    paymentTiming: "PAY_ON_DELIVERY",
+    salesEnabled: true,
+    kdsEnabled: false
   })
 })
 
@@ -279,7 +290,11 @@ describe("submitOrder realtime publication (pay on delivery)", () => {
   })
 
   it("does not publish when the organization now charges up front", async () => {
-    db.organization.findUnique.mockResolvedValue({ paymentTiming: "PAY_FIRST" })
+    db.organization.findUnique.mockResolvedValue({
+      paymentTiming: "PAY_FIRST",
+      salesEnabled: true,
+      kdsEnabled: false
+    })
 
     const result = await submitOrder(submitInput)
 
@@ -287,6 +302,20 @@ describe("submitOrder realtime publication (pay on delivery)", () => {
     expect(createOrderRecord).not.toHaveBeenCalled()
     expect(publishOrderChange).not.toHaveBeenCalled()
     expect(updateTag).not.toHaveBeenCalled()
+  })
+
+  it("does not create orders when sales are disabled", async () => {
+    db.organization.findUnique.mockResolvedValue({
+      paymentTiming: "PAY_ON_DELIVERY",
+      salesEnabled: false,
+      kdsEnabled: false
+    })
+
+    const result = await submitOrder(submitInput)
+
+    expect(result.data).toHaveProperty("failure")
+    expect(createOrderRecord).not.toHaveBeenCalled()
+    expect(publishOrderChange).not.toHaveBeenCalled()
   })
 
   it("does not publish when the transaction rolls back", async () => {
@@ -307,7 +336,11 @@ describe("completeSale realtime publication (pay first)", () => {
   }
 
   beforeEach(() => {
-    db.organization.findUnique.mockResolvedValue({ paymentTiming: "PAY_FIRST" })
+    db.organization.findUnique.mockResolvedValue({
+      paymentTiming: "PAY_FIRST",
+      salesEnabled: true,
+      kdsEnabled: false
+    })
     recordSale.mockResolvedValue({
       success: { id: "sale_1", orderType: "DINE_IN", total: 100 }
     })
@@ -411,7 +444,23 @@ describe("completeSale realtime publication (pay first)", () => {
 
   it("does not publish when the organization now charges on delivery", async () => {
     db.organization.findUnique.mockResolvedValue({
-      paymentTiming: "PAY_ON_DELIVERY"
+      paymentTiming: "PAY_ON_DELIVERY",
+      salesEnabled: true,
+      kdsEnabled: false
+    })
+
+    const result = await completeSale(saleInput)
+
+    expect(result.data).toHaveProperty("failure")
+    expect(recordSale).not.toHaveBeenCalled()
+    expect(publishOrderChange).not.toHaveBeenCalled()
+  })
+
+  it("does not record sales when sales are disabled", async () => {
+    db.organization.findUnique.mockResolvedValue({
+      paymentTiming: "PAY_FIRST",
+      salesEnabled: false,
+      kdsEnabled: false
     })
 
     const result = await completeSale(saleInput)
@@ -439,6 +488,40 @@ describe("completeSale realtime publication (pay first)", () => {
 
     expect(publishOrderChange).not.toHaveBeenCalled()
     expect(updateTag).not.toHaveBeenCalled()
+  })
+})
+
+describe("saveDailySalesClosing concurrency", () => {
+  it("does not overwrite a closing another cashier has already closed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-12-13T12:00:00-06:00"))
+    db.organization.findUnique.mockResolvedValue({ cashRegisterEnabled: true })
+    db.dailySalesClosing.findUnique.mockResolvedValue({
+      id: "closing_1",
+      currency: "MXN",
+      status: "OPEN"
+    })
+    db.payment.aggregate.mockResolvedValue({ _sum: { amountMinor: 10000 } })
+    db.dailySalesClosing.updateMany.mockResolvedValue({ count: 0 })
+
+    try {
+      const result = await saveDailySalesClosing({
+        closingDate: "2026-12-12",
+        openingFloat: 0,
+        cashPayouts: 0,
+        countedCash: 100
+      })
+
+      expect(result.data).toHaveProperty("failure")
+      expect(db.dailySalesClosing.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: "closing_1", status: "OPEN" }
+        })
+      )
+      expect(db.dailySalesClosing.create).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -524,7 +607,8 @@ describe("voidSale realtime publication", () => {
       db.order.findFirst.mockResolvedValue({
         id: "order_1",
         status: "SETTLED",
-        kitchenStatus
+        kitchenStatus,
+        routedToKitchen: true
       })
 
       const result = await voidSale(voidInput)

@@ -39,6 +39,11 @@ export type ReceivableCurrencySummary = {
   openSales: number
 }
 
+export type CustomerCurrencySummary = ReceivableCurrencySummary & {
+  totalMinor: number
+  paidMinor: number
+}
+
 export type ReceivableCustomer = {
   id: string
   name: string
@@ -79,6 +84,6 @@ export type CustomerReceivablesDetail = {
     notes: string | null
   }
   openSales: CustomerOpenSale[]
-  summaries: ReceivableCurrencySummary[]
+  summaries: CustomerCurrencySummary[]
   payments: CustomerPaymentHistory[]
 }

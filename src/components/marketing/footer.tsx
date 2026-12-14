@@ -17,7 +17,10 @@ export default async function Footer() {
     <footer
       className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-10 lg:pb-10"
     >
-      <div className="flex items-center justify-between gap-x-5">
+      <div
+        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4
+          sm:justify-between"
+      >
         <div className="flex items-center gap-x-2">
           <Image
             src="/safari-pinned-tab.svg"
@@ -33,7 +36,10 @@ export default async function Footer() {
           </p>
         </div>
 
-        <ul className="flex items-center justify-center gap-x-5 sm:gap-x-10">
+        <ul
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2
+            sm:gap-x-10"
+        >
           <li
             className="text-[15px]/normal font-medium text-taupe-500
               transition-all duration-100 ease-linear hover:text-taupe-950

@@ -244,6 +244,13 @@ export type SalesFinancialMetrics = {
   receivableCollection: number
 }
 
+export type SalesDashboardPreviousPeriod = {
+  sales: number
+  collected: number
+  orders: number
+  averageTicket: number
+}
+
 export type SalesDashboardData = {
   currency: Currency
   period: SalesDashboardPeriod
@@ -252,6 +259,7 @@ export type SalesDashboardData = {
   periodRevenue: number
   periodOrders: number
   periodAverageTicket: number
+  periodTotalUnits: number
   todaySales: number
   todayCollected: number
   todayPaidAtSale: number
@@ -264,6 +272,7 @@ export type SalesDashboardData = {
   periodReceivableCollection: number
   periodVoidedSales: number
   periodVoidedAmount: number
+  previousPeriod: SalesDashboardPreviousPeriod
   collectionBreakdown: SalesCollectionBreakdown[]
   collectionChart: SalesCollectionChartBucket[]
   hasCreditHistory: boolean
@@ -314,6 +323,63 @@ export type SalesVoidedReasonBreakdown = {
   amount: number
 }
 
+export const dailySalesClosingStatusValues = ["OPEN", "CLOSED"] as const
+
+export const dailySalesClosingStatusSchema = z.enum(
+  dailySalesClosingStatusValues
+)
+
+export type DailySalesClosingStatus = z.infer<
+  typeof dailySalesClosingStatusSchema
+>
+
+export const closingDateValueSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha de cierre inválida")
+
+const closingCashAmountSchema = z
+  .number()
+  .finite("Ingresa un monto válido")
+  .min(0, "El monto no puede ser negativo")
+  .max(10_000_000, "El monto excede el límite permitido")
+
+export const saveDailySalesClosingSchema = z.object({
+  closingDate: closingDateValueSchema,
+  openingFloat: closingCashAmountSchema,
+  cashPayouts: closingCashAmountSchema,
+  countedCash: closingCashAmountSchema,
+  notes: z.string().trim().max(500, "Usa máximo 500 caracteres").optional()
+})
+
+export const reopenDailySalesClosingSchema = z.object({
+  closingDate: closingDateValueSchema
+})
+
+export type SaveDailySalesClosingInput = z.infer<
+  typeof saveDailySalesClosingSchema
+>
+
+export type ReopenDailySalesClosingInput = z.infer<
+  typeof reopenDailySalesClosingSchema
+>
+
+export type SalesClosingCashRecord = {
+  id: string
+  closingDate: string
+  currency: Currency
+  openingFloat: number
+  recordedCashCollected: number
+  cashPayouts: number
+  expectedCash: number
+  countedCash: number
+  discrepancy: number
+  notes: string | null
+  status: DailySalesClosingStatus
+  closedAt: string | null
+  closedByUserId: string | null
+  closedByName: string | null
+}
+
 export type SalesClosingData = {
   selectedDateValue: string
   previousDateValue: string
@@ -326,6 +392,8 @@ export type SalesClosingData = {
   todayPaidAtSale: number
   todayCreditGenerated: number
   todayReceivableCollection: number
+  recordedCashCollected: number
+  cashClosing: SalesClosingCashRecord | null
   collectionBreakdown: SalesCollectionBreakdown[]
   collectionChart: SalesCollectionChartBucket[]
   hasCreditHistory: boolean

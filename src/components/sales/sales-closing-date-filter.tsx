@@ -23,11 +23,13 @@ import { cn } from "@/lib/utils"
 export function SalesClosingDateFilter({
   className,
   label = "Fecha",
-  selectedDateValue
+  selectedDateValue,
+  todayDateValue
 }: {
   className?: string
   label?: string
   selectedDateValue: string
+  todayDateValue?: string
 }) {
   const queryState = React.useMemo(
     () =>
@@ -50,7 +52,11 @@ export function SalesClosingDateFilter({
   )
 
   const [open, setOpen] = React.useState(false)
-  const todayValue = open ? getSalesClosingDateValue() : selectedDateValue
+  const resolvedTodayValue = todayDateValue ?? getSalesClosingDateValue()
+  const maxSelectableDate = open
+    ? getSalesClosingDateValue()
+    : resolvedTodayValue
+  const isViewingPastDate = resolvedDateValue < resolvedTodayValue
 
   React.useEffect(() => {
     if (dateValue !== resolvedDateValue) {
@@ -59,44 +65,58 @@ export function SalesClosingDateFilter({
   }, [dateValue, resolvedDateValue, setDateValue])
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <div className={cn("flex w-full items-center gap-2 sm:w-auto", className)}>
+      {isViewingPastDate && (
         <Button
-          variant="outline"
+          type="button"
+          variant="secondary"
           size="sm"
-          data-empty={!selectedDate}
-          aria-label={label}
-          className={cn(
-            `data-[empty=true]:text-muted-foreground w-full justify-start
-            text-left font-normal sm:w-[180px]`,
-            className
-          )}
-        >
-          <CalendarIcon data-icon="inline-start" />
-          <span className="truncate">
-            {selectedDate
-              ? formatSalesClosingDateLabel(resolvedDateValue)
-              : "Seleccionar fecha"}
-          </span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="end">
-        <Calendar
-          mode="single"
-          captionLayout="dropdown"
-          className="rounded-lg"
-          selected={selectedDate ?? undefined}
-          defaultMonth={selectedDate ?? new Date()}
-          disabled={date => formatSalesClosingDateValue(date) > todayValue}
-          onSelect={date => {
-            if (!date) return
-
-            const nextValue = formatSalesClosingDateValue(date)
-            void setDateValue(nextValue)
+          onClick={() => {
+            void setDateValue(resolvedTodayValue)
             setOpen(false)
           }}
-        />
-      </PopoverContent>
-    </Popover>
+        >
+          Hoy
+        </Button>
+      )}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            data-empty={!selectedDate}
+            aria-label={label}
+            className="data-[empty=true]:text-muted-foreground min-w-0 flex-1
+              justify-start text-left font-normal sm:w-44 sm:flex-none"
+          >
+            <CalendarIcon data-icon="inline-start" />
+            <span className="truncate">
+              {selectedDate
+                ? formatSalesClosingDateLabel(resolvedDateValue)
+                : "Seleccionar fecha"}
+            </span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="end">
+          <Calendar
+            mode="single"
+            captionLayout="dropdown"
+            className="rounded-lg"
+            selected={selectedDate ?? undefined}
+            defaultMonth={selectedDate ?? new Date()}
+            disabled={date =>
+              formatSalesClosingDateValue(date) > maxSelectableDate
+            }
+            onSelect={date => {
+              if (!date) return
+
+              const nextValue = formatSalesClosingDateValue(date)
+              void setDateValue(nextValue)
+              setOpen(false)
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
   )
 }

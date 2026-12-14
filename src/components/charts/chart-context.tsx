@@ -34,6 +34,11 @@ export const chartCssVars = {
   foreground: "var(--chart-foreground)",
   foregroundMuted: "var(--chart-foreground-muted)",
   label: "var(--chart-label)",
+  chart1: "var(--chart-1)",
+  chart2: "var(--chart-2)",
+  chart3: "var(--chart-3)",
+  chart4: "var(--chart-4)",
+  chart5: "var(--chart-5)",
   linePrimary: "var(--chart-line-primary)",
   lineSecondary: "var(--chart-line-secondary)",
   crosshair: "var(--chart-crosshair)",
@@ -48,7 +53,9 @@ export const chartCssVars = {
   segmentBackground: "var(--chart-segment-background)",
   segmentLine: "var(--chart-segment-line)",
   brushBorder: "var(--chart-brush-border)",
-  tooltipBackground: "var(--chart-tooltip-background)"
+  tooltipBackground: "var(--chart-tooltip-background)",
+  tooltipForeground: "var(--chart-tooltip-foreground)",
+  tooltipMuted: "var(--chart-tooltip-muted)"
 }
 
 /** Default scatter series colors from the chart palette (`--chart-1` … `--chart-5`). */

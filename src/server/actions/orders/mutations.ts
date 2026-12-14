@@ -108,10 +108,21 @@ export const submitOrder = authMemberActionClient
         prisma.$transaction(async tx => {
           const organization = await tx.organization.findUnique({
             where: { id: organizationId },
-            select: { paymentTiming: true }
+            select: {
+              paymentTiming: true,
+              salesEnabled: true,
+              kdsEnabled: true
+            }
           })
 
-          if (organization?.paymentTiming !== "PAY_ON_DELIVERY") {
+          if (!organization?.salesEnabled) {
+            return {
+              failure:
+                "El registro de ventas está desactivado. Actívalo en Configuración > Ventas y operación." as const
+            }
+          }
+
+          if (organization.paymentTiming !== "PAY_ON_DELIVERY") {
             return {
               failure:
                 "Este negocio ahora cobra al ordenar. Recarga el punto de venta para cobrar la venta." as const
@@ -128,7 +139,8 @@ export const submitOrder = authMemberActionClient
             items: resolved.items,
             label: normalizeOptionalText(parsedInput.label),
             notes: normalizeOptionalText(parsedInput.notes),
-            requestId: parsedInput.requestId
+            requestId: parsedInput.requestId,
+            routedToKitchen: organization.kdsEnabled
           })
 
           return { success: { id: order.id, number: order.number } }
