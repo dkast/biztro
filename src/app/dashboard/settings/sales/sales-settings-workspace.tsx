@@ -6,6 +6,7 @@ import { Ring } from "loading-dev"
 import {
   AlertCircle,
   HandCoins,
+  Lightbulb,
   LockKeyhole,
   SlidersHorizontal,
   WalletCards
@@ -525,6 +526,40 @@ export function SalesSettingsWorkspace({
                         </FieldLabel>
                       ))}
                     </RadioGroup>
+
+                    {paymentValues.paymentTiming === "PAY_ON_DELIVERY" &&
+                      !paymentValues.creditEnabled && (
+                        <Alert className="mt-4" variant="warning">
+                          <Lightbulb className="size-5" />
+                          <AlertTitle>
+                            Te recomendamos activar las ventas a crédito
+                          </AlertTitle>
+                          <AlertDescription
+                            className="flex flex-col items-start gap-3
+                              sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <span>
+                              Con cobro al entregar, el método de pago se pide
+                              al entregar la orden, no al crearla en el punto de
+                              venta. Con crédito activo, también puedes dejar
+                              saldo pendiente a un cliente.
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                setPaymentValues(current => ({
+                                  ...current,
+                                  creditEnabled: true
+                                }))
+                              }
+                            >
+                              Activar ventas a crédito
+                            </Button>
+                          </AlertDescription>
+                        </Alert>
+                      )}
                   </FieldSet>
                 </div>
                 {canEdit && (
