@@ -12,17 +12,6 @@
 				"*"
 			]
 		},
-		"motion": {
-			"type": "stdio",
-			"command": "npx",
-			"args": [
-				"-y",
-				"motion-ai"
-			],
-			"tools": [
-				"*"
-			]
-		},
 		"next-devtools": {
 			"type": "stdio",
 			"command": "npx",
