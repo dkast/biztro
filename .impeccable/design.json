@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T06:35:00.000Z",
+  "generatedAt": "2026-12-15T06:44:42.000Z",
   "title": "Design System: Biztro",
   "extensions": {
     "colorMeta": {
@@ -8,25 +8,61 @@
         "role": "neutral",
         "displayName": "Paper",
         "canonical": "oklch(1 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.25 0 0)", "oklch(0.4 0 0)", "oklch(0.55 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(1 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(1 0 0)"
+        ]
       },
       "foreground": {
         "role": "neutral",
         "displayName": "Ink",
         "canonical": "oklch(0.145 0 0)",
-        "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.25 0 0)", "oklch(0.4 0 0)", "oklch(0.55 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(0.985 0 0)"]
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.985 0 0)"
+        ]
       },
       "card": {
         "role": "neutral",
         "displayName": "Card Plane",
         "canonical": "oklch(1 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.25 0 0)", "oklch(0.4 0 0)", "oklch(0.55 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(1 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(1 0 0)"
+        ]
       },
       "card-foreground": {
         "role": "neutral",
         "displayName": "Card Ink",
         "canonical": "oklch(0.145 0 0)",
-        "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.25 0 0)", "oklch(0.4 0 0)", "oklch(0.55 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(0.985 0 0)"]
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.985 0 0)"
+        ]
       },
       "primary": {
         "role": "primary",
@@ -62,49 +98,121 @@
         "role": "neutral",
         "displayName": "Prep Surface",
         "canonical": "oklch(0.97 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.88 0 0)", "oklch(0.97 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.88 0 0)",
+          "oklch(0.97 0 0)"
+        ]
       },
       "secondary-foreground": {
         "role": "neutral",
         "displayName": "Prep Surface Ink",
         "canonical": "oklch(0.205 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.205 0 0)", "oklch(0.33 0 0)", "oklch(0.46 0 0)", "oklch(0.6 0 0)", "oklch(0.73 0 0)", "oklch(0.85 0 0)", "oklch(0.95 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.33 0 0)",
+          "oklch(0.46 0 0)",
+          "oklch(0.6 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted Surface",
         "canonical": "oklch(0.97 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.88 0 0)", "oklch(0.97 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.88 0 0)",
+          "oklch(0.97 0 0)"
+        ]
       },
       "muted-foreground": {
         "role": "neutral",
         "displayName": "Stone Copy",
         "canonical": "oklch(0.556 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.556 0 0)", "oklch(0.66 0 0)", "oklch(0.77 0 0)", "oklch(0.87 0 0)", "oklch(0.95 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.66 0 0)",
+          "oklch(0.77 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       },
       "destructive": {
         "role": "tertiary",
         "displayName": "Pepper Red",
         "canonical": "oklch(0.577 0.245 27.325)",
-        "tonalRamp": ["oklch(0.15 0.08 27.325)", "oklch(0.27 0.14 27.325)", "oklch(0.39 0.2 27.325)", "oklch(0.50 0.245 27.325)", "oklch(0.577 0.245 27.325)", "oklch(0.72 0.18 27.325)", "oklch(0.84 0.1 27.325)", "oklch(0.95 0.04 27.325)"]
+        "tonalRamp": [
+          "oklch(0.15 0.08 27.325)",
+          "oklch(0.27 0.14 27.325)",
+          "oklch(0.39 0.2 27.325)",
+          "oklch(0.50 0.245 27.325)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.72 0.18 27.325)",
+          "oklch(0.84 0.1 27.325)",
+          "oklch(0.95 0.04 27.325)"
+        ]
       },
       "destructive-foreground": {
         "role": "neutral",
         "displayName": "Destructive Foreground",
         "canonical": "oklch(0.985 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.89 0 0)", "oklch(0.985 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.89 0 0)",
+          "oklch(0.985 0 0)"
+        ]
       },
       "border": {
         "role": "neutral",
         "displayName": "Hairline",
         "canonical": "oklch(0.922 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.87 0 0)", "oklch(0.922 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.922 0 0)"
+        ]
       },
       "input": {
         "role": "neutral",
         "displayName": "Input Stroke",
         "canonical": "oklch(0.922 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.87 0 0)", "oklch(0.922 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.922 0 0)"
+        ]
       },
       "ring": {
         "role": "primary",
@@ -140,49 +248,121 @@
         "role": "neutral",
         "displayName": "Sidebar Stone",
         "canonical": "oklch(43.9% 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.439 0 0)", "oklch(0.58 0 0)", "oklch(0.71 0 0)", "oklch(0.84 0 0)", "oklch(0.95 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.58 0 0)",
+          "oklch(0.71 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       },
       "sidebar-accent": {
         "role": "neutral",
         "displayName": "Sidebar Active Plane",
         "canonical": "oklch(0.922 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.27 0 0)", "oklch(0.39 0 0)", "oklch(0.52 0 0)", "oklch(0.65 0 0)", "oklch(0.78 0 0)", "oklch(0.87 0 0)", "oklch(0.922 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.78 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.922 0 0)"
+        ]
       },
       "sidebar-accent-foreground": {
         "role": "neutral",
         "displayName": "Sidebar Active Ink",
         "canonical": "oklch(0.205 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.205 0 0)", "oklch(0.33 0 0)", "oklch(0.46 0 0)", "oklch(0.6 0 0)", "oklch(0.73 0 0)", "oklch(0.85 0 0)", "oklch(0.95 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.33 0 0)",
+          "oklch(0.46 0 0)",
+          "oklch(0.6 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       },
       "info": {
         "role": "tertiary",
         "displayName": "Information Blue",
         "canonical": "var(--color-blue-500)",
-        "tonalRamp": ["oklch(0.2 0.08 250)", "oklch(0.32 0.13 250)", "oklch(0.44 0.18 250)", "oklch(0.56 0.21 250)", "oklch(0.66 0.19 250)", "oklch(0.76 0.14 250)", "oklch(0.86 0.08 250)", "oklch(0.95 0.03 250)"]
+        "tonalRamp": [
+          "oklch(0.2 0.08 250)",
+          "oklch(0.32 0.13 250)",
+          "oklch(0.44 0.18 250)",
+          "oklch(0.56 0.21 250)",
+          "oklch(0.66 0.19 250)",
+          "oklch(0.76 0.14 250)",
+          "oklch(0.86 0.08 250)",
+          "oklch(0.95 0.03 250)"
+        ]
       },
       "success": {
         "role": "tertiary",
         "displayName": "Service Green",
         "canonical": "var(--color-emerald-500)",
-        "tonalRamp": ["oklch(0.2 0.06 162)", "oklch(0.32 0.1 162)", "oklch(0.44 0.14 162)", "oklch(0.56 0.17 162)", "oklch(0.696 0.17 162)", "oklch(0.78 0.13 162)", "oklch(0.87 0.075 162)", "oklch(0.95 0.03 162)"]
+        "tonalRamp": [
+          "oklch(0.2 0.06 162)",
+          "oklch(0.32 0.1 162)",
+          "oklch(0.44 0.14 162)",
+          "oklch(0.56 0.17 162)",
+          "oklch(0.696 0.17 162)",
+          "oklch(0.78 0.13 162)",
+          "oklch(0.87 0.075 162)",
+          "oklch(0.95 0.03 162)"
+        ]
       },
       "warning": {
         "role": "tertiary",
         "displayName": "Amber Caution",
         "canonical": "var(--color-amber-500)",
-        "tonalRamp": ["oklch(0.2 0.06 84)", "oklch(0.32 0.1 84)", "oklch(0.44 0.15 84)", "oklch(0.56 0.18 84)", "oklch(0.68 0.19 84)", "oklch(0.78 0.189 84)", "oklch(0.87 0.12 84)", "oklch(0.95 0.045 84)"]
+        "tonalRamp": [
+          "oklch(0.2 0.06 84)",
+          "oklch(0.32 0.1 84)",
+          "oklch(0.44 0.15 84)",
+          "oklch(0.56 0.18 84)",
+          "oklch(0.68 0.19 84)",
+          "oklch(0.78 0.189 84)",
+          "oklch(0.87 0.12 84)",
+          "oklch(0.95 0.045 84)"
+        ]
       },
       "dark-background": {
         "role": "neutral",
         "displayName": "Dark Ink",
         "canonical": "oklch(0.145 0 0)",
-        "tonalRamp": ["oklch(0.145 0 0)", "oklch(0.25 0 0)", "oklch(0.4 0 0)", "oklch(0.55 0 0)", "oklch(0.7 0 0)", "oklch(0.82 0 0)", "oklch(0.92 0 0)", "oklch(0.985 0 0)"]
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.4 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.7 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.985 0 0)"
+        ]
       },
       "dark-card": {
         "role": "neutral",
         "displayName": "Charcoal Surface",
         "canonical": "oklch(0.205 0 0)",
-        "tonalRamp": ["oklch(0.15 0 0)", "oklch(0.205 0 0)", "oklch(0.33 0 0)", "oklch(0.46 0 0)", "oklch(0.6 0 0)", "oklch(0.73 0 0)", "oklch(0.85 0 0)", "oklch(0.95 0 0)"]
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.33 0 0)",
+          "oklch(0.46 0 0)",
+          "oklch(0.6 0 0)",
+          "oklch(0.73 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       },
       "chart-1": {
         "role": "tertiary",
@@ -203,25 +383,166 @@
         "role": "tertiary",
         "displayName": "Chart Green",
         "canonical": "oklch(0.696 0.17 162.48)",
-        "tonalRamp": ["oklch(0.15 0.06 162.48)", "oklch(0.27 0.1 162.48)", "oklch(0.39 0.14 162.48)", "oklch(0.52 0.17 162.48)", "oklch(0.696 0.17 162.48)", "oklch(0.78 0.13 162.48)", "oklch(0.87 0.075 162.48)", "oklch(0.95 0.03 162.48)"]
+        "tonalRamp": [
+          "oklch(0.15 0.06 162.48)",
+          "oklch(0.27 0.1 162.48)",
+          "oklch(0.39 0.14 162.48)",
+          "oklch(0.52 0.17 162.48)",
+          "oklch(0.696 0.17 162.48)",
+          "oklch(0.78 0.13 162.48)",
+          "oklch(0.87 0.075 162.48)",
+          "oklch(0.95 0.03 162.48)"
+        ]
       },
       "chart-3": {
         "role": "tertiary",
         "displayName": "Chart Amber",
         "canonical": "oklch(0.769 0.188 70.08)",
-        "tonalRamp": ["oklch(0.15 0.06 70.08)", "oklch(0.27 0.1 70.08)", "oklch(0.39 0.14 70.08)", "oklch(0.52 0.18 70.08)", "oklch(0.65 0.188 70.08)", "oklch(0.769 0.188 70.08)", "oklch(0.87 0.12 70.08)", "oklch(0.95 0.045 70.08)"]
+        "tonalRamp": [
+          "oklch(0.15 0.06 70.08)",
+          "oklch(0.27 0.1 70.08)",
+          "oklch(0.39 0.14 70.08)",
+          "oklch(0.52 0.18 70.08)",
+          "oklch(0.65 0.188 70.08)",
+          "oklch(0.769 0.188 70.08)",
+          "oklch(0.87 0.12 70.08)",
+          "oklch(0.95 0.045 70.08)"
+        ]
       },
       "chart-4": {
         "role": "tertiary",
         "displayName": "Chart Violet",
         "canonical": "oklch(0.627 0.265 303.9)",
-        "tonalRamp": ["oklch(0.15 0.08 303.9)", "oklch(0.27 0.14 303.9)", "oklch(0.39 0.2 303.9)", "oklch(0.52 0.265 303.9)", "oklch(0.627 0.265 303.9)", "oklch(0.75 0.2 303.9)", "oklch(0.86 0.12 303.9)", "oklch(0.95 0.05 303.9)"]
+        "tonalRamp": [
+          "oklch(0.15 0.08 303.9)",
+          "oklch(0.27 0.14 303.9)",
+          "oklch(0.39 0.2 303.9)",
+          "oklch(0.52 0.265 303.9)",
+          "oklch(0.627 0.265 303.9)",
+          "oklch(0.75 0.2 303.9)",
+          "oklch(0.86 0.12 303.9)",
+          "oklch(0.95 0.05 303.9)"
+        ]
       },
       "chart-5": {
         "role": "tertiary",
         "displayName": "Chart Coral",
         "canonical": "oklch(0.645 0.246 16.439)",
-        "tonalRamp": ["oklch(0.15 0.08 16.439)", "oklch(0.27 0.14 16.439)", "oklch(0.39 0.2 16.439)", "oklch(0.52 0.246 16.439)", "oklch(0.645 0.246 16.439)", "oklch(0.76 0.19 16.439)", "oklch(0.87 0.12 16.439)", "oklch(0.95 0.045 16.439)"]
+        "tonalRamp": [
+          "oklch(0.15 0.08 16.439)",
+          "oklch(0.27 0.14 16.439)",
+          "oklch(0.39 0.2 16.439)",
+          "oklch(0.52 0.246 16.439)",
+          "oklch(0.645 0.246 16.439)",
+          "oklch(0.76 0.19 16.439)",
+          "oklch(0.87 0.12 16.439)",
+          "oklch(0.95 0.045 16.439)"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Prep Surface",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.64 0 0)",
+          "oklch(0.76 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "neutral",
+        "displayName": "Prep Surface Ink",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.52 0 0)",
+          "oklch(0.64 0 0)",
+          "oklch(0.76 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Taupe Canvas",
+        "canonical": "oklch(96% 0.002 17.2)",
+        "tonalRamp": [
+          "oklch(14.7% 0.004 49.3)",
+          "oklch(26.8% 0.011 36.5)",
+          "oklch(36.7% 0.016 35.7)",
+          "oklch(43.8% 0.017 39.3)",
+          "oklch(54.7% 0.021 43.1)",
+          "oklch(71.4% 0.014 41.2)",
+          "oklch(86.8% 0.007 39.5)",
+          "oklch(96% 0.002 17.2)"
+        ]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Deep Taupe",
+        "canonical": "oklch(14.7% 0.004 49.3)",
+        "tonalRamp": [
+          "oklch(14.7% 0.004 49.3)",
+          "oklch(26.8% 0.011 36.5)",
+          "oklch(36.7% 0.016 35.7)",
+          "oklch(43.8% 0.017 39.3)",
+          "oklch(54.7% 0.021 43.1)",
+          "oklch(71.4% 0.014 41.2)",
+          "oklch(86.8% 0.007 39.5)",
+          "oklch(96% 0.002 17.2)"
+        ]
+      },
+      "landing-orange": {
+        "role": "secondary",
+        "displayName": "Ember Orange",
+        "canonical": "oklch(55.3% 0.195 38.402)",
+        "tonalRamp": [
+          "oklch(0.15 0.078 38.402)",
+          "oklch(0.27 0.127 38.402)",
+          "oklch(0.39 0.166 38.402)",
+          "oklch(0.52 0.195 38.402)",
+          "oklch(0.64 0.195 38.402)",
+          "oklch(0.76 0.146 38.402)",
+          "oklch(0.87 0.088 38.402)",
+          "oklch(0.95 0.035 38.402)"
+        ]
+      },
+      "landing-published": {
+        "role": "secondary",
+        "displayName": "Published Green",
+        "canonical": "oklch(44.8% 0.119 151.328)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 151.328)",
+          "oklch(0.27 0.077 151.328)",
+          "oklch(0.39 0.101 151.328)",
+          "oklch(0.52 0.119 151.328)",
+          "oklch(0.64 0.119 151.328)",
+          "oklch(0.76 0.089 151.328)",
+          "oklch(0.87 0.054 151.328)",
+          "oklch(0.95 0.021 151.328)"
+        ]
+      },
+      "landing-accent": {
+        "role": "secondary",
+        "displayName": "Hot Orange",
+        "canonical": "oklch(64.6% 0.222 41.116)",
+        "tonalRamp": [
+          "oklch(0.15 0.089 41.116)",
+          "oklch(0.27 0.145 41.116)",
+          "oklch(0.39 0.19 41.116)",
+          "oklch(0.52 0.222 41.116)",
+          "oklch(0.64 0.222 41.116)",
+          "oklch(0.76 0.167 41.116)",
+          "oklch(0.87 0.1 41.116)",
+          "oklch(0.95 0.04 41.116)"
+        ]
       }
     },
     "typographyMeta": {
@@ -244,6 +565,18 @@
       "label": {
         "displayName": "Compact Label",
         "purpose": "Badges, field labels, navigation annotations, and metadata."
+      },
+      "landing-headline": {
+        "displayName": "Landing Headline",
+        "purpose": "The homepage hero headline only."
+      },
+      "landing-display": {
+        "displayName": "Landing Display",
+        "purpose": "Homepage section titles and display moments."
+      },
+      "landing-body": {
+        "displayName": "Landing Body",
+        "purpose": "Homepage copy, at roundness 10."
       }
     },
     "shadows": [
@@ -255,7 +588,12 @@
       {
         "name": "resting-surface",
         "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-        "purpose": "Cards and floating sidebar variants."
+        "purpose": "Floating and inset sidebar variants. Cards use the same shape at 5% opacity."
+      },
+      {
+        "name": "resting-card",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)",
+        "purpose": "Cards (Resting Surface at 5% opacity)."
       },
       {
         "name": "overlay",
@@ -269,6 +607,11 @@
       }
     ],
     "motion": [
+      {
+        "name": "landing-editor-reveal",
+        "value": "transform 600ms cubic-bezier(0.23, 1, 0.32, 1), opacity 300ms ease",
+        "purpose": "Reveal the dark editor capture once on scroll; reduced motion keeps the fade without the tilt or scaling."
+      },
       {
         "name": "color-state",
         "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
@@ -349,7 +692,7 @@
       "refersTo": "card-default",
       "description": "A quiet container for related settings or status.",
       "html": "<article class=\"ds-card\"><header class=\"ds-card-header\"><h3 class=\"ds-card-title\">Publicación</h3></header><div class=\"ds-card-content\"><p class=\"ds-card-copy\">Revisa el menú antes de hacerlo visible para tus clientes.</p></div></article>",
-      "css": ".ds-card { border-radius: var(--radius, 0.65rem); background: var(--card, oklch(1 0 0)); color: var(--card-foreground, oklch(0.145 0 0)); box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 10%, transparent), 0 1px 2px 0 rgb(0 0 0 / 0.05); font-family: var(--font-inter, ui-sans-serif, system-ui, sans-serif); } .ds-card-header, .ds-card-content { padding: 1.5rem; } .ds-card-content { padding-top: 0; } .ds-card-title { margin: 0; font-size: 1.25rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; } .ds-card-copy { margin: 0; color: var(--muted-foreground, oklch(0.556 0 0)); font-size: 0.875rem; line-height: 1.25rem; }"
+      "css": ".ds-card { border-radius: var(--radius, 0.65rem); background: var(--card, oklch(1 0 0)); color: var(--card-foreground, oklch(0.145 0 0)); box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 10%, transparent), 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05); font-family: var(--font-inter, ui-sans-serif, system-ui, sans-serif); } .ds-card-header, .ds-card-content { padding: 1.5rem; } .ds-card-content { padding-top: 0; } .ds-card-title { margin: 0; font-size: 1.25rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; } .ds-card-copy { margin: 0; color: var(--muted-foreground, oklch(0.556 0 0)); font-size: 0.875rem; line-height: 1.25rem; }"
     },
     {
       "name": "Neutral Badge",
@@ -358,14 +701,6 @@
       "description": "A compact, non-interactive state label.",
       "html": "<span class=\"ds-badge-neutral\">Borrador</span>",
       "css": ".ds-badge-neutral { display: inline-flex; align-items: center; border-radius: calc(var(--radius, 0.65rem) - 2px); background: var(--color-gray-50, oklch(0.985 0 0)); color: var(--color-gray-600, oklch(0.439 0 0)); padding: 0.25rem 0.5rem; font: 500 0.75rem/1rem var(--font-inter, ui-sans-serif, system-ui, sans-serif); box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--color-gray-500, oklch(0.556 0 0)) 10%, transparent); }"
-    },
-    {
-      "name": "Success Badge",
-      "kind": "chip",
-      "refersTo": "badge-success",
-      "description": "A semantic label for healthy or completed states.",
-      "html": "<span class=\"ds-badge-success\"><span class=\"ds-badge-dot\"></span>Publicado</span>",
-      "css": ".ds-badge-success { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: calc(var(--radius, 0.65rem) - 2px); background: var(--color-emerald-50, oklch(0.979 0.021 166)); color: var(--color-emerald-700, oklch(0.508 0.118 165)); padding: 0.25rem 0.5rem; font: 500 0.75rem/1rem var(--font-inter, ui-sans-serif, system-ui, sans-serif); box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--color-emerald-600, oklch(0.596 0.145 163)) 20%, transparent); } .ds-badge-dot { width: 0.375rem; height: 0.375rem; border-radius: 9999px; background: currentColor; }"
     },
     {
       "name": "Warning Alert",
@@ -390,6 +725,14 @@
       "description": "A decisive raised surface for focused choices.",
       "html": "<section class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><h2 id=\"ds-dialog-title\" class=\"ds-dialog-title\">Publicar menú</h2><p class=\"ds-dialog-copy\">Los clientes verán los cambios guardados.</p><div class=\"ds-dialog-actions\"><button class=\"ds-dialog-cancel\">Cancelar</button><button class=\"ds-dialog-confirm\">Publicar</button></div></section>",
       "css": ".ds-dialog { width: min(32rem, calc(100% - 2rem)); border: 1px solid var(--border, oklch(0.922 0 0)); border-radius: var(--radius, 0.65rem); background: var(--background, oklch(1 0 0)); color: var(--foreground, oklch(0.145 0 0)); padding: 1.5rem; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: var(--font-inter, ui-sans-serif, system-ui, sans-serif); } .ds-dialog-title { margin: 0; font-size: 1.125rem; line-height: 1; font-weight: 600; } .ds-dialog-copy { margin: 0.75rem 0 0; color: var(--muted-foreground, oklch(0.556 0 0)); font-size: 0.875rem; line-height: 1.25rem; } .ds-dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; } .ds-dialog-cancel, .ds-dialog-confirm { height: 2.25rem; border: 0; border-radius: calc(var(--radius, 0.65rem) - 2px); padding: 0.375rem 0.75rem; font: 500 0.875rem/1.25rem var(--font-inter, ui-sans-serif, system-ui, sans-serif); } .ds-dialog-cancel { background: var(--background, oklch(1 0 0)); color: var(--foreground, oklch(0.145 0 0)); box-shadow: inset 0 0 0 1px var(--input, oklch(0.922 0 0)); } .ds-dialog-confirm { background: var(--primary, oklch(68.5% 0.169 237.323)); color: var(--primary-foreground, oklch(0.969 0.016 293.756)); } .ds-dialog-cancel:hover { background: var(--accent, oklch(0.97 0 0)); } .ds-dialog-confirm:hover { filter: brightness(0.95); } .ds-dialog button:focus-visible { outline: 2px solid var(--ring, oklch(82.8% 0.111 230.318)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Waitlist Pill Form",
+      "kind": "custom",
+      "refersTo": "waitlist-submit",
+      "description": "Landing-only closing invitation: a dark pill-shaped email form with an Ember Orange submit.",
+      "html": "<form class=\"ds-waitlist\" onsubmit=\"return false\"><input class=\"ds-waitlist-input\" type=\"email\" aria-label=\"Correo electrónico\" placeholder=\"tu@correo.com\"><button class=\"ds-waitlist-submit\" type=\"submit\">Solicitar acceso</button></form>",
+      "css": ".ds-waitlist { display: flex; align-items: center; gap: 0.25rem; max-width: 28rem; padding: 0.25rem; border-radius: 9999px; background: var(--color-taupe-950, oklch(14.7% 0.004 49.3)); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-orange-100, oklch(95.4% 0.038 75.164)) 50%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: var(--font-allo, sans-serif); font-variation-settings: 'ROND' 10; } .ds-waitlist:focus-within { box-shadow: 0 0 0 1px var(--color-orange-200, oklch(90.1% 0.076 70.697)), 0 10px 15px -3px rgb(0 0 0 / 0.1); } .ds-waitlist-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 9999px; background: transparent; color: #fff; font: inherit; font-size: 0.875rem; outline: none; } .ds-waitlist-input::placeholder { color: var(--color-taupe-400, oklch(71.4% 0.014 41.2)); } .ds-waitlist-submit { height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 9999px; background: var(--color-orange-700, oklch(55.3% 0.195 38.402)); color: #fff; font: inherit; font-size: 0.875rem; font-weight: 500; white-space: nowrap; transition: background-color 150ms, transform 100ms; } .ds-waitlist-submit:hover { background: var(--color-orange-800, oklch(47% 0.157 37.304)); } .ds-waitlist-submit:active { transform: scale(0.98); } .ds-waitlist-submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -404,6 +747,21 @@
       "Explicit focus, validation, loading, and destructive states"
     ],
     "rules": [
+      {
+        "name": "The Landing Type Rule",
+        "body": "On the homepage only, use Allo throughout, kept nearly square: roundness 10 for body copy and 25 for display type, so it reads friendly rather than bubbly. Set section titles at weight 700 (2.25rem to 3rem) and the fluid headline at 740 with 0.98 line height.",
+        "section": "overview"
+      },
+      {
+        "name": "The Landing Color Rule",
+        "body": "Orange is the only brand color on the homepage, set on a warm orange-50 cream (deep taupe in dark mode). Hot Orange carries the QR promise, the photographed backdrop, and the closing band, where the copy is taupe-950 ink and the dark pill-shaped form keeps an Ember Orange submit. Ember Orange fills every white-text button and the demo controls. No blue or yellow appears on the landing page.",
+        "section": "overview"
+      },
+      {
+        "name": "The Draft and Published Rule",
+        "body": "Keep the draft price in the floating white control panel and the published price on the photographed phone. Only “Publicar” updates the phone and announces the new price. When prices match, show a disabled green “Publicado” button.",
+        "section": "overview"
+      },
       {
         "name": "The One Action Color Rule",
         "body": "Service Sky identifies commitment and active state; do not spread it across passive decoration.",
@@ -456,25 +814,25 @@
       }
     ],
     "dos": [
-      "Do use Service Sky for the primary action or active state, not for passive decoration.",
-      "Do use fine borders and neutral surface changes before reaching for shadows.",
-      "Do keep desktop task content within an intentional max-width while allowing editor surfaces to use the available workspace.",
-      "Do stack page actions and dialog actions on mobile before truncating important labels.",
-      "Do use the existing semantic badge and alert variants for status.",
-      "Do preserve visible focus rings and descriptive labels on every interactive path.",
-      "Do respect reduced-motion preferences whenever adding or extending motion.",
-      "Do use TextMorph only for saving and loading transitions."
+      "**Do** use Service Sky for the primary action or active state, not for passive decoration.",
+      "**Do** use fine borders and neutral surface changes before reaching for shadows.",
+      "**Do** keep desktop task content within an intentional max-width while allowing editor surfaces to use the available workspace.",
+      "**Do** stack page actions and dialog actions on mobile before truncating important labels.",
+      "**Do** use the existing semantic badge and alert variants for status.",
+      "**Do** preserve visible focus rings and descriptive labels on every interactive path.",
+      "**Do** respect reduced-motion preferences whenever adding or extending motion.",
+      "**Do** use TextMorph only for saving and loading transitions."
     ],
     "donts": [
-      "Don't use neon dashboards, glow effects, or saturated gradients as an operational background.",
-      "Don't turn routine saves or edits into gamified celebrations.",
-      "Don't wrap every section in a card; spacing and separators are often enough.",
-      "Don't raise resting cards on hover unless the entire surface is interactive.",
-      "Don't use semantic colors as decorative alternate themes.",
-      "Don't use backdrop blur as a default card treatment.",
-      "Don't use display typography for dense forms, tables, or navigation.",
-      "Don't introduce a new radius, shadow, or spacing step when an existing token fits.",
-      "Don't use em dashes in user-facing interface copy."
+      "**Don't** use neon dashboards, glow effects, or saturated gradients as an operational background.",
+      "**Don't** turn routine saves or edits into gamified celebrations.",
+      "**Don't** wrap every section in a card; spacing and separators are often enough.",
+      "**Don't** raise resting cards on hover unless the entire surface is interactive.",
+      "**Don't** use semantic colors as decorative alternate themes.",
+      "**Don't** use backdrop blur as a default card treatment.",
+      "**Don't** use display typography for dense forms, tables, or navigation.",
+      "**Don't** introduce a new radius, shadow, or spacing step when an existing token fits.",
+      "**Don't** use em dashes in user-facing interface copy."
     ]
   }
 }

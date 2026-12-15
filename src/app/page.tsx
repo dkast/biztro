@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
+import localFont from "next/font/local"
 
 import AIFeatures from "@/components/marketing/ai-features"
 import Benefits from "@/components/marketing/benefits"
@@ -14,6 +15,12 @@ import Hero from "@/components/marketing/hero"
 import HowItWorks from "@/components/marketing/how-it-works"
 import Navbar from "@/components/marketing/nav-bar"
 import Pricing from "@/components/marketing/pricing"
+
+const allo = localFont({
+  src: "./fonts/allo/AlloVariable.woff2",
+  weight: "100 900",
+  variable: "--font-allo"
+})
 
 export const instant = false
 
@@ -29,7 +36,10 @@ export const metadata: Metadata = {
 export default async function Page() {
   cacheLife("weeks")
   return (
-    <div className="relative bg-orange-50 dark:bg-taupe-950">
+    <div
+      className={`${allo.variable} morning relative bg-orange-50
+        dark:bg-taupe-950`}
+    >
       <Navbar showLinks />
       <main>
         <Hero />

@@ -16,6 +16,7 @@ import { Field } from "@/components/ui/field"
 import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { joinWaitlist } from "@/server/actions/organization/mutations"
+import { cn } from "@/lib/utils"
 
 const emailSchema = z.object({
   email: z.email({
@@ -23,7 +24,7 @@ const emailSchema = z.object({
   })
 })
 
-export default function Waitlist() {
+export default function Waitlist({ light = false }: { light?: boolean }) {
   const form = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
     defaultValues: {
@@ -53,9 +54,16 @@ export default function Waitlist() {
       >
         {!isSubmitted ? (
           <div
-            className="flex w-full items-center rounded-full bg-taupe-950 p-1.5
-              shadow-lg ring-1 ring-orange-100/50 focus-within:ring-2
-              focus-within:ring-orange-200"
+            className={cn(
+              `flex w-full items-center rounded-full p-1.5 ring-1
+                focus-within:ring-2`,
+              light
+                ? `bg-white ring-stone-400 focus-within:ring-orange-600
+                  dark:bg-taupe-950 dark:ring-stone-500
+                  dark:focus-within:ring-orange-300`
+                : `bg-taupe-950 shadow-lg ring-orange-100/50
+                  focus-within:ring-orange-200`
+            )}
           >
             <Controller
               name="email"
@@ -68,9 +76,16 @@ export default function Waitlist() {
                     autoComplete="email"
                     aria-label="Correo electrónico"
                     placeholder="tu@correo.com"
-                    className="h-11 rounded-full border-0 bg-transparent
-                      text-white placeholder:text-taupe-400 focus-visible:ring-0
-                      focus-visible:ring-offset-0 dark:bg-transparent"
+                    className={cn(
+                      `h-11 rounded-full border-0 bg-transparent
+                        focus-visible:ring-0 focus-visible:ring-offset-0
+                        dark:bg-transparent`,
+                      light
+                        ? `text-stone-950 shadow-none placeholder:text-stone-600
+                          max-sm:px-1.5 dark:text-white
+                          dark:placeholder:text-taupe-400`
+                        : "text-white placeholder:text-taupe-400"
+                    )}
                     {...field}
                   />
                 </Field>
@@ -80,9 +95,12 @@ export default function Waitlist() {
               disabled={status === "executing"}
               type="submit"
               size="xs"
-              className="h-11 rounded-full bg-orange-700 px-4 text-sm text-white
-                hover:bg-orange-800 focus-visible:ring-2
-                focus-visible:ring-white"
+              className={cn(
+                `h-11 rounded-full bg-orange-700 px-4 text-sm text-white
+                  hover:bg-orange-800 focus-visible:ring-2
+                  focus-visible:ring-white`,
+                light && "font-semibold max-sm:px-2"
+              )}
             >
               {status === "executing" && <Ring className="mr-2" size={16} />}
               <TextMorph>

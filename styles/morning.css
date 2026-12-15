@@ -1,62 +1,141 @@
-.morning-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    #171d14ed 0%,
-    #171d14ca 54%,
-    transparent 85%
-  );
+/* Allo with low roundness: friendly, not bubbly. */
+.morning {
+  font-family: var(--font-allo), sans-serif;
+  font-variation-settings: "ROND" 10;
 }
 
-.morning-headline {
-  font-size: clamp(2.25rem, 12vw, 5.5rem);
-  line-height: 1.03;
-  letter-spacing: -0.04em;
+.morning .font-display {
+  font-family: inherit;
+  font-variation-settings: "ROND" 25;
+  font-weight: 700;
 }
 
-.morning-phone {
-  height: auto;
-  align-self: end;
+.morning .morning-headline {
+  font-size: min(12vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  word-spacing: 0.04em;
+  font-weight: 740;
+}
+
+.menu-demo {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 37rem);
   justify-self: center;
-  width: min(100%, 26rem);
+  color: var(--color-stone-950);
+}
+
+/* The live menu sits inside the photographed screen, below the camera. */
+.demo-screen {
+  position: absolute;
+  inset: 14% 27.5% 16% 40.6%;
+  overflow: hidden;
+  font-size: 3.2cqw;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.demo-screen strong {
+  display: block;
+  text-align: center;
+  font-size: 4.5cqw;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.6cqw;
+}
+
+.demo-screen img {
+  width: 100%;
+  height: 35cqw;
+  object-fit: cover;
+}
+
+.demo-screen div,
+.demo-screen p {
+  margin: 2cqw 1.7cqw 0;
+}
+
+.demo-screen p {
+  font-size: 2.6cqw;
+  color: var(--color-stone-600);
+}
+
+.demo-controls {
+  position: absolute;
+  bottom: 14%;
+  left: -3%;
+  width: 41%;
+  padding: 3cqw;
+  background: white;
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 12px 35px #451d0033,
+    0 2px 6px #451d0014;
+  display: grid;
+  gap: 1.6cqw;
+  font-size: clamp(0.75rem, 3cqw, 1rem);
+  line-height: 1.15;
+}
+
+.demo-controls > span:first-child,
+.demo-controls output {
+  font-size: clamp(var(--text-sm), 4cqw, var(--text-xl));
+  letter-spacing: -0.03em;
+}
+
+.demo-controls div button {
+  width: clamp(2.25rem, 10cqw, 2.5rem);
+  height: 2.5rem;
+  color: var(--color-orange-700);
+  background: var(--color-orange-100);
+}
+
+.demo-controls button:focus-visible {
+  outline: 3px solid var(--color-orange-900);
+  outline-offset: 2px;
+}
+
+@container (max-width: 23rem) {
+  .demo-controls {
+    padding: 2cqw;
+    width: 43%;
+    left: -4%;
+  }
+
+  .demo-screen p {
+    display: none;
+  }
+
+  .demo-screen div {
+    font-size: 3.8cqw;
+  }
 }
 
 @media (min-width: 48rem) {
-  .morning-shade {
-    background: linear-gradient(
-      90deg,
-      #121910f2,
-      #172114c9 39%,
-      transparent 78%
-    );
-  }
-
-  .morning-headline {
-    font-size: min(6.15vw, 5rem);
-  }
-
-  .morning-phone {
-    width: 100%;
-    max-height: 82svh;
-    min-height: 32rem;
-    object-fit: contain;
-    object-position: bottom;
+  .morning .morning-headline {
+    font-size: min(6.15vw, 5.25rem);
   }
 }
 
-@keyframes reveal-editor {
-  from {
-    transform: translateY(4rem) scale(0.96);
+@media (scripting: enabled) {
+  .morning-editor:not(:focus-visible) {
+    transition: opacity 200ms ease;
+  }
+
+  .morning-editor[data-visible="false"]:not(:focus-visible) {
+    opacity: 0.75;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .morning-editor {
-      animation: reveal-editor linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .morning-editor:not(:focus-visible) {
+    transition:
+      transform 600ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 300ms ease;
+  }
+
+  .morning-editor[data-visible="false"]:not(:focus-visible) {
+    transform: perspective(90rem) rotateX(46deg) scale(0.9);
   }
 }

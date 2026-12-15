@@ -200,15 +200,14 @@ export default function Features({
                       <div
                         className={cn(
                           `relative flex size-14 shrink-0 items-center
-                          justify-center rounded-2xl transition-all
-                          duration-300`,
+                          justify-center rounded-2xl ring-1 transition-colors
+                          duration-200`,
                           isActive
-                            ? `bg-primary/15 text-primary ring-primary/25 ring-1
-                              dark:bg-taupe-800 dark:text-taupe-50
-                              dark:ring-taupe-600`
-                            : `bg-taupe-100 text-taupe-500 ring-1 ring-taupe-200
-                              dark:bg-taupe-900 dark:text-taupe-400
-                              dark:ring-taupe-700`
+                            ? `bg-orange-700 text-orange-50 ring-orange-800/20
+                              dark:bg-orange-600 dark:ring-orange-400/40`
+                            : `bg-orange-100 text-orange-800 ring-orange-200
+                              dark:bg-orange-500/15 dark:text-orange-300
+                              dark:ring-orange-400/25`
                         )}
                       >
                         {/* Subtle glow behind active icon */}

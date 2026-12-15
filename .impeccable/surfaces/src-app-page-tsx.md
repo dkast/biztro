@@ -5,11 +5,11 @@ primary_target: "src/app/page.tsx"
 related_targets: []
 ---
 
-Persuade: restaurant owners considering a QR menu. Keep early access, pricing and example.
+Persuade: younger independent operators of coffee shops, food trucks and street stalls. Keep early access, pricing and the live example.
 ## Direction contract
-THESIS: Start at the table, not in a software dashboard.
-OWN-WORLD: Painted courtyard, cream display lettering, olive shade and warm paper.
-STORY: See the menu, change a price, publish, coordinate kitchen and sales, request access.
-FIRST VIEWPORT: Full courtyard, oversized left headline and email form, handheld menu right. Editor rises into view on scroll.
-FORM: Morning service, 7, seed: none (unavailable).
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+THESIS: Show an operator's edit reaching the customer, not one restaurant's identity.
+OWN-WORLD: Friendly, bold SaaS in the company of Gusto and Owner. No clip art or nostalgia.
+STORY: Try a price change, publish to the demo phone, explore the editor and operations, request access.
+FIRST VIEWPORT: A readable promise and signup beside a working price control and a sunlit phone. Keep the one-shot dark editor reveal.
+FORM: Product-first, user-selected interactive demonstration (Persuade roll 7, seed 2c226710). Marketing only; preserve the operational UI.
+ASSETS: phone.webp is the studio hand and device; latte.webp is the example product. Generated photos, prompts in adjacent sidecars. The menu and prices are illustrative.

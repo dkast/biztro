@@ -6,6 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export default function Navbar({
   children,
@@ -31,8 +32,12 @@ export default function Navbar({
     >
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-taupe-100/70
-          backdrop-blur-sm dark:bg-taupe-950/70"
+        className={cn(
+          "pointer-events-none absolute inset-0 backdrop-blur-sm",
+          showLinks
+            ? "bg-orange-50/95 dark:bg-taupe-950/95"
+            : "bg-taupe-100/70 dark:bg-taupe-950/70"
+        )}
         style={{ opacity: showLinks ? 1 : opacity }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
       />
@@ -53,14 +58,18 @@ export default function Navbar({
             unoptimized
           />
           <span
-            className="font-sans text-xl font-semibold text-taupe-950
-              dark:text-taupe-50"
+            className={cn(
+              "text-taupe-950 dark:text-taupe-50",
+              showLinks
+                ? "text-2xl font-extrabold tracking-tight"
+                : "font-sans text-xl font-semibold"
+            )}
           >
             biztro
           </span>
         </Link>
         {showLinks && (
-          <nav className="hidden space-x-6 text-sm md:flex">
+          <nav className="hidden space-x-6 text-base font-semibold md:flex">
             <a
               href="#how-it-works"
               className="text-taupe-700 transition-colors hover:text-taupe-950

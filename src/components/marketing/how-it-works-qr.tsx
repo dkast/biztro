@@ -50,10 +50,10 @@ export function HowItWorksShare() {
             <li key={title} className="flex items-start gap-4">
               <div
                 className="flex size-10 shrink-0 items-center justify-center
-                  rounded-lg border border-taupe-200 bg-taupe-50
-                  dark:border-taupe-700/50 dark:bg-taupe-800/40"
+                  rounded-lg border border-orange-200 bg-orange-100
+                  dark:border-orange-400/25 dark:bg-orange-500/15"
               >
-                <Icon className="size-5 text-taupe-700 dark:text-taupe-300" />
+                <Icon className="size-5 text-orange-800 dark:text-orange-300" />
               </div>
               <p className="pt-0.5 text-taupe-700 dark:text-taupe-300">
                 <span
