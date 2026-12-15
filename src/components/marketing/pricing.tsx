@@ -75,11 +75,7 @@ export default function Pricing() {
       </div>
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
-          <TitleSection
-            eyebrow="Precios"
-            title="Elige el plan que mejor se adapta a tu negocio"
-            className="mb-8"
-          />
+          <TitleSection title="Elige un plan para tu menú" className="mb-8" />
         </div>
         <div className="mx-auto mt-4 flex items-center justify-center">
           <Tabs

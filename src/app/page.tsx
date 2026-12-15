@@ -18,9 +18,9 @@ import Pricing from "@/components/marketing/pricing"
 export const instant = false
 
 export const metadata: Metadata = {
-  title: "Biztro | Crea y publica tu menú digital en minutos",
+  title: "Biztro | Menú QR, ventas y cocina para tu restaurante",
   description:
-    "Crea un menú QR profesional para tu restaurante o cafetería, actualízalo cuando quieras y compártelo sin depender de PDFs ni conocimientos técnicos.",
+    "Publica tu menú digital y actualiza precios sin reimprimir el QR. Con Biztro también puedes gestionar pedidos en cocina y consultar tus ventas.",
   keywords:
     "menú digital, menú QR, restaurante, cafetería, carta digital, menú online"
 }
@@ -29,17 +29,19 @@ export const metadata: Metadata = {
 export default async function Page() {
   cacheLife("weeks")
   return (
-    <div className="relative bg-taupe-100 dark:bg-taupe-950">
+    <div className="relative bg-orange-50 dark:bg-taupe-950">
       <Navbar showLinks />
-      <Hero />
-      <EditorPreview />
-      <FeaturesBento />
-      <HowItWorks />
-      <Benefits />
-      <AIFeatures />
-      <Pricing />
-      <Faq />
-      <CTABanner />
+      <main>
+        <Hero />
+        <EditorPreview />
+        <FeaturesBento />
+        <AIFeatures />
+        <HowItWorks />
+        <Benefits />
+        <Pricing />
+        <Faq />
+        <CTABanner />
+      </main>
       <Footer />
     </div>
   )

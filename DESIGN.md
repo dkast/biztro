@@ -150,6 +150,14 @@ The system supports light and dark themes as equal operating modes. Color, eleva
 - Compact mobile-first layouts that open into stable desktop workspaces
 - Explicit focus, validation, loading, and destructive states
 
+## Landing page: Morning service
+
+The public homepage opens at a restaurant table rather than inside the dashboard. Use cream Be Vietnam Pro display type against the shaded side of the painted courtyard, with the handheld menu on the sunlit side. On phones, place the email form and example link before the handset. Keep this palette local to marketing: warm paper, charcoal, and burnt orange for requesting access. Product demonstrations retain the editor's own action and status colors.
+
+Let the editor rise into view on scroll, with a static composition for reduced motion. Pair publishing and QR demonstrations with captions that explain the customer-facing result. Distinguish sample orders from real sales data. Return to the courtyard for the closing invitation.
+
+Existing project artwork: `public/landing-bg.png` (courtyard), `public/handheld-menu.png` (phone) and `public/editor-light.png` (editor capture).
+
 ## Colors
 
 The palette is a cool near-monochrome field with a subdued taupe outer canvas, a clear sky-blue action color, and conventional semantic colors for feedback.

@@ -631,9 +631,8 @@ export default function AIFeatures() {
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <TitleSection
           align="left"
-          eyebrow="Automatización con IA"
-          title="Tu menú, listo en menos tiempo."
-          tagline="Sube una foto o un PDF y deja que la IA convierta tu menú en contenido editable para que puedas enfocarte en atender a tus clientes."
+          title="¿Ya tienes un menú impreso?"
+          tagline="Sube una foto o un PDF. La IA convierte tu carta en un menú que puedes revisar, editar y traducir."
           inverted
         />
 

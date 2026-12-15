@@ -49,23 +49,26 @@ export default function Waitlist() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col items-center space-y-4"
+        className="flex w-full max-w-md flex-col items-center space-y-4"
       >
         {!isSubmitted ? (
           <div
-            className="flex flex-row items-center justify-center gap-x-2
-              rounded-full bg-taupe-950 p-1 shadow-lg dark:bg-taupe-800"
+            className="flex w-full items-center rounded-full bg-taupe-950 p-1.5
+              shadow-lg ring-1 ring-orange-100/50 focus-within:ring-2
+              focus-within:ring-orange-200"
           >
             <Controller
               name="email"
               control={form.control}
               render={({ field }) => (
-                <Field>
+                <Field className="min-w-0">
                   <Input
                     type="email"
+                    required
+                    autoComplete="email"
                     aria-label="Correo electrónico"
                     placeholder="tu@correo.com"
-                    className="h-8 max-w-75 rounded-full border-0 bg-transparent
+                    className="h-11 rounded-full border-0 bg-transparent
                       text-white placeholder:text-taupe-400 focus-visible:ring-0
                       focus-visible:ring-offset-0 dark:bg-transparent"
                     {...field}
@@ -77,10 +80,9 @@ export default function Waitlist() {
               disabled={status === "executing"}
               type="submit"
               size="xs"
-              className="focus:ring-opacity-50 rounded-full bg-orange-600 px-4
-                py-2 text-white transition-colors duration-200 ease-in-out
-                hover:bg-orange-500 focus:ring-2 focus:ring-orange-500
-                focus:outline-hidden"
+              className="h-11 rounded-full bg-orange-700 px-4 text-sm text-white
+                hover:bg-orange-800 focus-visible:ring-2
+                focus-visible:ring-white"
             >
               {status === "executing" && <Ring className="mr-2" size={16} />}
               <TextMorph>

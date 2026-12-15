@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./typeset.css";
+@import "./morning.css";
 @import "shadcn/tailwind.css";
 @import "gradient-border-plugin";
 @import "shadow-plugin";

@@ -1,135 +1,98 @@
-import type { JSX } from "react"
-import {
-  BadgeCheck,
-  Gem,
-  Group,
-  Handshake,
-  QrCodeIcon,
-  RefreshCcw,
-  type LucideIcon
-} from "lucide-react"
+import { ChefHat, ReceiptText } from "lucide-react"
 
 import TitleSection from "@/components/marketing/title-section"
-import { Badge } from "@/components/ui/badge"
-
-const BENEFITS = [
-  {
-    title: "Llega a más clientes",
-    Icon: BadgeCheck,
-    description:
-      "Comparte tu menú por QR o enlace para que tus clientes lo consulten en cualquier momento.",
-    soon: false
-  },
-  {
-    title: "Actualiza tu menú fácilmente",
-    Icon: RefreshCcw,
-    description:
-      "Cambia precios, productos o disponibilidad sin reimprimir cartas ni PDFs.",
-    soon: false
-  },
-  {
-    title: "Destaca tu negocio",
-    Icon: QrCodeIcon,
-    description:
-      "Personaliza tu código QR y el diseño del menú para que se sientan parte de tu marca.",
-    soon: false
-  },
-  {
-    title: "Menú flexible",
-    Icon: Group,
-    description:
-      "Crea menús para temporadas, eventos o promociones y publícalos cuando los necesites.",
-    soon: false
-  },
-  {
-    title: "Promociona tu negocio",
-    Icon: Gem,
-    description:
-      "Pronto podrás destacar ofertas y productos clave para impulsar más pedidos.",
-    soon: true
-  },
-  {
-    title: "Sin compromisos",
-    Icon: Handshake,
-    description:
-      "Empieza con un plan gratuito y cambia solo cuando tu negocio necesite más.",
-    soon: false
-  }
-]
 
 export default function Benefits() {
   return (
-    <section id="benefits" className="relative py-20 sm:py-28 lg:py-32">
+    <section
+      id="benefits"
+      className="bg-stone-900 px-5 py-20 text-orange-50 sm:px-8 sm:py-28"
+    >
       <div
-        className="absolute inset-0 h-full w-full items-center px-5 py-24
-          dark:hidden"
-        style={{
-          background: `
-          radial-gradient(ellipse 120% 80% at 70% 20%, oklch(92.2% 0.005 34.3 / 0.3), transparent 50%),
-          radial-gradient(ellipse 100% 60% at 30% 10%, oklch(86.8% 0.007 39.5 / 0.2), transparent 60%),
-          radial-gradient(ellipse 90% 70% at 50% 0%, oklch(71.4% 0.014 41.2 / 0.15), transparent 65%),
-          oklch(96% 0.002 17.2)
-        `
-        }}
-      />
-      <div className="relative z-10">
-        <TitleSection
-          align="left"
-          eyebrow="Por qué usar Biztro"
-          title="Más control para tu negocio, mejor experiencia para tus clientes"
-          className="mx-auto mb-10 px-4 sm:mb-14 sm:px-6 lg:px-8"
-        />
-        <div
-          className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4
-            sm:grid-cols-3 sm:gap-12 sm:px-6 lg:gap-16 lg:px-8"
-        >
-          {BENEFITS.map((benefit, index) => (
-            <BenefitItem key={index} {...benefit} />
-          ))}
+        className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2
+          lg:gap-20"
+      >
+        <div>
+          <TitleSection
+            title="¿Y después de tomar el pedido?"
+            align="left"
+            inverted
+          />
+          <p className="mt-5 text-lg text-orange-100">
+            Ventas y cocina ya están disponibles en Biztro.
+          </p>
+          <h3 className="mt-9 flex items-center gap-3 text-xl font-semibold">
+            <ChefHat aria-hidden /> Pantalla de cocina (KDS)
+          </h3>
+          <p className="mt-2 leading-relaxed text-stone-200">
+            El equipo consulta las comandas pendientes y marca las que ya están
+            listas para entregar.
+          </p>
+          <h3 className="mt-7 flex items-center gap-3 text-xl font-semibold">
+            <ReceiptText aria-hidden /> Ventas y cierre de caja
+          </h3>
+          <p className="mt-2 leading-relaxed text-stone-200">
+            Revisa las transacciones del turno, identifica las cuentas por
+            cobrar y haz el cierre de ventas.
+          </p>
         </div>
+        <figure className="mx-auto w-full max-w-md">
+          <div
+            className="rounded-xl bg-orange-50 p-6 text-stone-950 shadow-xl
+              sm:p-9"
+          >
+            <div
+              className="flex items-baseline justify-between border-b
+                border-dashed border-stone-400 pb-5"
+            >
+              <span className="font-display text-3xl font-semibold">
+                Mesa 4
+              </span>
+              <span>Orden #18</span>
+            </div>
+            <p className="mt-6 flex justify-between gap-4">
+              1 Pizza margarita <span>$180</span>
+            </p>
+            <p className="mt-3 flex justify-between gap-4">
+              2 Limonadas <span>$80</span>
+            </p>
+            <p
+              className="mt-6 flex justify-between border-t border-dashed
+                border-stone-400 pt-5 text-xl font-semibold"
+            >
+              Total <span>$260</span>
+            </p>
+            <details className="mt-8">
+              <summary
+                className="cursor-pointer font-medium underline
+                  underline-offset-4"
+              >
+                Seguir este pedido
+              </summary>
+              <ol
+                className="motion-safe:animate-in motion-safe:fade-in mt-4
+                  list-decimal space-y-3 pl-5 text-sm motion-safe:duration-200"
+              >
+                <li>
+                  <strong>En cocina.</strong> El equipo prepara la pizza y las
+                  bebidas.
+                </li>
+                <li>
+                  <strong>Lista para entregar.</strong> Cocina marca la orden
+                  como lista.
+                </li>
+                <li>
+                  <strong>Venta cobrada.</strong> Al cierre, revisa el pago de
+                  $260.
+                </li>
+              </ol>
+            </details>
+          </div>
+          <figcaption className="mt-4 text-center text-sm text-stone-300">
+            Ejemplo de una orden en pesos mexicanos
+          </figcaption>
+        </figure>
       </div>
     </section>
-  )
-}
-
-const BenefitItem = ({
-  Icon,
-  title,
-  description,
-  soon
-}: {
-  Icon: LucideIcon
-  title: string
-  description: string
-  soon: boolean
-}): JSX.Element => {
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <div
-          className="flex size-10 items-center justify-center rounded-lg border
-            border-taupe-200 bg-taupe-50 dark:border-taupe-700/50
-            dark:bg-taupe-800/40"
-        >
-          <Icon className="size-5 text-taupe-700 dark:text-taupe-300" />
-        </div>
-        {soon && (
-          <Badge
-            variant="outline"
-            className="border-taupe-200 bg-taupe-100 tracking-wide
-              text-taupe-600 uppercase dark:border-taupe-700/50
-              dark:bg-taupe-800/20 dark:text-taupe-400"
-          >
-            Pronto
-          </Badge>
-        )}
-      </div>
-      <p className="text-taupe-700 dark:text-taupe-300">
-        <span className="font-semibold text-taupe-950 dark:text-taupe-100">
-          {title}.{" "}
-        </span>
-        {description}
-      </p>
-    </div>
   )
 }

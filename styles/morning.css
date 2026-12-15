@@ -1,0 +1,62 @@
+.morning-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #171d14ed 0%,
+    #171d14ca 54%,
+    transparent 85%
+  );
+}
+
+.morning-headline {
+  font-size: clamp(2.25rem, 12vw, 5.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+}
+
+.morning-phone {
+  height: auto;
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 26rem);
+}
+
+@media (min-width: 48rem) {
+  .morning-shade {
+    background: linear-gradient(
+      90deg,
+      #121910f2,
+      #172114c9 39%,
+      transparent 78%
+    );
+  }
+
+  .morning-headline {
+    font-size: min(6.15vw, 5rem);
+  }
+
+  .morning-phone {
+    width: 100%;
+    max-height: 82svh;
+    min-height: 32rem;
+    object-fit: contain;
+    object-position: bottom;
+  }
+}
+
+@keyframes reveal-editor {
+  from {
+    transform: translateY(4rem) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .morning-editor {
+      animation: reveal-editor linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}

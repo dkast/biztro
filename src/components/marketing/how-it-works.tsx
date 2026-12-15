@@ -41,7 +41,6 @@ export default function Component() {
     >
       <TitleSection
         align="left"
-        eyebrow="Cómo funciona"
         title="Publica tu menú en 3 pasos."
         tagline="Configura tu negocio, agrega tus productos y comparte tu menú. Sin instalaciones ni conocimientos técnicos."
         className="mb-10 sm:mb-14"

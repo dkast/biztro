@@ -33,7 +33,7 @@ export default function Navbar({
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-taupe-100/70
           backdrop-blur-sm dark:bg-taupe-950/70"
-        style={{ opacity }}
+        style={{ opacity: showLinks ? 1 : opacity }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
       />
       <div
@@ -73,7 +73,7 @@ export default function Navbar({
               className="text-taupe-700 transition-colors hover:text-taupe-950
                 dark:text-taupe-300 dark:hover:text-taupe-50"
             >
-              Beneficios
+              Ventas y cocina
             </a>
             <a
               href="#pricing"

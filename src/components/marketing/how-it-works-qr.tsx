@@ -4,7 +4,7 @@ import Link from "next/link"
 
 import QRimage from "../../../public/qr-example.png"
 
-const exampleUrl = "https://la-bella-italia.biztro.co"
+export const exampleUrl = "https://la-bella-italia.biztro.co"
 
 const channels = [
   {

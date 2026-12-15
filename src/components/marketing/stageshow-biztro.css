@@ -55,8 +55,7 @@
 
 .biztro-bento .bento-stage {
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  aspect-ratio: 2 / 1;
 }
 
 /* ---------- Editor + publish ---------- */
