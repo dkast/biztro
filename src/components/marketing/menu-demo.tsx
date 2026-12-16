@@ -5,8 +5,8 @@ import { Check, Minus, Plus } from "lucide-react"
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
+import display from "./assets/cafe-display.webp"
 import latte from "./assets/latte.webp"
-import phone from "./assets/phone.webp"
 
 export function MenuDemo() {
   const [price, setPrice] = useState(65)
@@ -19,19 +19,20 @@ export function MenuDemo() {
       aria-label="Demo interactiva de un menú de ejemplo"
     >
       <Image
-        src={phone}
+        src={display}
         alt=""
         preload
-        sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 95vw"
-        className="w-full rounded-3xl"
+        sizes="(min-width: 1280px) 596px, (min-width: 768px) 46vw, 95vw"
+        className="w-full"
       />
       <div className="demo-screen">
         <strong>Café Nube</strong>
+        <p className="text-center">Café de especialidad</p>
         <Image
           src={latte}
           alt="Latte frío"
           preload
-          sizes="(min-width: 768px) 185px, 32vw"
+          sizes="(min-width: 768px) 174px, 30vw"
         />
         <div className="flex items-center justify-between font-bold">
           Latte frío
@@ -41,10 +42,14 @@ export function MenuDemo() {
         </div>
         <p>Espresso, leche y hielo</p>
         <div
-          className="flex justify-between border-t border-stone-200 pt-2
-            font-bold"
+          className="flex justify-between border-t border-stone-200 font-bold"
         >
-          Cold brew <span>$55</span>
+          Cold brew <span className="text-orange-700">$55</span>
+        </div>
+        <div className="demo-categories">
+          <span>Cafés</span>
+          <span>Tés</span>
+          <span>Postres</span>
         </div>
       </div>
       <figcaption className="demo-controls">
@@ -79,8 +84,8 @@ export function MenuDemo() {
           type="button"
           disabled={saved}
           onClick={() => setPublished(price)}
-          className="w-full rounded-full bg-orange-700 px-1 text-white
-            hover:bg-orange-800 disabled:bg-green-800 disabled:opacity-100"
+          className="w-full rounded-lg bg-orange-600 px-1 text-white
+            hover:bg-orange-700 disabled:bg-green-800 disabled:opacity-100"
         >
           {saved ? (
             <>

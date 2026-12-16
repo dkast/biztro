@@ -58,9 +58,9 @@ export default function Waitlist({ light = false }: { light?: boolean }) {
               `flex w-full items-center rounded-full p-1.5 ring-1
                 focus-within:ring-2`,
               light
-                ? `bg-white ring-stone-400 focus-within:ring-orange-600
-                  dark:bg-taupe-950 dark:ring-stone-500
-                  dark:focus-within:ring-orange-300`
+                ? `bg-white/70 shadow-sm ring-stone-300
+                  focus-within:ring-orange-600 dark:bg-taupe-950
+                  dark:ring-stone-500 dark:focus-within:ring-orange-300`
                 : `bg-taupe-950 shadow-lg ring-orange-100/50
                   focus-within:ring-orange-200`
             )}
@@ -99,7 +99,9 @@ export default function Waitlist({ light = false }: { light?: boolean }) {
                 `h-11 rounded-full bg-orange-700 px-4 text-sm text-white
                   hover:bg-orange-800 focus-visible:ring-2
                   focus-visible:ring-white`,
-                light && "font-semibold max-sm:px-2"
+                light &&
+                  `bg-orange-600 font-semibold shadow-sm hover:bg-orange-700
+                    max-sm:px-2`
               )}
             >
               {status === "executing" && <Ring className="mr-2" size={16} />}

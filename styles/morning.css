@@ -14,24 +14,47 @@
   font-size: min(12vw, 6rem);
   line-height: 0.98;
   letter-spacing: -0.025em;
-  word-spacing: 0.04em;
-  font-weight: 740;
+  word-spacing: 0.03em;
+  font-weight: 660;
 }
 
 .menu-demo {
   position: relative;
   container-type: inline-size;
-  width: min(100%, 37rem);
+  width: min(100%, 37.25rem);
   justify-self: center;
   color: var(--color-stone-950);
+  isolation: isolate;
+}
+
+.menu-demo::before,
+.menu-demo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.menu-demo::before {
+  inset: -18%;
+  background: radial-gradient(ellipse closest-side, #fa88434d, transparent);
+}
+
+.menu-demo::after {
+  inset: 90% -12% 1% 29%;
+  background: radial-gradient(ellipse closest-side, #64320c75, transparent);
+  filter: blur(1cqw);
+}
+
+.menu-demo > img {
+  filter: drop-shadow(1.4cqw 2cqw 2cqw #50260026);
 }
 
 /* The live menu sits inside the photographed screen, below the camera. */
 .demo-screen {
   position: absolute;
-  inset: 14% 27.5% 16% 40.6%;
+  inset: 10% 30.3% 12% 40.2%;
   overflow: hidden;
-  font-size: 3.2cqw;
+  font-size: 2.8cqw;
   line-height: 1.15;
   letter-spacing: -0.03em;
 }
@@ -39,56 +62,118 @@
 .demo-screen strong {
   display: block;
   text-align: center;
-  font-size: 4.5cqw;
-  font-weight: 900;
+  font-size: 4cqw;
+  font-weight: 700;
   letter-spacing: -0.04em;
-  margin-bottom: 1.6cqw;
 }
 
 .demo-screen img {
   width: 100%;
-  height: 35cqw;
+  height: 32cqw;
+  margin-top: 2cqw;
+  border-radius: 1.5cqw;
   object-fit: cover;
 }
 
-.demo-screen div,
-.demo-screen p {
-  margin: 2cqw 1.7cqw 0;
+.demo-screen div {
+  margin: 1.8cqw 1cqw 0;
+}
+
+.demo-screen div + div,
+.demo-screen p + div {
+  padding-top: 1.5cqw;
 }
 
 .demo-screen p {
-  font-size: 2.6cqw;
+  margin: 0.7cqw 1cqw 0;
+  font-size: 2cqw;
   color: var(--color-stone-600);
+}
+
+.demo-categories {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-stone-200);
+  font-size: 2cqw;
+}
+
+.demo-categories span {
+  padding: 0.7cqw 1.25cqw;
+  border-radius: 2cqw;
+  box-shadow: inset 0 0 0 1px #70402024;
+}
+
+.demo-categories span:first-child {
+  color: white;
+  background: #775334;
 }
 
 .demo-controls {
   position: absolute;
-  bottom: 14%;
-  left: -3%;
-  width: 41%;
-  padding: 3cqw;
-  background: white;
+  bottom: 13%;
+  left: 0;
+  width: 34%;
+  padding: 2.4cqw;
+  background: linear-gradient(120deg, #fffefa, #fceee3);
+  border: 1px solid #8f582733;
   border-radius: var(--radius-xl);
   box-shadow:
     0 12px 35px #451d0033,
     0 2px 6px #451d0014;
   display: grid;
   gap: 1.6cqw;
-  font-size: clamp(0.75rem, 3cqw, 1rem);
+  font-size: clamp(0.75rem, 2.4cqw, 1rem);
   line-height: 1.15;
+}
+
+.demo-controls::before,
+.demo-controls::after {
+  content: "";
+  position: absolute;
+  top: -8cqw;
+  color: var(--color-orange-500);
+}
+
+.demo-controls::before {
+  left: 50%;
+  width: 21.5cqw;
+  height: 8cqw;
+  border: 1px dashed;
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 3cqw;
+}
+
+.demo-controls::after {
+  left: 38.5cqw;
+  width: 2cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1cqw #f9731640,
+    0 0 0 2cqw #f9731620;
 }
 
 .demo-controls > span:first-child,
 .demo-controls output {
-  font-size: clamp(var(--text-sm), 4cqw, var(--text-xl));
+  font-size: clamp(var(--text-sm), 3cqw, var(--text-xl));
   letter-spacing: -0.03em;
 }
 
+.demo-controls output {
+  font-size: clamp(1rem, 4cqw, 1.5rem);
+}
+
 .demo-controls div button {
-  width: clamp(2.25rem, 10cqw, 2.5rem);
-  height: 2.5rem;
-  color: var(--color-orange-700);
+  width: clamp(2rem, 6cqw, 2.5rem);
+  height: clamp(2rem, 6cqw, 2.5rem);
+  color: var(--color-stone-800);
   background: var(--color-orange-100);
+}
+
+.demo-controls div button:hover {
+  background: var(--color-orange-200);
 }
 
 .demo-controls button:focus-visible {
@@ -96,25 +181,29 @@
   outline-offset: 2px;
 }
 
-@container (max-width: 23rem) {
+@container (max-width: 28rem) {
   .demo-controls {
     padding: 2cqw;
-    width: 43%;
+    width: 40%;
     left: -4%;
   }
 
-  .demo-screen p {
-    display: none;
+  .demo-controls::before {
+    width: 22.5cqw;
   }
 
-  .demo-screen div {
-    font-size: 3.8cqw;
+  .demo-controls::after {
+    left: 42.5cqw;
+  }
+
+  .demo-controls > button {
+    font-size: var(--text-xs);
   }
 }
 
 @media (min-width: 48rem) {
   .morning .morning-headline {
-    font-size: min(6.15vw, 5.25rem);
+    font-size: min(6.1vw, 5rem);
   }
 }
 
