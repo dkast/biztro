@@ -11,199 +11,300 @@
 }
 
 .morning .morning-headline {
-  font-size: min(12vw, 6rem);
-  line-height: 0.98;
+  font-size: min(12vw, 4rem);
+  line-height: 1;
   letter-spacing: -0.025em;
-  word-spacing: 0.03em;
-  font-weight: 660;
+  word-spacing: 0.04em;
+  font-weight: 760;
 }
 
 .menu-demo {
   position: relative;
-  container-type: inline-size;
-  width: min(100%, 37.25rem);
-  justify-self: center;
-  color: var(--color-stone-950);
   isolation: isolate;
-}
-
-.menu-demo::before,
-.menu-demo::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
+  display: grid;
+  grid-template-columns: 45% 51%;
+  grid-template-areas: "qr phone" "editor phone" "language phone";
+  row-gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 31rem);
+  margin-inline: auto;
+  color: var(--color-stone-950);
 }
 
 .menu-demo::before {
-  inset: -18%;
-  background: radial-gradient(ellipse closest-side, #fa88434d, transparent);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -12% -25%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--color-orange-200),
+    transparent
+  );
 }
 
-.menu-demo::after {
-  inset: 90% -12% 1% 29%;
-  background: radial-gradient(ellipse closest-side, #64320c75, transparent);
-  filter: blur(1cqw);
+.dark .menu-demo::before {
+  opacity: 0.22;
 }
 
-.menu-demo > img {
-  filter: drop-shadow(1.4cqw 2cqw 2cqw #50260026);
+.demo-phone {
+  grid-area: phone;
+  position: relative;
+  container-type: inline-size;
 }
 
-/* The live menu sits inside the photographed screen, below the camera. */
+.demo-phone::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 97% -40% -2%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--color-orange-950),
+    transparent
+  );
+  opacity: 0.45;
+}
+
+/* Screen coordinates scale with the photographed frame, not the viewport. */
+.demo-status {
+  position: absolute;
+  inset: 3% 12% auto;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 4.5cqw;
+  font-weight: 700;
+}
+
+.demo-status svg {
+  width: 5cqw;
+  height: 5cqw;
+  stroke-width: 3;
+}
+
 .demo-screen {
   position: absolute;
-  inset: 10% 30.3% 12% 40.2%;
-  overflow: hidden;
-  font-size: 2.8cqw;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  inset: 10% 8% 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 6cqw;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.demo-screen::after {
+  content: "";
+  position: absolute;
+  inset: auto 30% -8cqw;
+  height: 1.2cqw;
+  background: currentColor;
+  border-radius: 9999px;
+}
+
+.demo-screen svg {
+  width: 9cqw;
+  height: 9cqw;
 }
 
 .demo-screen strong {
-  display: block;
-  text-align: center;
-  font-size: 4cqw;
-  font-weight: 700;
+  font-size: 8.5cqw;
   letter-spacing: -0.04em;
 }
 
-.demo-screen img {
-  width: 100%;
-  height: 32cqw;
-  margin-top: 2cqw;
-  border-radius: 1.5cqw;
-  object-fit: cover;
-}
-
-.demo-screen div {
-  margin: 1.8cqw 1cqw 0;
-}
-
-.demo-screen div + div,
-.demo-screen p + div {
-  padding-top: 1.5cqw;
-}
-
 .demo-screen p {
-  margin: 0.7cqw 1cqw 0;
-  font-size: 2cqw;
+  margin-top: 1cqw;
+  font-size: 4.4cqw;
   color: var(--color-stone-600);
+}
+
+.demo-screen img {
+  border-radius: var(--radius-lg);
+}
+
+.demo-item {
+  margin-inline: 4cqw;
+}
+
+.demo-item + .demo-item {
+  padding-block: 5cqw;
 }
 
 .demo-categories {
   display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--color-stone-200);
-  font-size: 2cqw;
-}
-
-.demo-categories span {
-  padding: 0.7cqw 1.25cqw;
-  border-radius: 2cqw;
-  box-shadow: inset 0 0 0 1px #70402024;
+  align-items: center;
+  justify-content: space-around;
+  font-size: 4.4cqw;
+  font-weight: 500;
 }
 
 .demo-categories span:first-child {
+  padding: 2cqw 5cqw;
+  border-radius: 9999px;
   color: white;
-  background: #775334;
+  background: var(--color-orange-600);
+}
+
+.demo-connector {
+  display: none;
+}
+
+.demo-widget {
+  background: var(--color-stone-50);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 14px 28px -10px rgb(107 49 8 / 20%),
+    0 3px 6px rgb(107 49 8 / 6%);
+  font-size: var(--text-xs);
 }
 
 .demo-controls {
-  position: absolute;
-  bottom: 13%;
-  left: 0;
-  width: 34%;
-  padding: 2.4cqw;
-  background: linear-gradient(120deg, #fffefa, #fceee3);
-  border: 1px solid #8f582733;
-  border-radius: var(--radius-xl);
-  box-shadow:
-    0 12px 35px #451d0033,
-    0 2px 6px #451d0014;
+  grid-area: editor;
+  container-type: inline-size;
   display: grid;
-  gap: 1.6cqw;
-  font-size: clamp(0.75rem, 2.4cqw, 1rem);
-  line-height: 1.15;
-}
-
-.demo-controls::before,
-.demo-controls::after {
-  content: "";
-  position: absolute;
-  top: -8cqw;
-  color: var(--color-orange-500);
-}
-
-.demo-controls::before {
-  left: 50%;
-  width: 21.5cqw;
-  height: 8cqw;
-  border: 1px dashed;
-  border-width: 1px 0 0 1px;
-  border-top-left-radius: 3cqw;
-}
-
-.demo-controls::after {
-  left: 38.5cqw;
-  width: 2cqw;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: currentColor;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1cqw #f9731640,
-    0 0 0 2cqw #f9731620;
-}
-
-.demo-controls > span:first-child,
-.demo-controls output {
-  font-size: clamp(var(--text-sm), 3cqw, var(--text-xl));
-  letter-spacing: -0.03em;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  text-align: left;
 }
 
 .demo-controls output {
-  font-size: clamp(1rem, 4cqw, 1.5rem);
+  font-size: min(15cqw, var(--text-2xl));
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .demo-controls div button {
-  width: clamp(2rem, 6cqw, 2.5rem);
-  height: clamp(2rem, 6cqw, 2.5rem);
-  color: var(--color-stone-800);
-  background: var(--color-orange-100);
+  width: clamp(2rem, 26cqw, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  background: color-mix(
+    in srgb,
+    var(--color-stone-200) 60%,
+    var(--color-orange-50)
+  );
 }
 
 .demo-controls div button:hover {
-  background: var(--color-orange-200);
+  background: var(--color-orange-100);
 }
 
-.demo-controls button:focus-visible {
-  outline: 3px solid var(--color-orange-900);
+.demo-widget:focus-visible,
+.demo-widget button:focus-visible {
+  outline: 3px solid var(--color-orange-800);
   outline-offset: 2px;
 }
 
-@container (max-width: 28rem) {
-  .demo-controls {
-    padding: 2cqw;
-    width: 40%;
-    left: -4%;
-  }
+.demo-qr {
+  grid-area: qr;
+  justify-self: center;
+  width: min(85%, 8rem);
+  background: white;
+  padding: 0.25rem;
+  font-weight: 500;
+}
 
-  .demo-controls::before {
-    width: 22.5cqw;
-  }
+.demo-qr span {
+  display: none;
+}
 
-  .demo-controls::after {
-    left: 42.5cqw;
-  }
+.demo-qr:hover {
+  text-decoration: underline;
+}
 
-  .demo-controls > button {
-    font-size: var(--text-xs);
-  }
+.demo-language {
+  grid-area: language;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  padding: 0.25rem;
 }
 
 @media (min-width: 48rem) {
   .morning .morning-headline {
-    font-size: min(6.1vw, 5rem);
+    font-size: min(5.6vw, 5rem);
+  }
+
+  .menu-demo {
+    row-gap: 0;
+    /* The 31%-wide phone takes up about 65% of the grid width in height. */
+    width: min(100%, clamp(43rem, (100svh - 24rem) / 0.65, 64rem));
+    grid-template-columns: 29% 31% 29%;
+    grid-template-rows: 50% 50%;
+    grid-template-areas: "editor phone qr" "editor phone language";
+  }
+
+  .demo-connector {
+    display: block;
+    position: absolute;
+    width: 26%;
+    left: -16%;
+    top: 47.5%;
+    color: var(--color-orange-600);
+  }
+
+  .demo-controls {
+    position: relative;
+    bottom: 6%;
+    gap: clamp(0.75rem, 1.75svh, 1.25rem);
+    padding: clamp(1rem, 2vw, 1.5rem);
+    font-size: clamp(var(--text-sm), 1.35vw, var(--text-lg));
+  }
+
+  .demo-controls output {
+    font-size: 17cqw;
+  }
+
+  .demo-controls div button {
+    width: clamp(2.75rem, 24cqw, 3.25rem);
+    border-radius: var(--radius-xl);
+  }
+
+  .demo-language,
+  .demo-qr {
+    justify-self: start;
+    margin-left: 8%;
+    font-size: var(--text-sm);
+  }
+
+  .demo-qr {
+    width: max(9rem, 65%);
+    align-self: end;
+    margin-bottom: 16%;
+    padding: 0.625rem 0.625rem 1rem;
+  }
+
+  .demo-qr span {
+    display: block;
+  }
+
+  .demo-language {
+    align-self: start;
+    margin-top: 14%;
+    padding: 0.5rem;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 52rem) {
+  .morning #hero {
+    padding-top: 5rem;
+  }
+
+  .morning .morning-headline {
+    font-size: min(5.6vw, 4rem);
+  }
+
+  .morning #hero > p,
+  .morning #hero > div {
+    margin-top: 0.5rem;
+  }
+
+  .demo-controls {
+    padding: 1rem;
+    font-size: var(--text-base);
   }
 }
 
