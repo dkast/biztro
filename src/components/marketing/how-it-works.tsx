@@ -52,22 +52,9 @@ export default function Component() {
         stepLabel="Paso"
       />
 
-      {/* Divider between the steps and the sharing scene */}
-      <div
-        className="my-16 flex items-center gap-4 sm:my-24"
-        aria-hidden="true"
-      >
-        <span className="h-px flex-1 bg-taupe-200 dark:bg-taupe-800" />
-        <span
-          className="text-xs font-semibold tracking-widest text-taupe-500
-            uppercase"
-        >
-          Listo para compartir
-        </span>
-        <span className="h-px flex-1 bg-taupe-200 dark:bg-taupe-800" />
+      <div className="mt-20 sm:mt-28">
+        <HowItWorksShare />
       </div>
-
-      <HowItWorksShare />
     </section>
   )
 }

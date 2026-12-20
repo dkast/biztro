@@ -1,16 +1,20 @@
+import type { CSSProperties } from "react"
 import { ChefHat, ReceiptText } from "lucide-react"
 
+import { BenefitsOrderDetails } from "@/components/marketing/benefits-order-details"
 import TitleSection from "@/components/marketing/title-section"
 
 export default function Benefits() {
   return (
     <section
       id="benefits"
-      className="bg-stone-900 px-5 py-20 text-orange-50 sm:px-8 sm:py-28"
+      className="dusk-seam bg-stone-900 px-5 py-36 text-orange-50 sm:px-8
+        sm:py-48"
+      style={{ "--dusk-seam-bg": "var(--color-stone-900)" } as CSSProperties}
     >
       <div
-        className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2
-          lg:gap-20"
+        className="relative z-10 mx-auto grid max-w-5xl items-center gap-12
+          lg:grid-cols-2 lg:gap-20"
       >
         <div>
           <TitleSection
@@ -62,31 +66,7 @@ export default function Benefits() {
             >
               Total <span>$260</span>
             </p>
-            <details className="mt-8">
-              <summary
-                className="cursor-pointer font-medium underline
-                  underline-offset-4"
-              >
-                Seguir este pedido
-              </summary>
-              <ol
-                className="motion-safe:animate-in motion-safe:fade-in mt-4
-                  list-decimal space-y-3 pl-5 text-sm motion-safe:duration-200"
-              >
-                <li>
-                  <strong>En cocina.</strong> El equipo prepara la pizza y las
-                  bebidas.
-                </li>
-                <li>
-                  <strong>Lista para entregar.</strong> Cocina marca la orden
-                  como lista.
-                </li>
-                <li>
-                  <strong>Venta cobrada.</strong> Al cierre, revisa el pago de
-                  $260.
-                </li>
-              </ol>
-            </details>
+            <BenefitsOrderDetails />
           </div>
           <figcaption className="mt-4 text-center text-sm text-stone-300">
             Ejemplo de una orden en pesos mexicanos

@@ -80,8 +80,8 @@ export function PublishStage() {
   return (
     <Stage<PublishState>
       width={536}
-      height={180}
-      compact={{ below: 440, width: 358, height: 196 }}
+      height={268}
+      compact={{ below: 440, width: 358, height: 232 }}
       theme="dark"
       initial={publishInitial}
       poster={publishPoster}
@@ -151,6 +151,16 @@ export function PublishStage() {
                     <div className="bp-item-text">
                       <span className="bp-line bp-line--name" />
                       <span className="bp-line" style={{ width: "64%" }} />
+                    </div>
+                    <span className="bp-line bp-line--price" />
+                  </div>
+                  <div className="bp-item bp-item--filler">
+                    <div className="bp-item-text">
+                      <span
+                        className="bp-line bp-line--name"
+                        style={{ width: "38%" }}
+                      />
+                      <span className="bp-line" style={{ width: "70%" }} />
                     </div>
                     <span className="bp-line bp-line--price" />
                   </div>
@@ -274,8 +284,8 @@ export function QrStage() {
   return (
     <Stage<QrState>
       width={536}
-      height={260}
-      compact={{ below: 440, width: 358, height: 260 }}
+      height={268}
+      compact={{ below: 440, width: 358, height: 252 }}
       theme="light"
       initial={qrInitial}
       poster={qrPoster}

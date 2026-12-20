@@ -1,7 +1,95 @@
 /* Allo with low roundness: friendly, not bubbly. */
 .morning {
+  --dusk-0: #140a05;
+  --dusk-1: #2a1309;
+  --dusk-2: #7a2306;
+  --dusk-page: var(--color-orange-50);
   font-family: var(--font-allo), sans-serif;
   font-variation-settings: "ROND" 10;
+}
+
+.dark .morning,
+.morning.dark {
+  --dusk-page: var(--color-taupe-950);
+}
+
+/* Sunset: night at the top, an ember band behind the form, the page below. */
+.hero-dusk {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-1) 14%,
+    var(--dusk-2) 34%,
+    var(--color-orange-600) 48%,
+    var(--color-orange-400) 58%,
+    var(--color-orange-200) 72%,
+    var(--dusk-page) 90%
+  );
+}
+
+.hero-dusk::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 30% -20% auto;
+  height: 60%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 150 82 / 55%),
+    rgb(255 122 46 / 30%) 40%,
+    transparent 75%
+  );
+}
+
+/* A soft seam into and out of dark sections, echoing the hero sunset. */
+.dusk-seam {
+  --dusk-h: 9rem;
+  position: relative;
+  isolation: isolate;
+  /* Inset the dark fill so subpixel edges never show a hairline. */
+  background: linear-gradient(var(--dusk-seam-bg), var(--dusk-seam-bg)) 0 2px /
+    100% calc(100% - 4px) no-repeat;
+}
+
+.dusk-seam::before,
+.dusk-seam::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: var(--dusk-h);
+  pointer-events: none;
+}
+
+.dusk-seam::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-page),
+    color-mix(in srgb, var(--color-orange-300) 70%, var(--dusk-page)) 22%,
+    color-mix(in srgb, var(--color-orange-700) 70%, var(--dusk-seam-bg)) 52%,
+    var(--dusk-seam-bg)
+  );
+}
+
+.dusk-seam::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--dusk-page),
+    color-mix(in srgb, var(--color-orange-200) 70%, var(--dusk-page)) 24%,
+    color-mix(in srgb, var(--color-orange-800) 50%, var(--dusk-seam-bg)) 58%,
+    var(--dusk-seam-bg)
+  );
+}
+
+@media (min-width: 48rem) {
+  .dusk-seam {
+    --dusk-h: 12rem;
+  }
 }
 
 .morning .font-display {
@@ -142,7 +230,7 @@
   font-weight: 500;
 }
 
-.demo-categories span:first-child {
+.demo-categories > span:first-child {
   padding: 2cqw 5cqw;
   border-radius: 9999px;
   color: white;
@@ -213,6 +301,60 @@
 
 .demo-qr:hover {
   text-decoration: underline;
+}
+
+/* Autoplay cues: stageshow cursor walks to each control and presses it. */
+.menu-demo {
+  --ss-accent: var(--color-orange-600);
+}
+
+.menu-demo .ss-cursor {
+  transition:
+    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 250ms ease;
+}
+
+.menu-demo [data-demo] {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    outline-color 200ms ease,
+    outline-offset 200ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.menu-demo [data-demo][data-cue] {
+  outline-color: color-mix(in srgb, var(--color-orange-500) 70%, transparent);
+  outline-offset: 3px;
+}
+
+.menu-demo .demo-seg [data-demo][data-cue] {
+  outline-color: transparent;
+}
+
+.menu-demo .demo-seg [data-demo][data-pressed] {
+  scale: 1;
+}
+
+.menu-demo [data-demo][data-pressed] {
+  scale: 0.92;
+}
+
+.demo-seg {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--color-orange-100);
+}
+
+.demo-seg-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 2px rgb(107 49 8 / 12%);
 }
 
 .demo-language {
@@ -290,16 +432,20 @@
 
 @media (min-width: 48rem) and (max-height: 52rem) {
   .morning #hero {
-    padding-top: 5rem;
+    padding-top: 6.5rem;
   }
 
   .morning .morning-headline {
-    font-size: min(5.6vw, 4rem);
+    font-size: min(5.6vw, 4.25rem);
   }
 
-  .morning #hero > p,
+  .morning #hero > p {
+    margin-top: 1rem;
+  }
+
   .morning #hero > div {
-    margin-top: 0.5rem;
+    margin-top: 1.5rem;
+    margin-bottom: 2.25rem;
   }
 
   .demo-controls {
@@ -308,24 +454,107 @@
   }
 }
 
-@media (scripting: enabled) {
-  .morning-editor:not(:focus-visible) {
-    transition: opacity 200ms ease;
-  }
-
-  .morning-editor[data-visible="false"]:not(:focus-visible) {
-    opacity: 0.75;
-  }
+/* Closing scene: sun floods the page, then night falls into the footer. */
+.closing-flood {
+  position: relative;
+  height: 220svh;
+  background: var(--dusk-page);
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .morning-editor:not(:focus-visible) {
-    transition:
-      transform 600ms cubic-bezier(0.23, 1, 0.32, 1),
-      opacity 300ms ease;
-  }
+.closing-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90vmax;
+  aspect-ratio: 1;
+  margin: -45vmax 0 0 -45vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgb(255 201 163) 0%,
+    rgb(255 154 85) 22%,
+    #ff7a2e 42%,
+    #ff5b14 56%,
+    rgb(255 122 46 / 0.55) 64%,
+    rgb(255 201 163 / 0) 71%
+  );
+}
 
-  .morning-editor[data-visible="false"]:not(:focus-visible) {
-    transform: perspective(90rem) rotateX(46deg) scale(0.9);
-  }
+.closing-night {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 165%;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-0) 60.6%,
+    var(--dusk-1) 70%,
+    var(--dusk-2) 82%,
+    rgb(122 35 6 / 0) 100%
+  );
+}
+
+.closing-static {
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-page) 0%,
+    #ff7a2e 30%,
+    var(--dusk-2) 65%,
+    var(--dusk-0) 100%
+  );
+}
+
+.closing-line {
+  max-width: 18ch;
+  font-variation-settings: "ROND" 25;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.closing-ink {
+  color: var(--closing-ink, var(--color-orange-50));
+}
+
+.dark .closing-ink {
+  color: var(--color-orange-50);
+}
+
+.landing-footer {
+  margin-top: -2px;
+  background: var(--dusk-0);
+}
+
+.footer-glow {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 70%;
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 100%,
+    rgb(255 154 85) 0%,
+    #ff7a2e 18%,
+    #ff5b14 32%,
+    #c2410c 46%,
+    rgb(122 35 6 / 0.72) 62%,
+    rgb(42 19 9 / 0.36) 80%,
+    rgb(42 19 9 / 0) 100%
+  );
+}
+
+.footer-wordmark {
+  font-variation-settings: "ROND" 25;
+  font-size: 30vw;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  text-align: center;
+  margin-bottom: -0.34em;
+  background: linear-gradient(#fff6ef 34%, #ffdcc4);
+  background-clip: text;
+  color: transparent;
 }

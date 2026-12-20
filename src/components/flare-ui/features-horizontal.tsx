@@ -145,7 +145,7 @@ export default function Features({
                   <div
                     className={cn(
                       `absolute top-0 bottom-0 w-0.5 overflow-hidden
-                      rounded-full bg-taupe-200 dark:bg-taupe-800`,
+                      rounded-full bg-orange-200/70 dark:bg-stone-800`,
                       linePosition === "right"
                         ? "right-0 left-auto"
                         : "right-auto left-0"
@@ -155,7 +155,7 @@ export default function Features({
                       className={cn(
                         `absolute top-0 left-0 w-full origin-top transition-all
                         ease-linear`,
-                        "bg-primary dark:bg-taupe-200",
+                        "bg-primary dark:bg-orange-400",
                         isActive ? "h-full" : "h-0"
                       )}
                       style={{
@@ -172,7 +172,7 @@ export default function Features({
                   <div
                     className={cn(
                       `absolute right-0 left-0 h-0.5 overflow-hidden
-                      rounded-full bg-taupe-200 dark:bg-taupe-800`,
+                      rounded-full bg-orange-200/70 dark:bg-stone-800`,
                       linePosition === "bottom" ? "bottom-0" : "top-0"
                     )}
                   >
@@ -180,7 +180,7 @@ export default function Features({
                       className={cn(
                         `absolute left-0 h-full origin-left transition-all
                         ease-linear`,
-                        "bg-primary dark:bg-taupe-200",
+                        "bg-primary dark:bg-orange-400",
                         linePosition === "bottom" ? "bottom-0" : "top-0",
                         isActive ? "w-full" : "w-0"
                       )}
@@ -277,8 +277,8 @@ export default function Features({
         className={cn(
           "relative w-full overflow-hidden rounded-xl sm:rounded-2xl",
           "aspect-2984/1644",
-          `bg-taupe-100 ring-1 ring-taupe-200 dark:bg-taupe-900
-          dark:ring-taupe-800`,
+          `bg-orange-100/50 ring-1 ring-orange-200/80 dark:bg-stone-900
+          dark:ring-stone-800`,
           ltr && "md:order-1"
         )}
       >
@@ -335,8 +335,8 @@ export default function Features({
                 rounded-xl px-4 py-4`,
                 "w-65 transition-colors duration-200",
                 isActive
-                  ? `bg-taupe-100 ring-1 ring-taupe-200 dark:bg-taupe-900
-                    dark:ring-taupe-700`
+                  ? `bg-orange-100/60 ring-1 ring-orange-200/80
+                    dark:bg-stone-900 dark:ring-stone-700`
                   : "bg-transparent"
               )}
               onClick={() => setCurrentIndex(index)}
@@ -344,12 +344,12 @@ export default function Features({
               {/* Progress bar */}
               <div
                 className="h-0.5 w-full overflow-hidden rounded-full
-                  bg-taupe-200 dark:bg-taupe-800"
+                  bg-orange-200/70 dark:bg-stone-800"
               >
                 <div
                   className={cn(
                     "h-full origin-left transition-all ease-linear",
-                    "bg-primary dark:bg-taupe-200",
+                    "bg-primary dark:bg-orange-400",
                     isActive ? "w-full" : "w-0"
                   )}
                   style={{

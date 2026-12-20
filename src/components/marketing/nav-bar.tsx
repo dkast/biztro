@@ -1,7 +1,12 @@
 "use client"
 
-import React from "react"
-import { motion, useScroll, useTransform } from "motion/react"
+import React, { useEffect, useState } from "react"
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform
+} from "motion/react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -24,21 +29,32 @@ export default function Navbar({
     ["none", "0 6px 20px rgba(2,6,23,0.08)"],
     { clamp: true }
   )
+  // The landing starts and ends at night; stay see-through over those bands.
+  const [overNight, setOverNight] = useState(showLinks)
+  useMotionValueEvent(scrollY, "change", y => {
+    if (showLinks) setOverNight(isOverNight(y))
+  })
+  useEffect(() => {
+    if (showLinks) setOverNight(isOverNight(window.scrollY))
+  }, [showLinks])
+  const night = showLinks && overNight
 
   return (
     <motion.header
-      className="fixed inset-x-0 top-0 z-50 flex h-16 bg-transparent"
-      style={{ boxShadow }}
+      className="group fixed inset-x-0 top-0 z-50 flex h-16 bg-transparent"
+      data-night={night || undefined}
+      style={{ boxShadow: night ? "none" : boxShadow }}
     >
       <motion.div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 backdrop-blur-sm",
+          `pointer-events-none absolute inset-0 backdrop-blur-sm
+          transition-opacity duration-300`,
           showLinks
             ? "bg-orange-50/95 dark:bg-taupe-950/95"
             : "bg-taupe-100/70 dark:bg-taupe-950/70"
         )}
-        style={{ opacity: showLinks ? 1 : opacity }}
+        style={{ opacity: showLinks ? (night ? 0 : 1) : opacity }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
       />
       <div
@@ -59,7 +75,8 @@ export default function Navbar({
           />
           <span
             className={cn(
-              "text-taupe-950 dark:text-taupe-50",
+              `text-taupe-950 transition-colors duration-300
+              group-data-night:text-orange-50 dark:text-taupe-50`,
               showLinks
                 ? "text-2xl font-extrabold tracking-tight"
                 : "font-sans text-xl font-semibold"
@@ -72,22 +89,28 @@ export default function Navbar({
           <nav className="hidden space-x-6 text-base font-semibold md:flex">
             <a
               href="#how-it-works"
-              className="text-taupe-700 transition-colors hover:text-taupe-950
-                dark:text-taupe-300 dark:hover:text-taupe-50"
+              className="text-taupe-700 transition-colors duration-300
+                group-data-night:text-orange-100/80 hover:text-taupe-950
+                group-data-night:hover:text-orange-50 dark:text-taupe-300
+                dark:hover:text-taupe-50"
             >
               Cómo funciona
             </a>
             <a
               href="#benefits"
-              className="text-taupe-700 transition-colors hover:text-taupe-950
-                dark:text-taupe-300 dark:hover:text-taupe-50"
+              className="text-taupe-700 transition-colors duration-300
+                group-data-night:text-orange-100/80 hover:text-taupe-950
+                group-data-night:hover:text-orange-50 dark:text-taupe-300
+                dark:hover:text-taupe-50"
             >
               Ventas y cocina
             </a>
             <a
               href="#pricing"
-              className="text-taupe-700 transition-colors hover:text-taupe-950
-                dark:text-taupe-300 dark:hover:text-taupe-50"
+              className="text-taupe-700 transition-colors duration-300
+                group-data-night:text-orange-100/80 hover:text-taupe-950
+                group-data-night:hover:text-orange-50 dark:text-taupe-300
+                dark:hover:text-taupe-50"
             >
               Precios
             </a>
@@ -99,8 +122,10 @@ export default function Navbar({
             variant="default"
             size="xs"
             className="rounded-full bg-taupe-950 px-4 text-taupe-50 shadow-xs
-              hover:bg-taupe-800 dark:bg-taupe-100 dark:text-taupe-950
-              dark:hover:bg-taupe-200"
+              transition-colors duration-300 group-data-night:bg-orange-50
+              group-data-night:text-taupe-950 hover:bg-taupe-800
+              group-data-night:hover:bg-orange-100 dark:bg-taupe-100
+              dark:text-taupe-950 dark:hover:bg-taupe-200"
           >
             Acceder a mi cuenta
           </Button>
@@ -108,4 +133,13 @@ export default function Navbar({
       </div>
     </motion.header>
   )
+}
+
+function isOverNight(y: number) {
+  if (y < 280) return true
+  const closing = document.querySelector(".closing-flood, .closing-static")
+  if (!closing) return false
+  const { top, height } = closing.getBoundingClientRect()
+  // Matches the night layer in ClosingFlood reaching the top of the viewport.
+  return (window.innerHeight - top) / (height + window.innerHeight) > 0.64
 }

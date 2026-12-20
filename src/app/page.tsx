@@ -7,12 +7,12 @@ import localFont from "next/font/local"
 import AIFeatures from "@/components/marketing/ai-features"
 import Benefits from "@/components/marketing/benefits"
 import FeaturesBento from "@/components/marketing/bento-features"
-import CTABanner from "@/components/marketing/cta-banner"
+import ClosingFlood from "@/components/marketing/closing-flood"
 import EditorPreview from "@/components/marketing/editor-preview"
 import Faq from "@/components/marketing/faq"
-import Footer from "@/components/marketing/footer"
 import Hero from "@/components/marketing/hero"
 import HowItWorks from "@/components/marketing/how-it-works"
+import LandingFooter from "@/components/marketing/landing-footer"
 import Navbar from "@/components/marketing/nav-bar"
 import Pricing from "@/components/marketing/pricing"
 
@@ -50,9 +50,9 @@ export default async function Page() {
         <Benefits />
         <Pricing />
         <Faq />
-        <CTABanner />
+        <ClosingFlood />
       </main>
-      <Footer />
+      <LandingFooter />
     </div>
   )
 }

@@ -55,7 +55,6 @@
 
 .biztro-bento .bento-stage {
   pointer-events: none;
-  aspect-ratio: 2 / 1;
 }
 
 /* ---------- Editor + publish ---------- */
@@ -67,12 +66,14 @@
 
 .biztro-bento .bp-card {
   position: absolute;
-  top: 22px;
-  left: 24px;
-  right: 24px;
-  height: 220px;
+  top: 28px;
+  left: 28px;
+  right: 28px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 12px 12px 0 0;
   background: #1f1b19;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -181,18 +182,21 @@
 }
 
 .biztro-bento .bp-canvas {
-  height: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 14px 0 0;
   background: #151210;
 }
 
 .biztro-bento .bp-paper {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
   width: 300px;
   margin: 0 auto;
-  padding: 14px 16px;
+  padding: 14px 16px 0;
   border-radius: 8px 8px 0 0;
   background: #faf6f0;
   color: #292524;
@@ -282,7 +286,7 @@
   & .bp-card {
     left: 14px;
     right: 14px;
-    top: 52px;
+    top: 28px;
   }
   & .bp-title {
     font-size: 12px;
@@ -304,12 +308,12 @@
 
 .biztro-bento .bq-dialog {
   position: absolute;
-  top: 20px;
+  top: 28px;
   left: 28px;
   right: 28px;
-  height: 300px;
-  padding: 16px 18px;
-  border-radius: 14px;
+  bottom: 0;
+  padding: 16px 18px 0;
+  border-radius: 14px 14px 0 0;
   background: #fff;
   box-shadow:
     0 0 0 1px rgba(28, 25, 23, 0.06),

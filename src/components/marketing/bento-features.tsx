@@ -9,7 +9,7 @@ export default function FeaturesBento() {
       <figure>
         <div
           inert
-          className="bento-stage grid items-center overflow-hidden rounded-xl
+          className="bento-stage grid items-end overflow-hidden rounded-xl
             bg-taupe-950"
         >
           <PublishStage />
@@ -27,7 +27,7 @@ export default function FeaturesBento() {
       <figure>
         <div
           inert
-          className="bento-stage grid items-center overflow-hidden rounded-xl
+          className="bento-stage grid items-end overflow-hidden rounded-xl
             bg-orange-100"
         >
           <QrStage />

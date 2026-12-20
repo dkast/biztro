@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, type CSSProperties } from "react"
 import { Languages, ScanText } from "lucide-react"
 import { motion, useInView } from "motion/react"
 
@@ -615,8 +615,9 @@ export default function AIFeatures() {
   return (
     <section
       id="ai-features"
-      className="biztro-ai relative overflow-hidden bg-taupe-950 py-20 sm:py-28
-        lg:py-32"
+      className="biztro-ai dusk-seam overflow-hidden bg-taupe-950 py-36 sm:py-48
+        lg:py-56"
+      style={{ "--dusk-seam-bg": "var(--color-taupe-950)" } as CSSProperties}
     >
       <div
         className="absolute inset-0"

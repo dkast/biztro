@@ -2,11 +2,15 @@
 
 import { useState } from "react"
 import { Check } from "lucide-react"
+import { fade } from "torph"
+import { blur } from "torph/plugins/blur"
 import { TextMorph } from "torph/react"
 
 import TitleSection from "@/components/marketing/title-section"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
+
+const pricingMorphPlugins = [blur(), fade()]
 
 const marketingTiers = [
   {
@@ -54,11 +58,7 @@ export default function Pricing() {
   const isYearly = billingPeriod === "yearly"
 
   return (
-    <section
-      id="pricing"
-      className="relative isolate border-y border-taupe-200 py-20 sm:py-28
-        lg:py-32 dark:border-taupe-800/40"
-    >
+    <section id="pricing" className="relative isolate py-20 sm:py-28 lg:py-32">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 -top-3 -z-10 transform-gpu overflow-hidden
@@ -87,8 +87,8 @@ export default function Pricing() {
             className="w-fit"
           >
             <TabsList
-              className="grid w-full grid-cols-2 rounded-full bg-taupe-200/60
-                dark:bg-taupe-800/30"
+              className="grid w-full grid-cols-2 rounded-full bg-orange-200/50
+                dark:bg-stone-800/50"
             >
               <TabsTrigger
                 value="monthly"
@@ -131,9 +131,9 @@ export default function Pricing() {
                 tier.featured
                   ? `gradient-border-2 gradient-border-to-t
                     gradient-border-from-orange-500/60
-                    gradient-border-to-taupe-100/40 relative overflow-hidden
+                    gradient-border-to-orange-200/30 relative overflow-hidden
                     bg-taupe-950 shadow-2xl/30 dark:bg-taupe-900`
-                  : `bg-taupe-50/60 ring-taupe-200 sm:mx-8 lg:mx-0
+                  : `bg-white/75 ring-orange-200/80 sm:mx-8 lg:mx-0
                     dark:bg-taupe-900/20 dark:ring-taupe-700/30`,
                 tier.featured
                   ? ""
@@ -171,7 +171,7 @@ export default function Pricing() {
                     "text-5xl font-bold tracking-tight"
                   )}
                 >
-                  <TextMorph>
+                  <TextMorph plugins={pricingMorphPlugins}>
                     {isYearly ? tier.priceYearly : tier.priceMonthly}
                   </TextMorph>
                 </span>
@@ -183,7 +183,9 @@ export default function Pricing() {
                     "text-base"
                   )}
                 >
-                  <TextMorph>{isYearly ? "MXN/año" : "MXN/mes"}</TextMorph>
+                  <TextMorph plugins={pricingMorphPlugins}>
+                    {isYearly ? "MXN/año" : "MXN/mes"}
+                  </TextMorph>
                 </span>
               </div>
               <div

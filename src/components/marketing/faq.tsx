@@ -47,7 +47,7 @@ export default function Faq() {
               <AccordionItem
                 key={index}
                 value={`faq-${index}`}
-                className="dark:border-taupe-800/30"
+                className="border-orange-200/75 dark:border-taupe-800/40"
               >
                 <AccordionTrigger
                   className="text-start text-taupe-950 sm:text-lg

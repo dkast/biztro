@@ -79,7 +79,9 @@ export default function RootLayout({
               <div className="flex min-h-dvh flex-col overscroll-auto">
                 {children}
                 {shouldInjectToolbar && <VercelToolbar />}
-                {shouldInjectToolbar && <Agentation />}
+                {shouldInjectToolbar && (
+                  <Agentation enableKeyboardShortcuts={false} />
+                )}
               </div>
             </GlimmProvider>
           </Providers>
