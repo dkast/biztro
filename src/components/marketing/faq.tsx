@@ -8,23 +8,23 @@ import {
 const FAQ = [
   {
     question: "¿Qué es un menú QR?",
-    answer: `Es un menú digital que tus clientes abren al escanear un código QR con la cámara de su teléfono.`
+    answer: `Es un menú digital que tus clientes abren al apuntar la cámara de su teléfono a un código QR.`
   },
   {
-    question: "¿Cómo funcionan los menús QR para los restaurantes?",
-    answer: `Publicas tu menú una sola vez, colocas el código QR en tu negocio y tus clientes lo abren en el navegador. Si haces cambios, el QR sigue siendo el mismo.`
+    question: "¿Sirve para una cafetería, fonda o puesto de comida?",
+    answer: `Sí. Puedes pegar el código QR en tu mostrador, carrito o mesas, o mandar el enlace por WhatsApp. Funciona igual para negocios pequeños y restaurantes con varias mesas.`
   },
   {
-    question: "¿Cómo creo un código QR para el menú de mi restaurante?",
-    answer: `Primero publicas tu menú y después descargas el código QR desde Biztro. Luego puedes imprimirlo y usarlo en mesas, mostrador o material promocional.`
+    question: "¿Cómo obtengo mi código QR?",
+    answer: `Publicas tu menú en Biztro y descargas el código QR listo para imprimir en tarjetas, calcomanías o carteles.`
   },
   {
-    question: "¿Puedo actualizar el menú sin reimprimir el código QR?",
-    answer: `Sí. Puedes cambiar productos, precios o descripciones cuando quieras y el mismo código QR seguirá funcionando.`
+    question: "¿Si cambio un precio tengo que volver a imprimir el QR?",
+    answer: `No. Cambias tus precios o platillos desde tu teléfono o computadora y el mismo código QR muestra el menú actualizado.`
   },
   {
-    question: "¿Mis clientes necesitan una app para abrir el menú?",
-    answer: `No. Solo necesitan abrir la cámara de su teléfono y escanear el código QR. El menú se abre en el navegador, como cualquier página web.`
+    question: "¿Mis clientes tienen que descargar una app?",
+    answer: `No. Al escanear el código con la cámara, el menú se abre directo en el navegador de su teléfono.`
   }
 ]
 
@@ -36,8 +36,9 @@ export default function Faq() {
           sm:gap-12 sm:px-6 lg:gap-16"
       >
         <h2
-          className="font-display text-3xl tracking-tight text-balance
-            text-taupe-950 sm:text-4xl dark:text-taupe-50"
+          className="font-display text-4xl leading-tight font-bold
+            tracking-tight text-balance text-taupe-950 sm:text-5xl
+            dark:text-taupe-50"
         >
           Preguntas frecuentes
         </h2>
@@ -56,7 +57,8 @@ export default function Faq() {
                   {faq.question}
                 </AccordionTrigger>
                 <AccordionContent
-                  className="text-base text-taupe-700 dark:text-taupe-300"
+                  className="text-base leading-relaxed text-pretty
+                    text-taupe-700 dark:text-taupe-300"
                 >
                   {faq.answer}
                 </AccordionContent>

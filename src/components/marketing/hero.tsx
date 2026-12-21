@@ -21,22 +21,25 @@ export default function Hero() {
         <Link
           href={`/blog/${latestPost._meta.path}`}
           prefetch={false}
-          className="inline-block text-xs font-medium text-balance
-            text-orange-300 hover:underline sm:text-sm"
+          className="inline-block text-xs font-medium tracking-normal
+            text-balance text-orange-200 underline-offset-4 hover:underline
+            sm:text-sm"
         >
           Nuevo · {latestPost.title}{" "}
           <ArrowUpRight aria-hidden className="inline size-4" />
         </Link>
       )}
       <h1 className="morning-headline font-display mt-5 text-balance">
-        Tu menú al día.{" "}
-        <span className="block text-orange-400 md:inline">El mismo QR.</span>
+        Cambia tus precios.{" "}
+        <span className="block text-orange-400">No vuelvas a imprimir.</span>
       </h1>
       <p
-        className="mx-auto mt-5 max-w-2xl text-lg text-balance
-          text-orange-100/80 lg:text-2xl"
+        className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-pretty
+          text-orange-100/85 sm:text-lg lg:text-xl"
       >
-        Actualiza precios sin volver a imprimir las cartas de cada mesa.
+        Para cafeterías, restaurantes y puestos de comida. Actualiza tu menú con
+        el mismo QR, organiza comandas y lleva tus ventas desde tu teléfono o
+        computadora.
       </p>
       <div
         className="mx-auto mt-8 mb-12 flex max-w-xl flex-col items-center gap-3
@@ -48,7 +51,8 @@ export default function Hero() {
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm
-            font-medium text-orange-50 hover:text-orange-200 hover:underline"
+            font-medium text-orange-50 underline-offset-4 hover:text-orange-200
+            hover:underline"
         >
           Ver menú de ejemplo
           <ArrowUpRight aria-hidden className="size-4" />

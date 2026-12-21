@@ -9,7 +9,7 @@ import {
   type MotionStyle
 } from "motion/react"
 
-const line = "Cambia el menú cuando quieras. El QR sigue igual."
+const line = "Tu menú, tu cocina y tu caja, por fin en orden."
 
 export default function ClosingFlood() {
   const scene = useRef<HTMLDivElement>(null)

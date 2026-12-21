@@ -154,7 +154,7 @@ export function MenuDemo({ exampleUrl }: { exampleUrl: string }) {
                 {english ? "Iced latte" : "Latte frío"}
               </Roll>
               <span
-                className="text-orange-700"
+                className="text-orange-700 tabular-nums"
                 aria-live={isPlaying ? "off" : "polite"}
               >
                 <span className="sr-only">
@@ -173,7 +173,7 @@ export function MenuDemo({ exampleUrl }: { exampleUrl: string }) {
             className="demo-item flex justify-between border-y border-stone-200
               font-medium"
           >
-            Cold brew <span>$55</span>
+            Cold brew <span className="tabular-nums">$55</span>
           </div>
           <div className="demo-categories">
             <span>

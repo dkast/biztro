@@ -35,13 +35,14 @@ export default async function LandingFooter() {
           className="flex scroll-mt-24 flex-col items-start gap-5 lg:col-span-3"
         >
           <h2
-            className="font-display text-4xl font-semibold tracking-tight
-              text-balance sm:text-5xl"
+            className="font-display text-4xl leading-tight font-bold
+              tracking-tight text-balance sm:text-5xl"
           >
-            Solicita acceso anticipado a Biztro
+            Pon el menú de tu negocio en línea
           </h2>
-          <p className="max-w-md text-orange-100/75">
-            Te avisaremos por correo cuando puedas crear tu menú QR.
+          <p className="max-w-md leading-relaxed text-pretty text-orange-100/80">
+            Déjanos tu correo y te avisaremos en cuanto puedas crear tu menú QR
+            en Biztro.
           </p>
           <Waitlist />
         </section>

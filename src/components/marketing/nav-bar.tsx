@@ -78,7 +78,7 @@ export default function Navbar({
               `text-taupe-950 transition-colors duration-300
               group-data-night:text-orange-50 dark:text-taupe-50`,
               showLinks
-                ? "text-2xl font-extrabold tracking-tight"
+                ? "text-2xl font-semibold tracking-tight"
                 : "font-sans text-xl font-semibold"
             )}
           >

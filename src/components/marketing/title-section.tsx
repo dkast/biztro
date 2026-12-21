@@ -17,8 +17,8 @@ export default function TitleSection({
     <div className={cn(align === "center" && "text-center", className)}>
       <h2
         className={cn(
-          `font-display text-4xl font-semibold tracking-tight text-balance
-          sm:text-5xl`,
+          `font-display text-4xl leading-tight font-bold tracking-tight
+          text-balance sm:text-5xl`,
           inverted ? "text-orange-50" : "text-taupe-950 dark:text-orange-50"
         )}
       >
@@ -29,7 +29,9 @@ export default function TitleSection({
           className={cn(
             "mt-5 max-w-2xl text-lg leading-relaxed text-pretty",
             align === "center" && "mx-auto",
-            inverted ? "text-orange-100" : "text-taupe-700 dark:text-taupe-300"
+            inverted
+              ? "text-orange-100/90"
+              : "text-taupe-700 dark:text-taupe-300"
           )}
         >
           {tagline}

@@ -5,7 +5,7 @@
   --dusk-2: #7a2306;
   --dusk-page: var(--color-orange-50);
   font-family: var(--font-allo), sans-serif;
-  font-variation-settings: "ROND" 10;
+  font-variation-settings: "ROND" 50;
 }
 
 .dark .morning,
@@ -94,16 +94,15 @@
 
 .morning .font-display {
   font-family: inherit;
-  font-variation-settings: "ROND" 25;
-  font-weight: 700;
+  font-variation-settings: "ROND" 50;
 }
 
 .morning .morning-headline {
-  font-size: min(12vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  word-spacing: 0.04em;
-  font-weight: 760;
+  font-size: min(11vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  word-spacing: 0.02em;
+  font-weight: 640;
 }
 
 .menu-demo {
@@ -165,6 +164,7 @@
   gap: 1cqw;
   font-size: 4.5cqw;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .demo-status svg {
@@ -368,6 +368,7 @@
 @media (min-width: 48rem) {
   .morning .morning-headline {
     font-size: min(5.6vw, 5rem);
+    line-height: 1.04;
   }
 
   .menu-demo {
@@ -507,11 +508,11 @@
 
 .closing-line {
   max-width: 18ch;
-  font-variation-settings: "ROND" 25;
-  font-size: clamp(2.5rem, 7vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-variation-settings: "ROND" 50;
+  font-size: clamp(2.25rem, 6.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   text-align: center;
   text-wrap: balance;
 }

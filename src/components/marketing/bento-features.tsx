@@ -15,12 +15,18 @@ export default function FeaturesBento() {
           <PublishStage />
         </div>
         <figcaption className="mt-6">
-          <h3 className="font-display text-2xl font-semibold">
+          <h3
+            className="font-display text-2xl leading-snug font-semibold
+              tracking-tight text-balance"
+          >
             Publica cuando estés listo
           </h3>
-          <p className="mt-2 text-taupe-700 dark:text-taupe-300">
-            Cambia el precio de un café y publica la nueva carta desde el
-            navegador.
+          <p
+            className="mt-2 max-w-prose leading-relaxed text-pretty
+              text-taupe-700 dark:text-taupe-300"
+          >
+            Sube un precio o agota un platillo entre turnos y publica el cambio
+            en cuanto termines.
           </p>
         </figcaption>
       </figure>
@@ -33,12 +39,18 @@ export default function FeaturesBento() {
           <QrStage />
         </div>
         <figcaption className="mt-6">
-          <h3 className="font-display text-2xl font-semibold">
-            Conserva el QR de cada mesa
+          <h3
+            className="font-display text-2xl leading-snug font-semibold
+              tracking-tight text-balance"
+          >
+            Un solo QR para todo tu negocio
           </h3>
-          <p className="mt-2 text-taupe-700 dark:text-taupe-300">
-            Al escanearlo, tus clientes ven el precio actualizado sin instalar
-            una app ni descargar otro PDF.
+          <p
+            className="mt-2 max-w-prose leading-relaxed text-pretty
+              text-taupe-700 dark:text-taupe-300"
+          >
+            Tus clientes escanean el código con su cámara y ven el menú
+            actualizado al momento en su navegador.
           </p>
         </figcaption>
       </figure>

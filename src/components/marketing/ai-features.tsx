@@ -570,20 +570,20 @@ function FeatureRow({
             <IconComponent className="size-6" />
           </div>
           <span
-            className="text-xs font-semibold tracking-widest text-taupe-500
+            className="text-xs font-semibold tracking-widest text-orange-300/80
               uppercase"
           >
             {step}
           </span>
         </div>
         <h3
-          className="font-display text-2xl font-semibold tracking-tighter
-            text-taupe-50 sm:text-3xl"
+          className="font-display text-2xl leading-snug font-semibold
+            tracking-tight text-balance text-taupe-50 sm:text-3xl"
         >
           {title}
         </h3>
         <p
-          className="max-w-lg text-lg leading-relaxed text-balance
+          className="max-w-lg text-lg leading-relaxed text-pretty
             text-taupe-300"
         >
           {description}
@@ -632,8 +632,8 @@ export default function AIFeatures() {
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <TitleSection
           align="left"
-          title="¿Ya tienes un menú impreso?"
-          tagline="Sube una foto o un PDF. La IA convierte tu carta en un menú que puedes revisar, editar y traducir."
+          title="¿Ya tienes tu menú impreso o en foto?"
+          tagline="Sube una foto o un PDF. Biztro lee tus platillos y precios para que puedas corregirlos y traducirlos sin capturar todo a mano."
           inverted
         />
 
@@ -641,8 +641,8 @@ export default function AIFeatures() {
           <FeatureRow
             icon={ScanText}
             step="Importar"
-            title="Digitaliza tu menú en segundos"
-            description="Sube un PDF o una foto de tu menú impreso y la IA detecta platillos, precios y descripciones para convertirlos en contenido editable."
+            title="Pasa tu carta a digital en minutos"
+            description="Toma una foto de tu menú o sube tu PDF. Detectamos platillos, precios y descripciones para que solo revises y guardes."
             illustration={<MenuImportStage />}
             delay={0.1}
           />
@@ -650,8 +650,8 @@ export default function AIFeatures() {
           <FeatureRow
             icon={Languages}
             step="Traducir"
-            title="Traducción para cada cliente"
-            description="Traduce tu menú a varios idiomas para que cada comensal entienda lo que ofreces y se sienta bien atendido."
+            title="Atiende clientes en otros idiomas"
+            description="Traduce tus platillos y descripciones para que cualquier visitante entienda qué lleva cada orden antes de pedir."
             illustration={<TranslationStage />}
             reverse
             delay={0.1}

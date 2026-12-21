@@ -19,7 +19,7 @@ const marketingTiers = [
     href: "#cta-banner",
     priceMonthly: "$0",
     priceYearly: "$0",
-    description: "Publica tu primer menú digital sin costo.",
+    description: "Ideal para empezar con tu primer menú QR.",
     features: [
       "Hasta 10 productos",
       "1 menú por negocio",
@@ -36,7 +36,7 @@ const marketingTiers = [
     priceMonthly: "$149",
     priceYearly: "$1,490",
     description:
-      "Más capacidad y herramientas para negocios con varios menús o más movimiento.",
+      "Para cafeterías, fondas y restaurantes con carta completa o varios menús.",
     features: [
       "Productos ilimitados",
       "Menús ilimitados",
@@ -75,7 +75,10 @@ export default function Pricing() {
       </div>
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
-          <TitleSection title="Elige un plan para tu menú" className="mb-8" />
+          <TitleSection
+            title="Empieza gratis, crece a tu ritmo"
+            className="mb-8"
+          />
         </div>
         <div className="mx-auto mt-4 flex items-center justify-center">
           <Tabs
@@ -117,8 +120,8 @@ export default function Pricing() {
           className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8
             text-pretty text-taupe-700 dark:text-taupe-300"
         >
-          Empieza gratis. Cuando necesites más productos, más menús y soporte,
-          pasa a Pro.
+          Publica tu primer menú sin costo. Cambia a Pro cuando necesites más
+          platillos o varios menús.
         </p>
         <div
           className="mx-auto mt-16 grid max-w-lg grid-cols-1 items-center
@@ -168,7 +171,7 @@ export default function Pricing() {
                     tier.featured
                       ? "text-white"
                       : "text-taupe-950 dark:text-taupe-50",
-                    "text-5xl font-bold tracking-tight"
+                    "text-5xl font-bold tracking-tight tabular-nums"
                   )}
                 >
                   <TextMorph plugins={pricingMorphPlugins}>
@@ -193,7 +196,7 @@ export default function Pricing() {
                   tier.featured
                     ? "text-taupe-100/80"
                     : "text-taupe-700 dark:text-taupe-300",
-                  "mt-6 text-base leading-7"
+                  "mt-6 text-base leading-relaxed text-pretty"
                 )}
               >
                 {tier.description}

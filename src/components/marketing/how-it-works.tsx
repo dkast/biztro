@@ -8,25 +8,25 @@ import TitleSection from "@/components/marketing/title-section"
 const data = [
   {
     id: 1,
-    title: "Configura tu negocio",
+    title: "Registra tu negocio",
     content:
-      "Agrega el nombre de tu negocio, tus horarios y tus redes sociales. Biztro organiza la información por ti.",
+      "Agrega el nombre, tus horarios y tus redes sociales para que tus clientes sepan cuándo y dónde encontrarte.",
     image: "/configuration.png",
     icon: <Store className="size-6" />
   },
   {
     id: 2,
-    title: "Agrega tus productos",
+    title: "Sube tus platillos y precios",
     content:
-      "Añade tus productos con descripción, precio e imagen para dejar tu menú listo en pocos minutos.",
+      "Agrega cada producto con su precio, descripción y foto, o impórtalos desde una foto de tu menú actual.",
     image: "/products.png",
     icon: <ShoppingBag className="size-6" />
   },
   {
     id: 3,
-    title: "Personaliza y publica",
+    title: "Descarga tu QR y compártelo",
     content:
-      "Ajusta el diseño en el editor, publica tu menú y compártelo con un enlace o un código QR.",
+      "Ajusta los colores de tu negocio, publica tu menú y compártelo con un enlace o un código QR impreso.",
     image: "/editor.png",
     icon: <Rocket className="size-6" />
   }
@@ -41,8 +41,8 @@ export default function Component() {
     >
       <TitleSection
         align="left"
-        title="Publica tu menú en 3 pasos."
-        tagline="Configura tu negocio, agrega tus productos y comparte tu menú. Sin instalaciones ni conocimientos técnicos."
+        title="Tu menú listo en 3 pasos"
+        tagline="Crea tu cuenta, sube tus platillos y comparte tu QR en el mostrador, tus mesas o por WhatsApp."
         className="mb-10 sm:mb-14"
       />
       <Features

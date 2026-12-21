@@ -19,17 +19,18 @@ import Pricing from "@/components/marketing/pricing"
 const allo = localFont({
   src: "./fonts/allo/AlloVariable.woff2",
   weight: "100 900",
+  display: "swap",
   variable: "--font-allo"
 })
 
 export const instant = false
 
 export const metadata: Metadata = {
-  title: "Biztro | Menú QR, ventas y cocina para tu restaurante",
+  title: "Biztro | Menú QR, pedidos y ventas para tu negocio de comida",
   description:
-    "Publica tu menú digital y actualiza precios sin reimprimir el QR. Con Biztro también puedes gestionar pedidos en cocina y consultar tus ventas.",
+    "Crea tu menú digital con QR para tu cafetería, restaurante o puesto de comida. Cambia precios cuando quieras, lleva tus pedidos en cocina y revisa tus ventas.",
   keywords:
-    "menú digital, menú QR, restaurante, cafetería, carta digital, menú online"
+    "menú digital, menú QR, cafetería, restaurante, comida callejera, taquería, fonda, carta digital, pedidos cocina"
 }
 
 // skipcq: JS-0116

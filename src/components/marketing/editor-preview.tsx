@@ -36,8 +36,8 @@ export default function EditorPreview() {
       className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-16"
     >
       <TitleSection
-        title="Mira lo que verá cada mesa"
-        tagline="Ajusta precios, fotos y categorías en el editor. Elige los colores de tu restaurante y revisa la vista previa antes de publicar."
+        title="Mira cómo lo verán tus clientes"
+        tagline="Cambia precios, fotos y categorías desde un solo lugar. Ajusta los colores de tu negocio y revisa cómo queda antes de publicar."
       />
       <div ref={preview} className="mt-10 perspective-distant">
         <motion.a
