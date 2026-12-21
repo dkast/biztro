@@ -162,8 +162,7 @@ export const getInviteByToken = async (token: string) => {
   } catch (err) {
     console.error("Failed to get invitation by token", err)
     Sentry.captureException(err, {
-      tags: { section: "user-queries" },
-      extra: { token }
+      tags: { section: "user-queries" }
     })
     // If err has a message property, return it; otherwise stringify
     if (err && typeof err === "object" && "message" in err) {

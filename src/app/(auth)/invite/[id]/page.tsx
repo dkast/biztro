@@ -21,8 +21,13 @@ export default async function InvitePage(props: {
 
   const user = await getCurrentUser()
 
-  // If user session exists, fetch the invitation data
-  const invite = await getInviteByToken(params.id)
+  // If user session exists, fetch the invitation data.
+  // Without a session, getInvitation throws "Not authenticated" and the
+  // error is reported to Sentry (BIZTRO-4T); the login form below is
+  // shown instead, with a callback back to this invite.
+  const invite = user
+    ? await getInviteByToken(params.id)
+    : { data: null, error: null }
 
   if (user && invite.error) {
     // console.dir(invite, { depth: null })
