@@ -15,11 +15,16 @@ import { cn } from "@/lib/utils"
 
 export default function Navbar({
   children,
-  showLinks = false
+  showLinks = false,
+  section
 }: {
   children?: React.ReactNode
   showLinks?: boolean
+  /** Names a marketing section next to the wordmark and links to its index. */
+  section?: "blog"
 }) {
+  // Landing and blog share the cream header and the Allo wordmark.
+  const warm = showLinks || Boolean(section)
   // Use Framer Motion's scroll tracking to derive animation values
   const { scrollY } = useScroll()
   const opacity = useTransform(scrollY, [0, 64], [0, 1], { clamp: true })
@@ -50,7 +55,7 @@ export default function Navbar({
         className={cn(
           `pointer-events-none absolute inset-0 backdrop-blur-sm
           transition-opacity duration-300`,
-          showLinks
+          warm
             ? "bg-orange-50/95 dark:bg-taupe-950/95"
             : "bg-taupe-100/70 dark:bg-taupe-950/70"
         )}
@@ -61,30 +66,44 @@ export default function Navbar({
         className="absolute inset-0 mx-auto flex w-full max-w-7xl items-center
           justify-between px-4 sm:px-6 lg:px-8"
       >
-        <Link
-          href="/"
-          prefetch={false}
-          className="flex flex-row items-center gap-2"
-        >
-          <Image
-            src="/logo-bistro.svg"
-            alt="Logo de Biztro"
-            width={32}
-            height={32}
-            unoptimized
-          />
-          <span
-            className={cn(
-              `text-taupe-950 transition-colors duration-300
-              group-data-night:text-orange-50 dark:text-taupe-50`,
-              showLinks
-                ? "text-2xl font-semibold tracking-tight"
-                : "font-sans text-xl font-semibold"
-            )}
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            prefetch={false}
+            className="flex flex-row items-center gap-2"
           >
-            biztro
-          </span>
-        </Link>
+            <Image
+              src="/logo-bistro.svg"
+              alt="Logo de Biztro"
+              width={32}
+              height={32}
+              unoptimized
+            />
+            <span
+              className={cn(
+                `text-taupe-950 transition-colors duration-300
+                group-data-night:text-orange-50 dark:text-taupe-50`,
+                warm
+                  ? "text-2xl font-semibold tracking-tight"
+                  : "font-sans text-xl font-semibold",
+                // No room for both words on the narrowest phones.
+                section && "max-[22.5rem]:sr-only"
+              )}
+            >
+              biztro
+            </span>
+          </Link>
+          {section && (
+            <Link
+              href={`/${section}`}
+              className="inline-flex min-h-11 items-center text-2xl
+                font-semibold tracking-tight text-orange-700
+                dark:text-orange-300"
+            >
+              {section}
+            </Link>
+          )}
+        </div>
         {showLinks && (
           <nav className="hidden space-x-6 text-base font-semibold md:flex">
             <a

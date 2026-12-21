@@ -182,7 +182,7 @@ Spacing: xs 0.25rem, sm 0.5rem, md 1rem, lg 1.5rem, xl 2rem
 Radius: sm calc(var(--radius) - 4px), md calc(var(--radius) - 2px), lg var(--radius), xl calc(var(--radius) + 4px), full 9999px
 North Star: "The Mise en Place"
 Rules:
-- The Landing Type Rule. On the homepage only, use Allo throughout.
+- The Landing Type Rule. On the homepage and blog only, use Allo throughout.
 - The Landing Color Rule. Against warm cream or deep taupe, use orange to connect the QR promise, early-access button, and demo controls.
 - The Draft and Published Rule. Keep the draft price in the floating white control panel and the published price on the photographed phone.
 - The One Action Color Rule. Service Sky identifies commitment and active state; do not spread it across passive decoration.

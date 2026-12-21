@@ -2,7 +2,6 @@
 
 import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
-import localFont from "next/font/local"
 
 import AIFeatures from "@/components/marketing/ai-features"
 import Benefits from "@/components/marketing/benefits"
@@ -15,13 +14,7 @@ import HowItWorks from "@/components/marketing/how-it-works"
 import LandingFooter from "@/components/marketing/landing-footer"
 import Navbar from "@/components/marketing/nav-bar"
 import Pricing from "@/components/marketing/pricing"
-
-const allo = localFont({
-  src: "./fonts/allo/AlloVariable.woff2",
-  weight: "100 900",
-  display: "swap",
-  variable: "--font-allo"
-})
+import { allo } from "@/app/fonts/allo"
 
 export const instant = false
 

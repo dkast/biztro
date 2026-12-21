@@ -1,0 +1,182 @@
+/* Blog: every post owns a colour band that becomes its title page. */
+.blog-band {
+  --blog-bg: #ff7a2e;
+  --blog-ink: var(--dusk-0);
+  --blog-pill: var(--dusk-0);
+  --blog-pill-ink: var(--color-orange-50);
+  position: relative;
+  background: var(--blog-bg);
+  color: var(--blog-ink);
+}
+
+.blog-band[data-tone="night"] {
+  --blog-bg: var(--dusk-1);
+  --blog-ink: var(--color-orange-50);
+  --blog-pill: var(--color-orange-700);
+  --blog-pill-ink: white;
+}
+
+.blog-band[data-tone="peach"] {
+  --blog-bg: var(--color-orange-200);
+}
+
+.blog-band-soft {
+  color: color-mix(in oklab, var(--blog-ink) 88%, var(--blog-bg));
+}
+
+/* The title link covers the band, so the band carries its focus ring. */
+.blog-band:has(a:focus-visible) {
+  outline: 3px solid var(--blog-ink);
+  outline-offset: -0.5rem;
+}
+
+.blog-band a:focus-visible {
+  outline: none;
+}
+
+.blog-title {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-weight: 740;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.blog-title-compact {
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.blog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  background: var(--blog-pill);
+  color: var(--blog-pill-ink);
+  font-weight: 600;
+}
+
+.blog-pill svg {
+  transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-band:hover .blog-pill svg {
+  translate: 0.25rem;
+}
+
+.blog ::selection {
+  background: var(--color-orange-300);
+  color: var(--dusk-0);
+}
+
+.typeset.typeset-blog {
+  --typeset-font-body: var(--font-allo);
+  --typeset-font-heading: var(--font-allo);
+  --typeset-size: 1.125rem;
+  --typeset-leading: 1.7;
+  --typeset-muted: var(--color-stone-600);
+  --typeset-rule: var(--color-orange-200);
+  font-size: var(--typeset-size);
+  color: var(--color-stone-800);
+}
+
+.typeset.typeset-blog :where(h1, h2, h3, h4) {
+  color: var(--dusk-0);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.typeset.typeset-blog :where(h2) {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.typeset.typeset-blog :where(a) {
+  text-decoration-color: var(--color-orange-600);
+  text-underline-offset: 0.2em;
+}
+
+.dark .typeset.typeset-blog {
+  --typeset-muted: var(--color-taupe-400);
+  --typeset-rule: var(--color-taupe-800);
+  color: var(--color-taupe-200);
+}
+
+.dark .typeset.typeset-blog :where(h1, h2, h3, h4) {
+  color: var(--color-orange-50);
+}
+
+/* The header stays put while a band morphs underneath it. */
+.blog > header {
+  view-transition-name: blog-header;
+}
+
+::view-transition-group(blog-header) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(blog-header) {
+  display: none;
+}
+
+::view-transition-new(blog-header) {
+  animation: none;
+}
+
+::view-transition-group(.blog-morph),
+::view-transition-group(.blog-title) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Only the colour box grows or shrinks; its content stays at 1:1 and is
+ * clipped. These pseudo-elements sit outside .morning, hence literal colours.
+ */
+::view-transition-group(.blog-morph) {
+  overflow: clip;
+}
+
+::view-transition-group(.blog-tone-sun) {
+  background: #ff7a2e;
+}
+
+::view-transition-group(.blog-tone-night) {
+  background: #2a1309;
+}
+
+::view-transition-group(.blog-tone-peach) {
+  background: var(--color-orange-200);
+}
+
+/* Titles wrap differently on each side, so swap them instead of ghosting. */
+::view-transition-old(.blog-morph),
+::view-transition-old(.blog-title) {
+  display: none;
+}
+
+::view-transition-new(.blog-morph),
+::view-transition-new(.blog-title) {
+  animation: none;
+}
+
+::view-transition-new(.blog-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

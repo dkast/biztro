@@ -1,12 +1,15 @@
 import { MDXContent } from "@content-collections/mdx/react"
 
+import { cn } from "@/lib/utils"
+
 interface MdxProps {
   code: string
+  className?: string
 }
 
-const Mdx = ({ code }: MdxProps) => {
+const Mdx = ({ code, className }: MdxProps) => {
   return (
-    <div className="typeset typeset-reading">
+    <div className={cn("typeset typeset-reading", className)}>
       <MDXContent code={code} />
     </div>
   )

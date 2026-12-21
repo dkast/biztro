@@ -194,7 +194,7 @@ The system supports light and dark themes as equal operating modes. Color, eleva
 
 ### Landing page: From editor to table
 
-**The Landing Type Rule.** On the homepage only, use Allo throughout, kept nearly square: roundness 10 for body copy and 25 for display type, so it reads friendly rather than bubbly. Set section titles at weight 700 (2.25rem to 3rem) and the fluid headline at 740 with 0.98 line height.
+**The Landing Type Rule.** On the homepage and blog only, use Allo throughout, kept nearly square: roundness 10 for body copy and 25 for display type, so it reads friendly rather than bubbly. Set section titles at weight 700 (2.25rem to 3rem) and the fluid headline at 740 with 0.98 line height.
 
 **The Landing Color Rule.** Orange is the only brand color on the homepage, set on a warm orange-50 cream (deep taupe in dark mode). Hot Orange carries the QR promise, the photographed backdrop, and the closing band, where the copy is taupe-950 ink and the dark pill-shaped form keeps an Ember Orange submit. Ember Orange fills every white-text button and the demo controls. No blue or yellow appears on the landing page.
 
@@ -253,7 +253,7 @@ Dashboard visualizations use a separate five-color categorical palette. Keep tho
 
 **Body Font:** Inter (with ui-sans-serif and system fallbacks)
 
-**Landing Font:** Allo (variable, homepage only, with a sans-serif fallback)
+**Landing Font:** Allo (variable, homepage and blog only, with a sans-serif fallback)
 
 **Character:** Be Vietnam Pro adds a warm, contemporary hospitality voice to high-level moments. Inter stays neutral and highly legible across dense forms, tables, navigation, and status text.
 
@@ -264,9 +264,9 @@ Dashboard visualizations use a separate five-color categorical palette. Keep tho
 - **Title** (600, 1rem, 1.25): Panel headings, grouped settings, card titles, and dialog hierarchy.
 - **Body** (400, 0.875rem, 1.429): Default product copy, form content, table rows, and descriptions.
 - **Label** (500, 0.75rem, 1.333): Badges, compact metadata, field labels, and dense navigation annotations.
-- **Landing Headline** (740, fluid up to 6rem, 0.98): The homepage hero headline only.
+- **Landing Headline** (740, fluid up to 6rem, 0.98): The homepage hero headline and the blog's lead title bands.
 - **Landing Display** (700, 2.25rem to 3rem): Homepage section titles and display moments.
-- **Landing Body** (400, 1rem, 1.5): Homepage copy, at roundness 10.
+- **Landing Body** (400, 1rem, 1.5): Homepage copy, at roundness 10. Blog articles use 1.125rem at 1.7.
 
 ### Named Rules
 

@@ -100,8 +100,8 @@ export default function Waitlist({ light = false }: { light?: boolean }) {
                   hover:bg-orange-800 focus-visible:ring-2
                   focus-visible:ring-white`,
                 light &&
-                  `bg-orange-600 font-semibold shadow-sm hover:bg-orange-700
-                    max-sm:px-2`
+                  `font-semibold shadow-sm focus-visible:ring-stone-900
+                    max-sm:px-2 dark:focus-visible:ring-orange-300`
               )}
             >
               {status === "executing" && <Ring className="mr-2" size={16} />}
