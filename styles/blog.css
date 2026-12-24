@@ -1,42 +1,82 @@
-/* Blog: every post owns a colour band that becomes its title page. */
+/*
+ * Blog: the lead post and every open article sit on the landing's sunset; other
+ * posts sit on the page itself.
+ */
 .blog-band {
-  --blog-bg: #ff7a2e;
   --blog-ink: var(--dusk-0);
-  --blog-pill: var(--dusk-0);
-  --blog-pill-ink: var(--color-orange-50);
+  --blog-ink-soft: var(--color-stone-700);
+  --blog-pill: var(--color-orange-700);
+  --blog-pill-ink: white;
   position: relative;
-  background: var(--blog-bg);
+  isolation: isolate;
   color: var(--blog-ink);
 }
 
-.blog-band[data-tone="night"] {
-  --blog-bg: var(--dusk-1);
+.dark .blog-band {
   --blog-ink: var(--color-orange-50);
-  --blog-pill: var(--color-orange-700);
-  --blog-pill-ink: white;
+  --blog-ink-soft: var(--color-taupe-300);
 }
 
-.blog-band[data-tone="peach"] {
-  --blog-bg: var(--color-orange-200);
+.blog-band.blog-sunset {
+  /* Height of the ember-to-page fade. Text stays above it, on the night. */
+  --blog-fade: clamp(11rem, 18vw, 16rem);
+  --blog-ink: var(--color-orange-50);
+  --blog-ink-soft: var(--color-orange-100);
+  --blog-pill: var(--color-orange-50);
+  --blog-pill-ink: var(--dusk-0);
+  padding-bottom: var(--blog-fade);
+}
+
+.blog-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+/* Same stops as .hero-dusk, with the fade held at a fixed height. */
+.blog-sunset .blog-sky {
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-1) calc((100% - var(--blog-fade)) * 0.41),
+    var(--dusk-2) calc(100% - var(--blog-fade)),
+    var(--color-orange-600) calc(100% - var(--blog-fade) * 0.75),
+    var(--color-orange-400) calc(100% - var(--blog-fade) * 0.57),
+    var(--color-orange-200) calc(100% - var(--blog-fade) * 0.32),
+    var(--dusk-page) 100%
+  );
 }
 
 .blog-band-soft {
-  color: color-mix(in oklab, var(--blog-ink) 88%, var(--blog-bg));
+  color: var(--blog-ink-soft);
 }
 
-/* The title link covers the band, so the band carries its focus ring. */
-.blog-band:has(a:focus-visible) {
-  outline: 3px solid var(--blog-ink);
-  outline-offset: -0.5rem;
+.blog-rule {
+  border-top: 1px solid var(--color-orange-200);
 }
 
+.dark .blog-rule {
+  border-color: var(--color-taupe-800);
+}
+
+/* The sunset already separates the lead from the first row. */
+.blog-sunset + .blog-band .blog-rule {
+  border-top: 0;
+}
+
+/* The title link covers the band; its pill shows the focus ring. */
 .blog-band a:focus-visible {
   outline: none;
 }
 
+.blog-band:has(a:focus-visible) .blog-pill {
+  outline: 3px solid var(--blog-ink);
+  outline-offset: 3px;
+}
+
 .blog-title {
   font-size: clamp(2.5rem, 7vw, 6rem);
-  font-weight: 740;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -44,7 +84,6 @@
 
 .blog-title-compact {
   font-size: clamp(2rem, 4.5vw, 4rem);
-  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -86,7 +125,7 @@
 
 .typeset.typeset-blog :where(h1, h2, h3, h4) {
   color: var(--dusk-0);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -129,30 +168,41 @@
   animation: none;
 }
 
+::view-transition-group(.blog-sky),
 ::view-transition-group(.blog-morph),
 ::view-transition-group(.blog-title) {
   animation-duration: 450ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The sky stretches with its box; the copy stays at 1:1 and is clipped. */
+::view-transition-old(.blog-sky),
+::view-transition-new(.blog-sky) {
+  height: 100%;
+  animation-duration: 180ms;
+}
+
 /*
- * Only the colour box grows or shrinks; its content stays at 1:1 and is
- * clipped. These pseudo-elements sit outside .morning, hence literal colours.
+ * The lead's sunset holds until the opened post's sunset has covered it. It is
+ * an only child when its match is the article's off-screen next-post band.
  */
+::view-transition-old(.blog-sky):only-child,
+::view-transition-old(.blog-sky-exit) {
+  animation: blog-sky-exit 450ms linear both;
+}
+
+@keyframes blog-sky-exit {
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
 ::view-transition-group(.blog-morph) {
   overflow: clip;
-}
-
-::view-transition-group(.blog-tone-sun) {
-  background: #ff7a2e;
-}
-
-::view-transition-group(.blog-tone-night) {
-  background: #2a1309;
-}
-
-::view-transition-group(.blog-tone-peach) {
-  background: var(--color-orange-200);
 }
 
 /* Titles wrap differently on each side, so swap them instead of ghosting. */

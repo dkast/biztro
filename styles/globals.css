@@ -22,6 +22,11 @@
     --typeset-leading: 1.75;
     --typeset-flow: 1.25em;
   }
+
+  .morning .typeset-reading {
+    --typeset-font-body: var(--font-allo);
+    --typeset-font-heading: var(--font-allo);
+  }
 }
 
 /*

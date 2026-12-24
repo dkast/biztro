@@ -16,15 +16,14 @@ import { cn } from "@/lib/utils"
 export default function Navbar({
   children,
   showLinks = false,
-  section
+  blog = false
 }: {
   children?: React.ReactNode
   showLinks?: boolean
-  /** Names a marketing section next to the wordmark and links to its index. */
-  section?: "blog"
+  blog?: boolean
 }) {
-  // Landing and blog share the cream header and the Allo wordmark.
-  const warm = showLinks || Boolean(section)
+  // Landing and blog share the night-to-cream header and the Allo wordmark.
+  const warm = showLinks || blog
   // Use Framer Motion's scroll tracking to derive animation values
   const { scrollY } = useScroll()
   const opacity = useTransform(scrollY, [0, 64], [0, 1], { clamp: true })
@@ -34,15 +33,15 @@ export default function Navbar({
     ["none", "0 6px 20px rgba(2,6,23,0.08)"],
     { clamp: true }
   )
-  // The landing starts and ends at night; stay see-through over those bands.
-  const [overNight, setOverNight] = useState(showLinks)
+  // Both start at night (the landing also ends there); stay see-through over it.
+  const [overNight, setOverNight] = useState(warm)
   useMotionValueEvent(scrollY, "change", y => {
-    if (showLinks) setOverNight(isOverNight(y))
+    if (warm) setOverNight(isOverNight(y, blog))
   })
   useEffect(() => {
-    if (showLinks) setOverNight(isOverNight(window.scrollY))
-  }, [showLinks])
-  const night = showLinks && overNight
+    if (warm) setOverNight(isOverNight(window.scrollY, blog))
+  }, [warm, blog])
+  const night = warm && overNight
 
   return (
     <motion.header
@@ -59,51 +58,37 @@ export default function Navbar({
             ? "bg-orange-50/95 dark:bg-taupe-950/95"
             : "bg-taupe-100/70 dark:bg-taupe-950/70"
         )}
-        style={{ opacity: showLinks ? (night ? 0 : 1) : opacity }}
+        style={{ opacity: warm ? (night ? 0 : 1) : opacity }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
       />
       <div
         className="absolute inset-0 mx-auto flex w-full max-w-7xl items-center
           justify-between px-4 sm:px-6 lg:px-8"
       >
-        <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/"
-            prefetch={false}
-            className="flex flex-row items-center gap-2"
+        <Link
+          href="/"
+          prefetch={false}
+          className="flex flex-row items-center gap-2"
+        >
+          <Image
+            src="/logo-bistro.svg"
+            alt="Logo de Biztro"
+            width={32}
+            height={32}
+            unoptimized
+          />
+          <span
+            className={cn(
+              `text-taupe-950 transition-colors duration-300
+              group-data-night:text-orange-50 dark:text-taupe-50`,
+              warm
+                ? "text-2xl font-semibold tracking-tight"
+                : "text-xl font-semibold"
+            )}
           >
-            <Image
-              src="/logo-bistro.svg"
-              alt="Logo de Biztro"
-              width={32}
-              height={32}
-              unoptimized
-            />
-            <span
-              className={cn(
-                `text-taupe-950 transition-colors duration-300
-                group-data-night:text-orange-50 dark:text-taupe-50`,
-                warm
-                  ? "text-2xl font-semibold tracking-tight"
-                  : "font-sans text-xl font-semibold",
-                // No room for both words on the narrowest phones.
-                section && "max-[22.5rem]:sr-only"
-              )}
-            >
-              biztro
-            </span>
-          </Link>
-          {section && (
-            <Link
-              href={`/${section}`}
-              className="inline-flex min-h-11 items-center text-2xl
-                font-semibold tracking-tight text-orange-700
-                dark:text-orange-300"
-            >
-              {section}
-            </Link>
-          )}
-        </div>
+            biztro
+          </span>
+        </Link>
         {showLinks && (
           <nav className="hidden space-x-6 text-base font-semibold md:flex">
             <a
@@ -154,7 +139,11 @@ export default function Navbar({
   )
 }
 
-function isOverNight(y: number) {
+function isOverNight(y: number, blog: boolean) {
+  if (blog) {
+    // Turn solid before the left-aligned title slides under the logo.
+    return y < 48 && document.querySelector(".blog-sunset") !== null
+  }
   if (y < 280) return true
   const closing = document.querySelector(".closing-flood, .closing-static")
   if (!closing) return false

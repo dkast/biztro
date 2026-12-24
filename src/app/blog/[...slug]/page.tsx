@@ -92,8 +92,8 @@ export default async function Page({ params }: Props) {
       >
         <h2
           id="blog-signup"
-          className="max-w-2xl text-3xl font-bold tracking-tight text-balance
-            sm:text-4xl"
+          className="max-w-2xl text-3xl font-semibold tracking-tight
+            text-balance sm:text-4xl"
         >
           ¿Quieres participar en nuestro programa beta?
         </h2>

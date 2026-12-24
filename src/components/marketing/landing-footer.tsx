@@ -1,3 +1,4 @@
+import MexicoMap from "@/components/marketing/mexico-map"
 import Waitlist from "@/components/marketing/waitlist"
 
 const columns = [
@@ -71,11 +72,14 @@ export default async function LandingFooter() {
         </nav>
       </div>
       <div
-        className="relative z-10 mx-auto mt-20 flex max-w-6xl justify-between
-          gap-4 px-5 text-sm text-orange-100/60 sm:px-8"
+        className="relative z-10 mx-auto mt-20 flex max-w-6xl items-center
+          justify-between gap-4 px-5 text-sm text-orange-100/60 sm:px-8"
       >
         <p>biztro &copy; {new Date().getFullYear()}</p>
-        <p>Hecho en México</p>
+        <div className="flex items-center gap-2">
+          <p>Hecho en México</p>
+          <MexicoMap className="fill-current" />
+        </div>
       </div>
       <div className="relative mt-10" aria-hidden>
         <div className="footer-glow" />

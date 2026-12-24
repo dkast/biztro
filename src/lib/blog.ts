@@ -6,16 +6,13 @@ const dateFormatter = new Intl.DateTimeFormat("es-MX", {
   timeZone: "UTC"
 })
 
-// Newest first. The newest post is "sun"; older tones count from the oldest
-// post, so publishing doesn't recolour the archive.
+// Newest first.
 export const blogPosts = allPosts
   .toSorted((a, b) => b.date.localeCompare(a.date))
-  .map((post, index) => ({
+  .map(post => ({
     ...post,
     slug: post._meta.path,
-    formattedDate: dateFormatter.format(new Date(post.date)),
-    tone:
-      index === 0 ? "sun" : (allPosts.length - index) % 2 ? "night" : "peach"
+    formattedDate: dateFormatter.format(new Date(post.date))
   }))
 
 export type BlogPost = (typeof blogPosts)[number]
