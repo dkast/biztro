@@ -38,8 +38,10 @@ export default function ClosingFlood() {
 
   return (
     <div ref={scene} className="closing-flood">
+      {/* lvh, not svh: Safari's toolbar shrinks on scroll, and a shorter stage
+          would show the page color under the scene. */}
       <div
-        className="sticky top-0 grid h-svh place-items-center overflow-hidden"
+        className="sticky top-0 grid h-lvh place-items-center overflow-hidden"
       >
         <motion.div
           aria-hidden

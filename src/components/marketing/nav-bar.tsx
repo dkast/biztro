@@ -35,12 +35,17 @@ export default function Navbar({
   )
   // Both start at night (the landing also ends there); stay see-through over it.
   const [overNight, setOverNight] = useState(warm)
+  // From the landing's closing line on, content scrolls under the logo, so the
+  // night header needs a backdrop.
+  const [isPastClosing, setIsPastClosing] = useState(false)
   useMotionValueEvent(scrollY, "change", y => {
     if (warm) setOverNight(isOverNight(y, blog))
+    if (showLinks) setIsPastClosing(isClosingLineAtNav())
   })
   useEffect(() => {
     if (warm) setOverNight(isOverNight(window.scrollY, blog))
-  }, [warm, blog])
+    if (showLinks) setIsPastClosing(isClosingLineAtNav())
+  }, [warm, blog, showLinks])
   const night = warm && overNight
 
   return (
@@ -61,6 +66,16 @@ export default function Navbar({
         style={{ opacity: warm ? (night ? 0 : 1) : opacity }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
       />
+      {showLinks && (
+        <div
+          aria-hidden
+          className={cn(
+            `pointer-events-none absolute inset-0 bg-(--dusk-0)
+            transition-opacity duration-300`,
+            isPastClosing ? "opacity-100" : "opacity-0"
+          )}
+        />
+      )}
       <div
         className="absolute inset-0 mx-auto flex w-full max-w-7xl items-center
           justify-between px-4 sm:px-6 lg:px-8"
@@ -137,6 +152,12 @@ export default function Navbar({
       </div>
     </motion.header>
   )
+}
+
+export function isClosingLineAtNav() {
+  const line = document.querySelector(".closing-line")
+  // The header is 64px tall; the rest is lead time for the backdrop's fade.
+  return line !== null && line.getBoundingClientRect().top < 96
 }
 
 export function isOverNight(y: number, blog: boolean) {

@@ -1,6 +1,51 @@
+/* On the root so the screenshot viewer, portaled to <body>, can use it too. */
+:root {
+  --dusk-0: #140a05;
+}
+
+/* Fullscreen screenshot viewer (ramka ships no styles). */
+.viewer-backdrop,
+.viewer-content {
+  transition: opacity var(--lightbox-vt-duration, 360ms) ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-closed] {
+    opacity: 0;
+  }
+}
+
+.viewer-backdrop {
+  background-color: var(--dusk-0);
+
+  /* Thins out while pulling down to close. */
+  &[data-open] {
+    opacity: calc(1 - var(--lightbox-pull-progress, 0));
+  }
+}
+
+.viewer-content {
+  font-family: var(--font-allo), sans-serif;
+
+  /* Text would sit unreadably on top of a zoomed screenshot. */
+  &:has([data-zoom]) :is([data-ramka-caption], [data-ramka-counter]) {
+    opacity: 0;
+  }
+}
+
+/* Safari tints its bars from these, so they follow the viewer while it's up. */
+html:has(.viewer-content[data-open]) {
+  &,
+  body,
+  [data-safari-edge] {
+    background-color: var(--dusk-0) !important;
+  }
+}
+
 /* Allo with low roundness: friendly, not bubbly. */
 .morning {
-  --dusk-0: #140a05;
   --dusk-1: #2a1309;
   --dusk-2: #7a2306;
   --dusk-page: var(--color-orange-50);

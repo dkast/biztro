@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import { frame } from "motion/react"
 
-import { isOverNight } from "@/components/marketing/nav-bar"
+import { isClosingLineAtNav, isOverNight } from "@/components/marketing/nav-bar"
 
 type Rgba = [number, number, number, number]
 
@@ -33,10 +33,14 @@ export default function SafariEdges({ blog = false }: { blog?: boolean }) {
 
     const paint = () => {
       const page = sample.page()
-      // Outside the night scenes the navbar is solid and owns the top edge.
-      const topColor = isOverNight(window.scrollY, blog)
-        ? sample.at(top.getBoundingClientRect().bottom)
-        : page
+      // A solid navbar owns the top edge: page colored outside the night
+      // scenes, dark from the landing's closing line on.
+      let topColor = page
+      if (!blog && isClosingLineAtNav()) {
+        topColor = sample.dusk()
+      } else if (isOverNight(window.scrollY, blog)) {
+        topColor = sample.at(top.getBoundingClientRect().bottom)
+      }
       const topCss = toCss(topColor)
       const bottomCss = toCss(sample.at(bottom.getBoundingClientRect().top))
 
@@ -83,11 +87,13 @@ export default function SafariEdges({ blog = false }: { blog?: boolean }) {
           (z 99998). */}
       <div
         ref={topRef}
+        data-safari-edge
         aria-hidden
         className="pointer-events-none fixed inset-x-0 -top-1.75 z-100000 h-3"
       />
       <div
         ref={bottomRef}
+        data-safari-edge
         aria-hidden
         className="pointer-events-none fixed inset-x-0 -bottom-1.75 z-100000
           h-3"
@@ -144,6 +150,7 @@ function createSampler(root: Element, context: CanvasRenderingContext2D) {
   }
 
   const page = () => parse(getComputedStyle(root).backgroundColor)
+  const dusk = () => parse(getComputedStyle(root).getPropertyValue("--dusk-0"))
 
   const at = (y: number): Rgba => {
     const base = page()
@@ -214,7 +221,7 @@ function createSampler(root: Element, context: CanvasRenderingContext2D) {
     return base
   }
 
-  return { at, page }
+  return { at, dusk, page }
 }
 
 // `41%`, `12px` or a computed `calc(41% - 72px)` as a fraction of `length`.
