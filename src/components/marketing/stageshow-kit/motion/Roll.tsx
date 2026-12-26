@@ -250,7 +250,12 @@ function RollNow({
       {text.slice(0, head)}
       <span ref={mid} className="ss-roll__mid">
         {old && (
-          <span key={`o${key}`} className="ss-roll__item" data-out>
+          <span
+            key={`o${key}`}
+            className="ss-roll__item"
+            data-out
+            aria-hidden="true"
+          >
             {old}
           </span>
         )}

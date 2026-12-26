@@ -131,6 +131,7 @@ export function Swap({
         <span
           key={`p${prev.id}`}
           className="ss-swap__out"
+          aria-hidden="true"
           style={{
             animationDuration: `${duration * 0.5}ms`,
             width: prev.w,
