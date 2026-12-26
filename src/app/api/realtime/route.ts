@@ -61,7 +61,18 @@ export async function GET(request: Request) {
               "type" in event &&
               event.type === "error"
             ) {
-              throw new Error("Realtime Redis subscription failed")
+              // Keep the SDK's reason in the error so Sentry shows why the
+              // subscription failed (timeout, connection limit, auth, ...)
+              // instead of a generic message that cannot be diagnosed.
+              const reason =
+                "error" in event && typeof event.error === "string"
+                  ? event.error.slice(0, 500)
+                  : null
+              throw new Error(
+                reason
+                  ? `Realtime Redis subscription failed: ${reason}`
+                  : "Realtime Redis subscription failed"
+              )
             }
             controller.enqueue(chunk)
             if (
