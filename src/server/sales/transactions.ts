@@ -20,6 +20,7 @@ type SqlNumber = number | bigint | string
 type SalesTransactionSqlRow = {
   id: string | null
   created_at: string | Date | null
+  voided_at: string | Date | null
   customer_name: string | null
   order_type: string | null
   sale_status: string | null
@@ -63,6 +64,17 @@ function parseCreatedAt(value: string | Date | null) {
   return date.toISOString()
 }
 
+function parseOptionalDate(value: string | Date | null) {
+  if (!value) return null
+
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("Invalid sale void date in query result")
+  }
+
+  return date.toISOString()
+}
+
 function mapTransaction(row: SalesTransactionSqlRow): SalesTransaction | null {
   if (row.id === null) return null
 
@@ -80,6 +92,7 @@ function mapTransaction(row: SalesTransactionSqlRow): SalesTransaction | null {
   return {
     id: row.id,
     createdAt: parseCreatedAt(row.created_at),
+    voidedAt: parseOptionalDate(row.voided_at),
     customerName: row.customer_name,
     orderType,
     status,

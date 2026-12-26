@@ -23,10 +23,12 @@ import type { SalesTransactionsPage } from "@/lib/types/sales"
 
 export function SalesTransactionsTable({
   data,
-  hasActiveFilters
+  hasActiveFilters,
+  dateBasis = "created"
 }: {
   data: SalesTransactionsPage
   hasActiveFilters: boolean
+  dateBasis?: "created" | "voided"
 }) {
   if (data.totalCount === 0) {
     return (
@@ -63,7 +65,9 @@ export function SalesTransactionsTable({
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead>Fecha</TableHead>
+              <TableHead>
+                {dateBasis === "voided" ? "Fecha de anulación" : "Fecha"}
+              </TableHead>
               <TableHead>Cliente</TableHead>
               <TableHead className="hidden md:table-cell">Tipo</TableHead>
               <TableHead>Estado</TableHead>
@@ -94,6 +98,7 @@ export function SalesTransactionsTable({
                 <SalesTransactionRow
                   key={transaction.id}
                   transaction={transaction}
+                  dateBasis={dateBasis}
                 />
               ))
             )}

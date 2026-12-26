@@ -9,11 +9,6 @@ import {
   getPaymentStatus
 } from "@/lib/payments"
 import prisma from "@/lib/prisma"
-import {
-  formatSalesClosingDateValue,
-  getSalesClosingDateValue,
-  parseSalesClosingDateValue
-} from "@/lib/sales-closing-date"
 import type { SalesDashboardPeriod } from "@/lib/sales-dashboard-period"
 import {
   getCollectionBreakdown,
@@ -22,12 +17,19 @@ import {
   type CollectionPaymentRow,
   type FinancialSaleRow
 } from "@/lib/sales-reporting"
+import {
+  getSalesReportingDate,
+  getSalesReportingDateTime,
+  parseSalesReportingDate,
+  salesReportingTimeZone
+} from "@/lib/sales-reporting-date"
 import type {
   PaymentMethod,
   SalePaymentHistoryItem
 } from "@/lib/types/payments"
 import { paymentMethodValues } from "@/lib/types/payments"
 import {
+  normalizeVoidReason,
   salesOrderTypeValues,
   type SaleDetail,
   type SalesBestSeller,
@@ -41,7 +43,8 @@ import {
   type SalesDashboardData,
   type SalesOrderType,
   type SalesRecentSale,
-  type SalesRevenueByOrderType
+  type SalesRevenueByOrderType,
+  type SalesVoidedReasonBreakdown
 } from "@/lib/types/sales"
 import { getCacheBustedImageUrl } from "@/lib/utils"
 
@@ -135,29 +138,27 @@ function buildCollectionChartBuckets({
   })
 }
 
-function startOfDay(date = new Date()) {
-  const next = new Date(date)
-  next.setHours(0, 0, 0, 0)
-  return next
+function startOfDay(date: Date) {
+  return getSalesReportingDate(date).toDate(salesReportingTimeZone)
 }
 
-function startOfNextDay(date = new Date()) {
-  const next = startOfDay(date)
-  next.setDate(next.getDate() + 1)
-  return next
+function startOfNextDay(date: Date) {
+  return getSalesReportingDate(date)
+    .add({ days: 1 })
+    .toDate(salesReportingTimeZone)
 }
 
-function startOfMonth(date = new Date()) {
-  const next = new Date(date)
-  next.setDate(1)
-  next.setHours(0, 0, 0, 0)
-  return next
+function startOfMonth(date: Date) {
+  return getSalesReportingDate(date)
+    .set({ day: 1 })
+    .toDate(salesReportingTimeZone)
 }
 
-function startOfNextMonth(date = new Date()) {
-  const next = startOfMonth(date)
-  next.setMonth(next.getMonth() + 1)
-  return next
+function startOfNextMonth(date: Date) {
+  return getSalesReportingDate(date)
+    .set({ day: 1 })
+    .add({ months: 1 })
+    .toDate(salesReportingTimeZone)
 }
 
 function completedSalesWhere(
@@ -273,26 +274,19 @@ async function hasSalesCreditHistory(organizationId: string) {
   return rows.length > 0
 }
 
-function startOfRollingPeriod(
-  period: SalesDashboardPeriod,
-  date = new Date()
-): Date {
-  const next = startOfDay(date)
-
-  switch (period) {
-    case "7d":
-      next.setDate(next.getDate() - 6)
-      return next
-    case "1m":
-      next.setMonth(next.getMonth() - 1)
-      return next
-    case "3m":
-      next.setMonth(next.getMonth() - 3)
-      return next
-    case "1y":
-      next.setFullYear(next.getFullYear() - 1)
-      return next
+function startOfRollingPeriod(period: SalesDashboardPeriod, now: Date): Date {
+  const today = getSalesReportingDate(now)
+  if (period === "7d") {
+    return today.subtract({ days: 6 }).toDate(salesReportingTimeZone)
   }
+
+  // Keep the existing overflow behavior for months with fewer days.
+  const months = period === "1m" ? 1 : period === "3m" ? 3 : 12
+  return today
+    .set({ day: 1 })
+    .subtract({ months })
+    .add({ days: today.day - 1 })
+    .toDate(salesReportingTimeZone)
 }
 
 function getSalesChartBucketType(period: SalesDashboardPeriod) {
@@ -300,25 +294,23 @@ function getSalesChartBucketType(period: SalesDashboardPeriod) {
 }
 
 const salesChartDayLabelFormatter = new Intl.DateTimeFormat("es-MX", {
+  timeZone: salesReportingTimeZone,
   day: "numeric",
   month: "short"
 })
 
 const salesChartMonthLabelFormatter = new Intl.DateTimeFormat("es-MX", {
+  timeZone: salesReportingTimeZone,
   month: "short",
   year: "2-digit"
 })
 
 function getDayBucketKey(date: Date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0")
-  ].join("-")
+  return getSalesReportingDate(date).toString()
 }
 
 function getMonthBucketKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
+  return getDayBucketKey(date).slice(0, 7)
 }
 
 function buildSalesChartBuckets({
@@ -541,28 +533,68 @@ async function getVoidedSalesTotals(
   startDate: Date,
   endDate: Date,
   currency: Currency
-) {
-  const totals = await prisma.sale.aggregate({
-    where: {
-      organizationId,
-      status: "VOID",
-      currency,
-      createdAt: {
-        gte: startDate,
-        lt: endDate
-      }
-    },
-    _sum: {
-      total: true
-    },
-    _count: {
-      id: true
+): Promise<{
+  amount: number
+  sales: number
+  byReason: SalesVoidedReasonBreakdown[]
+}> {
+  const rows = await prisma.$queryRaw<
+    Array<{ reason: string | null; sales: number | bigint; amount: number }>
+  >`
+    SELECT
+      COALESCE(NULLIF(TRIM(s."voidReason"), ''), NULLIF(TRIM(o."cancelReason"), '')) AS reason,
+      COUNT(*) AS sales,
+      SUM(s."total") AS amount
+    FROM "Sale" s
+    LEFT JOIN "Order" o ON o."saleId" = s."id" AND o."organizationId" = s."organizationId"
+    WHERE s."organizationId" = ${organizationId}
+      AND s."status" = 'VOID'
+      AND s."currency" = ${currency}
+      AND (
+        (s."voidedAt" >= ${startDate} AND s."voidedAt" < ${endDate})
+        OR (s."voidedAt" IS NULL AND s."createdAt" >= ${startDate} AND s."createdAt" < ${endDate})
+      )
+    GROUP BY reason
+  `
+
+  const grouped = new Map<string | null, { sales: number; amount: number }>()
+  let totalSales = 0
+  let totalAmount = 0
+
+  for (const row of rows) {
+    const reason = normalizeVoidReason(row.reason)
+    const sales = Number(row.sales)
+    const amount = Number(row.amount ?? 0)
+    totalSales += sales
+    totalAmount += amount
+
+    const existing = grouped.get(reason)
+    if (existing) {
+      existing.sales += sales
+      existing.amount += amount
+    } else {
+      grouped.set(reason, { sales, amount })
     }
-  })
+  }
+
+  const byReason = [...grouped.entries()]
+    .map(([reason, totals]) => ({
+      reason,
+      sales: totals.sales,
+      amount: roundMoney(totals.amount)
+    }))
+    .sort((a, b) => {
+      if (b.sales !== a.sales) return b.sales - a.sales
+      if (b.amount !== a.amount) return b.amount - a.amount
+      if (a.reason === null) return 1
+      if (b.reason === null) return -1
+      return a.reason.localeCompare(b.reason, "es-MX")
+    })
 
   return {
-    amount: roundMoney(totals._sum.total ?? 0),
-    sales: totals._count.id
+    amount: roundMoney(totalAmount),
+    sales: totalSales,
+    byReason
   }
 }
 
@@ -686,12 +718,13 @@ async function getRecentSales(
 }
 
 const salesClosingHourLabelFormatter = new Intl.DateTimeFormat("es-MX", {
+  timeZone: "UTC",
   hour: "numeric",
   hour12: true
 })
 
 function getHourLabel(hour: number) {
-  return salesClosingHourLabelFormatter.format(new Date(2000, 0, 1, hour))
+  return salesClosingHourLabelFormatter.format(Date.UTC(2000, 0, 1, hour))
 }
 
 function getHourlySalesBuckets(
@@ -723,7 +756,7 @@ function getHourlySalesBuckets(
   }
 
   for (const sale of sales) {
-    const bucket = buckets.get(sale.createdAt.getHours())
+    const bucket = buckets.get(getSalesReportingDateTime(sale.createdAt).hour)
 
     if (!bucket) continue
 
@@ -756,7 +789,9 @@ function getHourlySalesBuckets(
   for (const payment of payments) {
     if (payment.status === "VOID") continue
 
-    const bucket = buckets.get(payment.createdAt.getHours())
+    const bucket = buckets.get(
+      getSalesReportingDateTime(payment.createdAt).hour
+    )
 
     if (!bucket) continue
 
@@ -1057,6 +1092,8 @@ export async function getSalesDashboardData(
       periodPaidAtSale: 0,
       periodCreditGenerated: 0,
       periodReceivableCollection: 0,
+      periodVoidedSales: 0,
+      periodVoidedAmount: 0,
       collectionBreakdown: [],
       collectionChart: [],
       hasCreditHistory: false,
@@ -1082,7 +1119,8 @@ export async function getSalesDashboardData(
     periodPayments,
     bestSellers,
     recentSales,
-    receivablesSummary
+    receivablesSummary,
+    periodVoided
   ] = await Promise.all([
     getSalesChartRows(organizationId, periodStart, tomorrowStart, currency),
     getCollectionPaymentRows(
@@ -1099,7 +1137,8 @@ export async function getSalesDashboardData(
     ),
     getBestSellers(organizationId, periodStart, tomorrowStart, currency, 5),
     getRecentSales(organizationId, currency, undefined, 5),
-    getReceivablesDashboardSummary(organizationId)
+    getReceivablesDashboardSummary(organizationId),
+    getVoidedSalesTotals(organizationId, periodStart, tomorrowStart, currency)
   ])
 
   const todaySalesRows = periodSales.filter(
@@ -1135,6 +1174,8 @@ export async function getSalesDashboardData(
     periodPaidAtSale: periodMetrics.paidAtSale,
     periodCreditGenerated: periodMetrics.creditGenerated,
     periodReceivableCollection: periodMetrics.receivableCollection,
+    periodVoidedSales: periodVoided.sales,
+    periodVoidedAmount: periodVoided.amount,
     collectionBreakdown: getCollectionBreakdown(periodPayments),
     collectionChart: buildCollectionChartBuckets({
       payments: periodPayments,
@@ -1158,17 +1199,16 @@ export async function getSalesDashboardData(
 
 export async function getSalesClosingData(
   organizationId: string,
-  selectedDateValue = getSalesClosingDateValue()
+  selectedDateValue?: string
 ): Promise<SalesClosingData> {
   "use cache: private"
   cacheLife({ stale: 30 })
 
   const selectedDate =
-    parseSalesClosingDateValue(selectedDateValue) ?? new Date()
-  const normalizedSelectedDateValue = formatSalesClosingDateValue(selectedDate)
-  const previousDate = new Date(selectedDate)
-  previousDate.setDate(previousDate.getDate() - 1)
-  const normalizedPreviousDateValue = formatSalesClosingDateValue(previousDate)
+    parseSalesReportingDate(selectedDateValue) ?? getSalesReportingDate()
+  const normalizedSelectedDateValue = selectedDate.toString()
+  const previousDate = selectedDate.subtract({ days: 1 })
+  const normalizedPreviousDateValue = previousDate.toString()
 
   if (!organizationId) {
     return {
@@ -1188,6 +1228,7 @@ export async function getSalesClosingData(
       hasCreditHistory: false,
       voidedSales: 0,
       voidedAmount: 0,
+      voidedByReason: [],
       topProduct: null,
       previous: {
         revenue: 0,
@@ -1208,9 +1249,11 @@ export async function getSalesClosingData(
 
   cacheTag(`sales-${organizationId}`)
 
-  const selectedDayStart = startOfDay(selectedDate)
-  const tomorrowStart = startOfNextDay(selectedDate)
-  const previousDayStart = startOfDay(previousDate)
+  const selectedDayStart = selectedDate.toDate(salesReportingTimeZone)
+  const tomorrowStart = selectedDate
+    .add({ days: 1 })
+    .toDate(salesReportingTimeZone)
+  const previousDayStart = previousDate.toDate(salesReportingTimeZone)
 
   const currency = await getOrganizationCurrency(organizationId)
   const [
@@ -1307,6 +1350,7 @@ export async function getSalesClosingData(
     hasCreditHistory,
     voidedSales: voidedTotals.sales,
     voidedAmount: voidedTotals.amount,
+    voidedByReason: voidedTotals.byReason,
     topProduct: bestSellers[0] ?? null,
     previous: {
       revenue: previousMetrics.sales,

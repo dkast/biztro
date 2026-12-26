@@ -55,6 +55,14 @@ export const voidReasonLabels = {
   OTHER: "Otro"
 } as const satisfies Record<VoidReason, string>
 
+export function normalizeVoidReason(reason: string | null): string | null {
+  const trimmed = reason?.trim()
+  if (!trimmed) return null
+  return Object.hasOwn(voidReasonLabels, trimmed)
+    ? voidReasonLabels[trimmed as VoidReason]
+    : trimmed
+}
+
 export const salesOrderTypeLabels = {
   DINE_IN: "Para aquí",
   TAKEOUT: "Para llevar",
@@ -180,6 +188,7 @@ export type SalesTransactionPaymentMethod = z.infer<
 export type SalesTransaction = {
   id: string
   createdAt: string
+  voidedAt: string | null
   customerName: string | null
   orderType: SalesOrderType
   status: SaleStatus
@@ -253,6 +262,8 @@ export type SalesDashboardData = {
   periodPaidAtSale: number
   periodCreditGenerated: number
   periodReceivableCollection: number
+  periodVoidedSales: number
+  periodVoidedAmount: number
   collectionBreakdown: SalesCollectionBreakdown[]
   collectionChart: SalesCollectionChartBucket[]
   hasCreditHistory: boolean
@@ -297,6 +308,12 @@ export type SalesClosingComparison = {
   receivableCollection: number
 }
 
+export type SalesVoidedReasonBreakdown = {
+  reason: string | null
+  sales: number
+  amount: number
+}
+
 export type SalesClosingData = {
   selectedDateValue: string
   previousDateValue: string
@@ -314,6 +331,7 @@ export type SalesClosingData = {
   hasCreditHistory: boolean
   voidedSales: number
   voidedAmount: number
+  voidedByReason: SalesVoidedReasonBreakdown[]
   topProduct: SalesBestSeller | null
   previous: SalesClosingComparison
   bestSellers: SalesBestSeller[]
