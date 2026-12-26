@@ -139,7 +139,7 @@ export default function Navbar({
   )
 }
 
-function isOverNight(y: number, blog: boolean) {
+export function isOverNight(y: number, blog: boolean) {
   if (blog) {
     // Turn solid before the left-aligned title slides under the logo.
     return y < 48 && document.querySelector(".blog-sunset") !== null

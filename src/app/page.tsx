@@ -14,6 +14,7 @@ import HowItWorks from "@/components/marketing/how-it-works"
 import LandingFooter from "@/components/marketing/landing-footer"
 import Navbar from "@/components/marketing/nav-bar"
 import Pricing from "@/components/marketing/pricing"
+import SafariEdges from "@/components/marketing/safari-edges"
 import { allo } from "@/app/fonts/allo"
 
 export const instant = false
@@ -34,6 +35,7 @@ export default async function Page() {
       className={`${allo.variable} morning relative bg-orange-50
         dark:bg-taupe-950`}
     >
+      <SafariEdges />
       <Navbar showLinks />
       <main>
         <Hero />
