@@ -56,6 +56,11 @@ export function LiveStatus({
         />
         <span>
           {stateCopy[state]}
+          {(state === "connecting" || state === "syncing") && (
+            <span className="sr-only">
+              . Las acciones estarán disponibles al sincronizar los datos.
+            </span>
+          )}
           {!isHealthy && (
             <span className="text-muted-foreground font-normal">
               {" "}

@@ -16,6 +16,7 @@ import {
   EmptyTitle
 } from "@/components/ui/empty"
 import { formatPrice, type Currency } from "@/lib/currency"
+import { formatSalesClosingShortDateLabel } from "@/lib/sales-closing-date"
 import type { SalesClosingHourlyBucket } from "@/lib/types/sales"
 
 function SalesClosingHourlyYAxis({ currency }: { currency: Currency }) {
@@ -48,12 +49,19 @@ SalesClosingHourlyYAxis.displayName = "YAxis"
 
 export function SalesClosingHourlyChart({
   hourly,
-  currency
+  currency,
+  selectedDateValue,
+  isToday = false
 }: {
   hourly: SalesClosingHourlyBucket[]
   currency: Currency
+  selectedDateValue: string
+  isToday?: boolean
 }) {
   const hasSales = hourly.some(bucket => bucket.todayOrders > 0)
+  const tooltipDateLabel = isToday
+    ? "Hoy"
+    : formatSalesClosingShortDateLabel(selectedDateValue) || selectedDateValue
 
   if (!hasSales) {
     return (
@@ -73,6 +81,20 @@ export function SalesClosingHourlyChart({
 
   return (
     <div className="space-y-2">
+      <div
+        className="text-muted-foreground flex flex-wrap items-center gap-x-4
+          gap-y-1 text-xs"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-2 rounded-xs"
+            style={{ backgroundColor: chartCssVars.linePrimary }}
+          />
+          Barras: ventas por hora
+        </span>
+        <span>Pasa el cursor o toca una barra para ver lo cobrado</span>
+      </div>
       <BarChart
         data={hourly}
         xDataKey="label"
@@ -107,11 +129,14 @@ export function SalesClosingHourlyChart({
               <div className="rounded-md px-3 py-2 text-sm shadow-sm">
                 <div className="font-medium">{label}</div>
                 <div className="mt-1 flex flex-col gap-1 text-gray-400">
-                  <span>
-                    Hoy: {todayOrders} ventas ·{" "}
+                  <span className="tabular-nums">
+                    {tooltipDateLabel}: {todayOrders}{" "}
+                    {todayOrders === 1 ? "venta" : "ventas"} ·{" "}
                     {formatPrice(todayRevenue, currency)}
                   </span>
-                  <span>Cobrado: {formatPrice(todayCollected, currency)}</span>
+                  <span className="tabular-nums">
+                    Cobrado: {formatPrice(todayCollected, currency)}
+                  </span>
                 </div>
               </div>
             )

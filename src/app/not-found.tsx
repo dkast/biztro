@@ -7,11 +7,11 @@ import { allo } from "@/app/fonts/allo"
 
 export default function NotFound() {
   return (
-    <div className={`${allo.variable} morning flex h-dvh w-full flex-col`}>
+    <div className={`${allo.variable} morning flex min-h-dvh w-full flex-col`}>
       <Navbar />
       <div
-        className="flex h-96 grow flex-col items-center justify-center gap-6
-          sm:gap-12"
+        className="flex grow flex-col items-center justify-center gap-6 px-4
+          py-12 sm:gap-12"
       >
         <h1
           className="font-display text-6xl font-semibold text-gray-800

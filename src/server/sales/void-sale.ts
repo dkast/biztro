@@ -50,7 +50,12 @@ export async function voidSaleRecord(
   if (waitForKitchen) {
     const order = await tx.order.findFirst({
       where: { organizationId, saleId },
-      select: { id: true, status: true, cancellationAcknowledgedAt: true }
+      select: {
+        id: true,
+        status: true,
+        routedToKitchen: true,
+        cancellationAcknowledgedAt: true
+      }
     })
     if (order?.status === "CANCELLED") {
       return {
@@ -59,7 +64,7 @@ export async function voidSaleRecord(
         cancellationPending: !order.cancellationAcknowledgedAt
       }
     }
-    if (order) {
+    if (order?.routedToKitchen) {
       await cancelLinkedKitchenOrder(tx, {
         organizationId,
         saleId,
@@ -68,6 +73,18 @@ export async function voidSaleRecord(
         cancelledAt: voidedAt
       })
       return { blocked: false, count: 1, cancellationPending: true }
+    }
+    if (order && !order.routedToKitchen) {
+      await tx.order.update({
+        where: { id: order.id },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: voidedAt,
+          cancelledByUserId: userId,
+          cancelReason: reason,
+          cancellationAcknowledgedAt: voidedAt
+        }
+      })
     }
   }
 

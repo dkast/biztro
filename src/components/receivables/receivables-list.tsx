@@ -73,7 +73,57 @@ export function ReceivablesList({
           placeholder="Buscar cliente"
         />
       </div>
-      <div className="border-border overflow-x-auto rounded-lg border">
+      <ul className="flex flex-col gap-3 md:hidden">
+        {filteredCustomers.map(customer => (
+          <li key={customer.id} className="border-border rounded-lg border p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium break-words">{customer.name}</p>
+                {customer.phone && (
+                  <p className="text-muted-foreground text-xs">
+                    {customer.phone}
+                  </p>
+                )}
+              </div>
+              <div className="shrink-0 text-right">
+                {customer.summaries.map(summary => (
+                  <p
+                    key={summary.currency}
+                    className="font-medium tabular-nums"
+                  >
+                    {formatPrice(summary.balanceMinor / 100, summary.currency)}
+                  </p>
+                ))}
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1">
+              {customer.summaries.map(summary => (
+                <Badge key={summary.currency} variant="secondary">
+                  {summary.openSales}{" "}
+                  {summary.openSales === 1 ? "venta" : "ventas"} ·{" "}
+                  {summary.currency}
+                </Badge>
+              ))}
+            </div>
+            <p className="text-muted-foreground mt-3 text-xs">
+              Último movimiento:{" "}
+              {new Intl.DateTimeFormat("es-MX", {
+                dateStyle: "medium"
+              }).format(new Date(customer.lastMovementAt))}
+            </p>
+            <Button variant="outline" size="sm" asChild className="mt-3">
+              <Link href={`/dashboard/sales/receivables/${customer.id}`}>
+                <UserRound data-icon="inline-start" />
+                Ver detalle
+              </Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <div
+        className="border-border hidden overflow-x-auto rounded-lg border
+          md:block"
+      >
         <Table className="min-w-[42rem]">
           <TableHeader className="bg-muted/40">
             <TableRow>

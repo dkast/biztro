@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { ReceiptText } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 
@@ -94,6 +95,19 @@ export default async function SalesTransactionsPage(props: {
               />
             </PageSubtitle.Actions>
           </PageSubtitle>
+
+          <p className="text-muted-foreground text-sm">
+            Esta lista muestra ventas, no movimientos individuales de abonos.
+            Consulta los pagos en el detalle del cliente o el resumen por método
+            en el{" "}
+            <Link
+              href="/dashboard/sales/closing"
+              className="underline underline-offset-4"
+            >
+              cierre diario
+            </Link>
+            .
+          </p>
 
           <SalesTransactionsFilterBar
             validationError={

@@ -46,8 +46,8 @@ import { registerCustomerPayment } from "@/server/actions/payments/mutations"
 import { formatPrice } from "@/lib/currency"
 import { allocatePaymentFIFO } from "@/lib/payments"
 import type {
-  CustomerReceivablesDetail,
-  ReceivableCurrencySummary
+  CustomerCurrencySummary,
+  CustomerReceivablesDetail
 } from "@/lib/types/customers"
 import {
   paymentMethodLabels,
@@ -240,7 +240,7 @@ export function CustomerReceivablesDetailView({
   )
 }
 
-function BalanceSummary({ summary }: { summary: ReceivableCurrencySummary }) {
+function BalanceSummary({ summary }: { summary: CustomerCurrencySummary }) {
   return (
     <div className="border-border rounded-lg border p-5">
       <p className="text-muted-foreground text-sm">
@@ -252,6 +252,11 @@ function BalanceSummary({ summary }: { summary: ReceivableCurrencySummary }) {
       <p className="text-muted-foreground mt-1 text-sm">
         {summary.openSales}{" "}
         {summary.openSales === 1 ? "venta abierta" : "ventas abiertas"}
+      </p>
+      <p className="text-muted-foreground mt-3 text-sm">
+        Ventas completadas:{" "}
+        {formatPrice(summary.totalMinor / 100, summary.currency)}
+        {" · "}Pagado: {formatPrice(summary.paidMinor / 100, summary.currency)}
       </p>
     </div>
   )
@@ -380,7 +385,7 @@ function RegisterPaymentDialog({
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [currency, setCurrency] = useState(
-    detail.summaries[0]?.currency ?? "MXN"
+    detail.openSales[0]?.currency ?? "MXN"
   )
   const [amount, setAmount] = useState("")
   const [method, setMethod] = useState<PaymentMethod>(
@@ -465,12 +470,17 @@ function RegisterPaymentDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {detail.summaries.map(summary => (
-                  <SelectItem key={summary.currency} value={summary.currency}>
-                    {summary.currency} ·{" "}
-                    {formatPrice(summary.balanceMinor / 100, summary.currency)}
-                  </SelectItem>
-                ))}
+                {detail.summaries
+                  .filter(summary => summary.balanceMinor > 0)
+                  .map(summary => (
+                    <SelectItem key={summary.currency} value={summary.currency}>
+                      {summary.currency} ·{" "}
+                      {formatPrice(
+                        summary.balanceMinor / 100,
+                        summary.currency
+                      )}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </Field>

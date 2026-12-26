@@ -1,7 +1,10 @@
 import { ReceiptText } from "lucide-react"
 import Link from "next/link"
 
-import { SalesTransactionRow } from "@/components/sales/sales-transaction-row"
+import {
+  SalesTransactionCard,
+  SalesTransactionRow
+} from "@/components/sales/sales-transaction-row"
 import { SalesTransactionsPagination } from "@/components/sales/sales-transactions-controls"
 import { Button } from "@/components/ui/button"
 import {
@@ -61,7 +64,22 @@ export function SalesTransactionsTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-lg border">
+      <ul className="flex flex-col gap-3 md:hidden">
+        {data.transactions.map(transaction => (
+          <li key={transaction.id}>
+            <SalesTransactionCard
+              transaction={transaction}
+              dateBasis={dateBasis}
+            />
+          </li>
+        ))}
+        {data.transactions.length === 0 && (
+          <li className="text-muted-foreground py-8 text-center text-sm">
+            No hay transacciones en esta página.
+          </li>
+        )}
+      </ul>
+      <div className="hidden overflow-hidden rounded-lg border md:block">
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>

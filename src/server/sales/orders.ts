@@ -88,6 +88,7 @@ export async function getKitchenBoard(
     prisma.order.findMany({
       where: {
         organizationId,
+        routedToKitchen: true,
         status: { in: ["OPEN", "SETTLED"] },
         kitchenStatus: { in: ["NEW", "PREPARING"] }
       },
@@ -98,6 +99,7 @@ export async function getKitchenBoard(
     prisma.order.findMany({
       where: {
         organizationId,
+        routedToKitchen: true,
         status: "CANCELLED",
         cancellationAcknowledgedAt: null
       },
@@ -132,6 +134,7 @@ export async function getKitchenReadyOrders(
 ): Promise<KitchenReadyPage> {
   const where = {
     organizationId,
+    routedToKitchen: true,
     status: { in: ["OPEN", "SETTLED"] },
     kitchenStatus: "READY"
   } satisfies Prisma.OrderWhereInput

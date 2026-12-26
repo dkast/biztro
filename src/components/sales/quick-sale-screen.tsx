@@ -592,8 +592,7 @@ export function QuickSaleScreen({
 
           <div
             key={`${selectedCategory}:${deferredSearch}`}
-            className="no-scrollbar lg:scroll-fade lg:scroll-fade-6 lg:min-h-0
-              lg:flex-1 lg:overflow-y-auto"
+            className="no-scrollbar lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
           >
             <ProductGrid
               products={filteredProducts}
@@ -1086,6 +1085,9 @@ function OrderContextFields({
               autoFocus
               onChange={event => onLabelChange(event.target.value)}
             />
+            <p className="text-muted-foreground text-xs">
+              Identifica la orden; no vincula un cliente registrado.
+            </p>
           </Field>
           <Field className="gap-1.5">
             <FieldLabel htmlFor={`${idPrefix}-order-notes`}>

@@ -1,4 +1,4 @@
-import { CreditCard, MapPin, Settings, Users, WalletCards } from "lucide-react"
+import { Banknote, CreditCard, MapPin, Settings, Users } from "lucide-react"
 
 import { DashboardSecondaryNav } from "@/components/dashboard/dashboard-secondary-nav"
 import type { SecondaryNavItem } from "@/components/dashboard/secondary-nav"
@@ -15,9 +15,9 @@ const SecondaryNavItems = [
     icon: <MapPin className="size-4 shrink-0" />
   },
   {
-    title: "Pagos",
-    href: "dashboard/settings/payments",
-    icon: <WalletCards className="size-4 shrink-0" />
+    title: "Ventas y operación",
+    href: "dashboard/settings/sales",
+    icon: <Banknote className="size-4 shrink-0" />
   },
   {
     title: "Miembros",

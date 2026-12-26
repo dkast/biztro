@@ -233,7 +233,8 @@ export async function createOrderRecord(
     label,
     notes,
     requestId,
-    saleId
+    saleId,
+    routedToKitchen = true
   }: {
     organizationId: string
     userId: string
@@ -246,6 +247,7 @@ export async function createOrderRecord(
     notes: string | null
     requestId: string | null
     saleId?: string
+    routedToKitchen?: boolean
   }
 ) {
   const lastOrder = await tx.order.findFirst({
@@ -261,6 +263,8 @@ export async function createOrderRecord(
       number: (lastOrder?.number ?? 0) + 1,
       status: saleId ? "SETTLED" : "OPEN",
       paymentTiming,
+      routedToKitchen,
+      kitchenStatus: routedToKitchen ? "NEW" : "READY",
       orderType,
       currency,
       total,
@@ -269,6 +273,7 @@ export async function createOrderRecord(
       requestId,
       createdByUserId: userId,
       submittedAt: now,
+      readyAt: routedToKitchen ? null : now,
       settledAt: saleId ? now : null,
       saleId,
       items: {

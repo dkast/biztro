@@ -9,6 +9,7 @@ import {
 } from "@/lib/payments"
 import prisma from "@/lib/prisma"
 import type {
+  CustomerCurrencySummary,
   CustomerOpenSale,
   CustomerOption,
   CustomerReceivablesDetail,
@@ -64,6 +65,31 @@ function toSummaries(
 
     current.balanceMinor += summary.balanceMinor
     current.openSales += 1
+    byCurrency.set(sale.currency, current)
+  }
+
+  return [...byCurrency.values()].sort((a, b) =>
+    a.currency.localeCompare(b.currency)
+  )
+}
+
+function toCustomerSummaries(sales: Parameters<typeof toSummaries>[0]) {
+  const byCurrency = new Map<string, CustomerCurrencySummary>()
+
+  for (const sale of sales) {
+    const summary = getSalePaymentSummary(sale)
+    const current = byCurrency.get(sale.currency) ?? {
+      currency: sale.currency,
+      totalMinor: 0,
+      paidMinor: 0,
+      balanceMinor: 0,
+      openSales: 0
+    }
+
+    current.totalMinor += summary.totalMinor
+    current.paidMinor += summary.paidMinor
+    current.balanceMinor += summary.balanceMinor
+    if (summary.balanceMinor > 0) current.openSales += 1
     byCurrency.set(sale.currency, current)
   }
 
@@ -230,7 +256,7 @@ export async function getCustomerReceivablesDetail(
       notes: customer.notes
     },
     openSales,
-    summaries: toSummaries(customer.sales),
+    summaries: toCustomerSummaries(customer.sales),
     payments: customer.payments.map(payment => ({
       id: payment.id,
       createdAt: payment.createdAt.toISOString(),

@@ -28,7 +28,12 @@ export default async function CustomerReceivablesPage(props: {
     getPaymentFeatureState(organization.id)
   ])
   if (!detail) notFound()
-  if (!paymentFeatureState?.hasCreditHistory) notFound()
+  if (
+    !paymentFeatureState ||
+    (!paymentFeatureState.creditEnabled &&
+      !paymentFeatureState.hasCreditHistory)
+  )
+    notFound()
 
   return (
     <div

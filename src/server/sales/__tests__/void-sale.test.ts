@@ -36,8 +36,8 @@ beforeAll(async () => {
   await db.$executeRawUnsafe(`
     CREATE TABLE "Order" (
       id TEXT PRIMARY KEY, organizationId TEXT, saleId TEXT,
-      status TEXT, kitchenStatus TEXT, cancelledAt DATETIME,
-      cancelledByUserId TEXT, cancelReason TEXT,
+      status TEXT, routedToKitchen INTEGER DEFAULT 1, kitchenStatus TEXT,
+      cancelledAt DATETIME, cancelledByUserId TEXT, cancelReason TEXT,
       cancellationAcknowledgedAt DATETIME, updatedAt DATETIME,
       number INTEGER DEFAULT 1, paymentTiming TEXT DEFAULT 'PAY_FIRST',
       orderType TEXT DEFAULT 'DINE_IN', currency TEXT DEFAULT 'MXN',
@@ -141,5 +141,60 @@ describe("prepaid cancellation with Prisma and LibSQL", () => {
         where: { status: "CANCELLED", cancellationAcknowledgedAt: null }
       })
     ).toBe(0)
+  })
+
+  it("voids immediately without waiting for kitchen when routedToKitchen is false", async () => {
+    await db.$executeRaw`
+      INSERT INTO Sale (id, organizationId, status)
+      VALUES ('sale-no-kds', 'org', 'COMPLETED')
+    `
+    await db.$executeRaw`
+      INSERT INTO Payment (id, organizationId, status)
+      VALUES ('payment-no-kds', 'org', 'ACTIVE')
+    `
+    await db.$executeRaw`
+      INSERT INTO PaymentAllocation (id, paymentId, saleId)
+      VALUES ('allocation-no-kds', 'payment-no-kds', 'sale-no-kds')
+    `
+    await db.$executeRaw`
+      INSERT INTO "Order" (id, organizationId, saleId, status, routedToKitchen, kitchenStatus)
+      VALUES ('order-no-kds', 'org', 'sale-no-kds', 'SETTLED', 0, 'READY')
+    `
+    const voidedAt = new Date("2026-11-12T13:00:00Z")
+
+    const result = await db.$transaction(tx =>
+      voidSaleRecord(tx, {
+        organizationId: "org",
+        saleId: "sale-no-kds",
+        userId: "cashier",
+        reason: "Error de cobro",
+        voidedAt,
+        waitForKitchen: true
+      })
+    )
+
+    expect(result).toEqual({
+      blocked: false,
+      count: 1,
+      cancellationPending: false
+    })
+    expect(
+      await db.order.findUnique({
+        where: { id: "order-no-kds" },
+        select: { status: true, cancellationAcknowledgedAt: true }
+      })
+    ).toEqual({ status: "CANCELLED", cancellationAcknowledgedAt: voidedAt })
+    expect(
+      await db.sale.findUnique({
+        where: { id: "sale-no-kds" },
+        select: { status: true, voidReason: true }
+      })
+    ).toEqual({ status: "VOID", voidReason: "Error de cobro" })
+    expect(
+      await db.payment.findUnique({
+        where: { id: "payment-no-kds" },
+        select: { status: true, voidReason: true }
+      })
+    ).toEqual({ status: "VOID", voidReason: "Error de cobro" })
   })
 })

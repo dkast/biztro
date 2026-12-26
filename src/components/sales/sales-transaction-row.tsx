@@ -68,6 +68,65 @@ function getPaymentMethodsLabel(transaction: SalesTransaction) {
     .join(", ")
 }
 
+export function SalesTransactionCard({
+  transaction,
+  dateBasis = "created"
+}: {
+  transaction: SalesTransaction
+  dateBasis?: "created" | "voided"
+}) {
+  const displayDate = new Date(
+    dateBasis === "voided"
+      ? (transaction.voidedAt ?? transaction.createdAt)
+      : transaction.createdAt
+  )
+  const customerName = transaction.customerName ?? "Sin cliente"
+  return (
+    <Link
+      href={`/dashboard/sales/order/${transaction.id}`}
+      scroll={false}
+      prefetch={false}
+      className="focus-visible:ring-ring block rounded-lg border p-4
+        focus-visible:ring-2 focus-visible:outline-none"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium break-words">{customerName}</p>
+          <p className="text-muted-foreground text-xs">
+            {dateBasis === "voided" ? "Anulada: " : ""}
+            {transactionDateFormatter.format(displayDate)} ·{" "}
+            {transactionTimeFormatter.format(displayDate)}
+          </p>
+        </div>
+        <p
+          className={cn(
+            "shrink-0 font-medium tabular-nums",
+            transaction.status === "VOID" &&
+              "text-muted-foreground line-through"
+          )}
+        >
+          {formatPrice(transaction.total, transaction.currency)}{" "}
+          {transaction.currency}
+        </p>
+      </div>
+      <div
+        className="text-muted-foreground mt-3 flex flex-wrap gap-x-3 gap-y-1
+          text-sm"
+      >
+        <TransactionStatus transaction={transaction} />
+        <span>{salesOrderTypeLabels[transaction.orderType]}</span>
+        <span>{transaction.items.toLocaleString("es-MX")} artículos</span>
+      </div>
+      <p className="text-muted-foreground mt-1 text-sm">
+        {getPaymentMethodsLabel(transaction) || "Sin pagos"}
+      </p>
+      <span className="mt-3 inline-block text-sm font-medium">
+        Ver detalle →
+      </span>
+    </Link>
+  )
+}
+
 export function SalesTransactionRow({
   transaction,
   dateBasis = "created"

@@ -4,6 +4,10 @@ import type { LiveConnectionState } from "@/lib/types/order-realtime"
 
 const refreshDebounceMs = 150
 
+export function getOrderReconnectDelay(attempt: number) {
+  return Math.min(5_000 * 2 ** Math.min(attempt, 4), 60_000)
+}
+
 export function getOrderLiveState({
   isOnline,
   enabled,
