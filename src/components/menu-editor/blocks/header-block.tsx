@@ -142,165 +142,169 @@ export default function HeaderBlock({
   )
 
   return (
-    <header
-      ref={ref => {
-        headerRef.current = ref
-        if (ref) {
-          connect(ref)
-        }
-      }}
-      className="sticky z-30 box-content overflow-visible
-        pt-[env(safe-area-inset-top)]"
-      style={{
-        color: textColor,
-        top: -collapseDistance,
-        height: expandedHeight
-      }}
-    >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <BannerImage
-          banner={organization.banner}
-          isBannerVisible={showBanner ?? false}
-          className="h-full"
-        />
-        {hasBanner && (
-          <>
-            <motion.div
-              className="absolute inset-x-0 bottom-0 h-2/3"
-              style={{
-                opacity: colorGradientOpacity,
-                visibility: colorGradientVisibility
-              }}
-            >
-              <GradientBlur className="inset-0" />
-            </motion.div>
-            {/*
-              z-[15] puts this above GradientBlur (z-10) so the solid color at
-              the bottom properly covers the blurred layers and prevents a hard
-              visual seam at the header/content boundary.
-            */}
-            <motion.div
-              className="absolute inset-0 z-15"
-              style={{
-                opacity: colorGradientOpacity,
-                background: (() => {
-                  const bg = backgroundColor ?? {
-                    r: 255,
-                    g: 255,
-                    b: 255,
-                    a: 1
-                  }
-                  const rgb = `${bg.r}, ${bg.g}, ${bg.b}`
-                  return `linear-gradient(to bottom, rgba(${rgb}, 0) 0%, rgba(${rgb}, 0) 30%, rgba(${rgb}, 0.12) 45%, rgba(${rgb}, 0.4) 58%, rgba(${rgb}, 0.72) 72%, rgba(${rgb}, 0.92) 84%, rgba(${rgb}, 1) 93%)`
-                })()
-              }}
-            />
-            <motion.div
-              className="absolute inset-0 z-15"
-              style={{
-                backgroundColor: background,
-                opacity: bannerOverlayOpacity
-              }}
-            />
-          </>
-        )}
-        {!hasBanner && (
-          // Covers the collapsed bar plus the status bar strip above it once stuck.
-          <motion.div
-            className="absolute inset-x-0 bottom-0"
-            style={{
-              height: `calc(${collapsedHeight}px + env(safe-area-inset-top))`,
-              backgroundColor: background,
-              opacity: collapsedOpacity
-            }}
-          />
-        )}
-      </div>
-
-      {/* Nested sticky keeps the actions pinned natively while the header scrolls */}
-      <div className="pointer-events-none absolute inset-0 z-30">
+    <>
+      {/*
+        Pinned outside the header on purpose. Inside it, this would be a sticky
+        within a sticky, and iOS Safari drops its painted content mid-scroll.
+      */}
+      <div className="pointer-events-none sticky top-0 z-40 h-0 w-full">
         <div
-          className="sticky mt-3 flex h-10 justify-end px-3"
-          style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
+          className="flex justify-end px-3"
+          style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}
         >
           <div className="pointer-events-auto">
             <PublicMenuActions />
           </div>
         </div>
       </div>
-
-      <div className="relative z-20 h-full">
-        {/* Expanded layout — fades out as user scrolls down */}
-        <motion.div
-          style={{
-            opacity: expandedOpacity,
-            scale: expandedScale,
-            pointerEvents: expandedPointerEvents
-          }}
-          className="absolute inset-0 flex flex-col items-center justify-center
-            px-4 text-center"
-        >
-          <Logo
-            logo={organization.logo}
-            orgName={organization.name}
-            isLogoVisible={showLogo ?? false}
-            className="size-24 rounded-full shadow-lg"
+      <header
+        ref={ref => {
+          headerRef.current = ref
+          if (ref) {
+            connect(ref)
+          }
+        }}
+        className="sticky z-30 box-content overflow-visible
+          pt-[env(safe-area-inset-top)]"
+        style={{
+          color: textColor,
+          top: -collapseDistance,
+          height: expandedHeight
+        }}
+      >
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <BannerImage
+            banner={organization.banner}
+            isBannerVisible={showBanner ?? false}
+            className="h-full"
           />
-          <div className="mt-2">
+          {hasBanner && (
+            <>
+              <motion.div
+                className="absolute inset-x-0 bottom-0 h-2/3"
+                style={{
+                  opacity: colorGradientOpacity,
+                  visibility: colorGradientVisibility
+                }}
+              >
+                <GradientBlur className="inset-0" />
+              </motion.div>
+              {/*
+              z-[15] puts this above GradientBlur (z-10) so the solid color at
+              the bottom properly covers the blurred layers and prevents a hard
+              visual seam at the header/content boundary.
+            */}
+              <motion.div
+                className="absolute inset-0 z-15"
+                style={{
+                  opacity: colorGradientOpacity,
+                  background: (() => {
+                    const bg = backgroundColor ?? {
+                      r: 255,
+                      g: 255,
+                      b: 255,
+                      a: 1
+                    }
+                    const rgb = `${bg.r}, ${bg.g}, ${bg.b}`
+                    return `linear-gradient(to bottom, rgba(${rgb}, 0) 0%, rgba(${rgb}, 0) 30%, rgba(${rgb}, 0.12) 45%, rgba(${rgb}, 0.4) 58%, rgba(${rgb}, 0.72) 72%, rgba(${rgb}, 0.92) 84%, rgba(${rgb}, 1) 93%)`
+                  })()
+                }}
+              />
+              <motion.div
+                className="absolute inset-0 z-15"
+                style={{
+                  backgroundColor: background,
+                  opacity: bannerOverlayOpacity
+                }}
+              />
+            </>
+          )}
+          {!hasBanner && (
+            // Covers the collapsed bar plus the status bar strip above it once stuck.
+            <motion.div
+              className="absolute inset-x-0 bottom-0"
+              style={{
+                height: `calc(${collapsedHeight}px + env(safe-area-inset-top))`,
+                backgroundColor: background,
+                opacity: collapsedOpacity
+              }}
+            />
+          )}
+        </div>
+
+        <div className="relative z-20 h-full">
+          {/* Expanded layout — fades out as user scrolls down */}
+          <motion.div
+            style={{
+              opacity: expandedOpacity,
+              scale: expandedScale,
+              pointerEvents: expandedPointerEvents
+            }}
+            className="absolute inset-0 flex flex-col items-center
+              justify-center px-4 text-center"
+          >
+            <Logo
+              logo={organization.logo}
+              orgName={organization.name}
+              isLogoVisible={showLogo ?? false}
+              className="size-24 rounded-full shadow-lg"
+            />
+            <div className="mt-2">
+              <FontWrapper fontFamily={fontFamily}>
+                <h1
+                  className="text-xl leading-tight font-semibold text-balance
+                    text-shadow-md"
+                >
+                  {organization.name}
+                </h1>
+              </FontWrapper>
+            </div>
+            {showAddress && (
+              <LocationData
+                isBusinessInfoVisible={showAddress}
+                isOpenHoursVisible={showAddress}
+                location={location}
+                className="mt-1 items-center"
+              />
+            )}
+            {showSocialMedia && (
+              <div className="mt-1">
+                <SocialMedia location={location} isVisible={showSocialMedia} />
+              </div>
+            )}
+          </motion.div>
+
+          {/* Collapsed layout — fades in as user scrolls down */}
+          <motion.div
+            style={{
+              height: collapsedHeight,
+              opacity: collapsedOpacity,
+              y: collapsedY,
+              pointerEvents: collapsedPointerEvents
+            }}
+            className={cn(
+              "absolute inset-x-0 bottom-0 flex items-center px-4 py-2",
+              showLogo ? "justify-start gap-3" : "justify-center"
+            )}
+          >
+            <Logo
+              logo={organization.logo}
+              orgName={organization.name}
+              isLogoVisible={showLogo ?? false}
+              className="size-14 rounded-full shadow-lg"
+            />
             <FontWrapper fontFamily={fontFamily}>
-              <h1
-                className="text-xl leading-tight font-semibold text-balance
+              <h2
+                className="truncate text-lg leading-tight font-semibold
                   text-shadow-md"
               >
                 {organization.name}
-              </h1>
+              </h2>
             </FontWrapper>
-          </div>
-          {showAddress && (
-            <LocationData
-              isBusinessInfoVisible={showAddress}
-              isOpenHoursVisible={showAddress}
-              location={location}
-              className="mt-1 items-center"
-            />
-          )}
-          {showSocialMedia && (
-            <div className="mt-1">
-              <SocialMedia location={location} isVisible={showSocialMedia} />
-            </div>
-          )}
-        </motion.div>
-
-        {/* Collapsed layout — fades in as user scrolls down */}
-        <motion.div
-          style={{
-            height: collapsedHeight,
-            opacity: collapsedOpacity,
-            y: collapsedY,
-            pointerEvents: collapsedPointerEvents
-          }}
-          className={cn(
-            "absolute inset-x-0 bottom-0 flex items-center px-4 py-2",
-            showLogo ? "justify-start gap-3" : "justify-center"
-          )}
-        >
-          <Logo
-            logo={organization.logo}
-            orgName={organization.name}
-            isLogoVisible={showLogo ?? false}
-            className="size-14 rounded-full shadow-lg"
-          />
-          <FontWrapper fontFamily={fontFamily}>
-            <h2
-              className="truncate text-lg leading-tight font-semibold
-                text-shadow-md"
-            >
-              {organization.name}
-            </h2>
-          </FontWrapper>
-        </motion.div>
-      </div>
-    </header>
+          </motion.div>
+        </div>
+      </header>
+    </>
   )
 }
 
