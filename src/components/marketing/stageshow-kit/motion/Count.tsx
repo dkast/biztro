@@ -23,7 +23,8 @@ export interface CountProps extends HTMLAttributes<HTMLSpanElement> {
 // Three decades of figures, so a digit can roll on past 9 into 0 (or back
 // past 0 into 9) without ever running off the end of the strip
 const STRIP = "012345678901234567890123456789".split("")
-const MIDDLE = 10
+const DECADE = 10
+const MIDDLE = DECADE
 
 // A unit after the figure ("21°", "240ms", "40%", "12 min"): the run of
 // letters or signs that ends the text, after its last digit. It gets a box of
@@ -43,6 +44,20 @@ const digitsFromRight = (text: string) => {
     if (c && c >= "0" && c <= "9") out.push(Number(c))
   }
   return out
+}
+
+// Move a strip by whole decades without a visible change, even mid-roll. The
+// figures repeat every decade, so if a strip lagging behind its target would
+// land off either end, the same figure one decade over stands in for it
+const rebaseStrip = (strip: HTMLElement, shift: number) => {
+  const { transform, fontSize } = getComputedStyle(strip)
+  let to = -new DOMMatrixReadOnly(transform).m42 / parseFloat(fontSize) + shift
+  if (to < 0) to += DECADE
+  else if (to > STRIP.length - 1) to -= DECADE
+  strip.style.transitionProperty = "none"
+  strip.style.transform = `translateY(${-to}em)`
+  void getComputedStyle(strip).transform
+  strip.style.transitionProperty = ""
 }
 
 /**
@@ -92,20 +107,29 @@ export function Count({
       !!node.closest("[data-instant], [data-offscreen]")
     const before = digitsFromRight(prev.text)
     const up = value >= prev.value
+    const shifts = new Map<number, number>()
     const next = digits.map((d, c) => {
       const was = before[c]
       const at = prev.idx[c]
       if (was === undefined || at === undefined || instant) return MIDDLE + d
       if (was === d) return at
-      return up ? at + ((d - was + 10) % 10) : at - ((was - d + 10) % 10)
+      // An interrupted roll may have left the middle decade; start from there
+      // again, or quick changes would add up past the end of the strip
+      const from = MIDDLE + was
+      if (at !== from) shifts.set(c, from - at)
+      return up ? from + ((d - was + 10) % 10) : from - ((was - d + 10) % 10)
     })
     node.toggleAttribute("data-snap", instant)
     if (!instant) {
       // Settle the old transforms in the browser first, so the new ones transition
-      for (const strip of Array.from(
+      const strips = Array.from(
         node.querySelectorAll<HTMLElement>(".ss-count__strip")
-      ))
-        void getComputedStyle(strip).transform
+      ).reverse()
+      strips.forEach((strip, c) => {
+        const shift = shifts.get(c)
+        if (shift) rebaseStrip(strip, shift)
+        else void getComputedStyle(strip).transform
+      })
       node.setAttribute("data-rolling", "")
     }
     shown.current = { text, value, idx: next }
