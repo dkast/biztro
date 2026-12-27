@@ -140,6 +140,12 @@ Use `bun run <script>` unless the user requests otherwise.
 - When adding error handling, capture and log errors with Sentry.
 - When using server actions on the client, ensure to use `reset()` on success, and also on error when the hook result should be cleared, to avoid stale form state. Use TextMorph only for saving and loading states unless explicitly requested otherwise.
 
+## ui-sdk
+
+- Before using ui-sdk, follow the `ui-sdk` skill if it is installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`.
+- To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+- Import only `@ui-sdk/core/layer.css`. Do not import `@ui-sdk/core/web.css`: it targets `data-slot` names that shadcn components also use and restyles them.
+
 ## Commit messages
 
 - Use the commitlint convention when creating new commit messages

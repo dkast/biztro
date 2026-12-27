@@ -154,6 +154,13 @@
       "source": "shadcn/ui",
       "sourceType": "github"
     },
+    "ui-sdk": {
+      "commit": "4f2cdaf3f49269d88ef98f05ed3e6a10c6364e0a",
+      "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
+    },
     "vercel-react-best-practices": {
       "computedHash": "",
       "source": "vercel-labs/agent-skills",

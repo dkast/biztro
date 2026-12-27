@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { Menu } from "bloom-menu"
 import Fuse, { type IFuseOptions } from "fuse.js"
 import { Globe, Search } from "lucide-react"
 import Image from "next/image"
@@ -12,7 +11,6 @@ import {
 } from "@/components/menu-editor/blocks/item-detail"
 import { usePublicMenu } from "@/components/menu-editor/public-menu-context"
 import { useTranslation } from "@/components/menu-editor/translation-provider"
-import { Button } from "@/components/ui/button"
 import {
   Drawer,
   DrawerContent,
@@ -41,20 +39,18 @@ import {
   ItemTitle
 } from "@/components/ui/item"
 import { LanguageFlag } from "@/components/ui/language-flag"
+import {
+  floatingControlClassName,
+  MorphMenu,
+  MorphMenuContent,
+  MorphMenuRadioGroup,
+  MorphMenuRadioItem,
+  MorphMenuTrigger
+} from "@/components/ui/morph-menu"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { formatPrice, resolveCurrency } from "@/lib/currency"
 import type { PublicMenuSearchItem } from "@/lib/menu-search"
 import { getUILabels } from "@/lib/ui-labels"
-import { cn } from "@/lib/utils"
-
-const bloomItemClassName =
-  "text-foreground hover:bg-accent flex items-center rounded-lg gap-2 px-2 py-2 text-sm transition-colors"
-
-const bloomMenuShellClassName =
-  "border border-white/10 bg-background/70 ring-1 ring-black/10 backdrop-blur-md"
-
-const floatingTriggerClassName =
-  "border border-white/10 bg-background/70 hover:bg-background/90 shadow-lg ring-1 ring-black/10 backdrop-blur-md"
 
 const fuseOptions = {
   ignoreLocation: true,
@@ -79,7 +75,6 @@ const fuseOptions = {
 
 export function PublicMenuActions() {
   const publicMenu = usePublicMenu()
-  const [isLanguageMenuOpen, setIsLanguageMenuOpen] = React.useState(false)
   const [isSearchOpen, setIsSearchOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [selectedItem, setSelectedItem] = React.useState<DetailItem | null>(
@@ -132,11 +127,6 @@ export function PublicMenuActions() {
     setIsSearchOpen(true)
   }
 
-  function handleLanguageSelect(locale: string | null) {
-    translation?.setLocale(locale)
-    setIsLanguageMenuOpen(false)
-  }
-
   function handleResultSelect(item: DetailItem) {
     setSelectedItem(item)
   }
@@ -145,73 +135,46 @@ export function PublicMenuActions() {
     <>
       <div className="flex items-center gap-2">
         {translation && availableLocales.length > 0 && (
-          <Menu.Root
-            open={isLanguageMenuOpen}
-            onOpenChange={setIsLanguageMenuOpen}
-            direction="bottom"
-            anchor="end"
-          >
-            <Menu.Container
-              buttonSize={40}
-              menuWidth={160}
-              menuRadius={12}
-              className={bloomMenuShellClassName}
-            >
-              <Menu.Trigger className="text-foreground">
-                <div
-                  className="text-foreground flex size-10 items-center
-                    justify-center"
-                >
-                  {translation.locale ? (
-                    <LanguageFlag
-                      locale={translation.locale}
-                      className="size-4"
-                    />
-                  ) : (
-                    <Globe className="text-foreground size-4" />
-                  )}
-                  <span className="sr-only">
-                    {translation.locale ? "Cambiar idioma" : "Español"}
-                  </span>
-                </div>
-              </Menu.Trigger>
-              <Menu.Content className="p-2">
-                <Menu.Item
-                  className={cn(
-                    bloomItemClassName,
-                    !translation.locale && "font-semibold"
-                  )}
-                  onSelect={() => handleLanguageSelect(null)}
-                >
+          <MorphMenu>
+            <MorphMenuTrigger aria-label="Cambiar idioma">
+              {translation.locale ? (
+                <LanguageFlag locale={translation.locale} className="size-4" />
+              ) : (
+                <Globe />
+              )}
+            </MorphMenuTrigger>
+            <MorphMenuContent aria-label="Idioma">
+              <MorphMenuRadioGroup
+                value={translation.locale ?? ""}
+                onValueChange={locale =>
+                  translation.setLocale(String(locale) || null)
+                }
+              >
+                <MorphMenuRadioItem value="" closeOnSelect>
                   Español (original)
-                </Menu.Item>
+                </MorphMenuRadioItem>
                 {availableLocales.map(locale => (
-                  <Menu.Item
+                  <MorphMenuRadioItem
                     key={locale.code}
-                    className={cn(
-                      bloomItemClassName,
-                      translation.locale === locale.code && "font-semibold"
-                    )}
-                    onSelect={() => handleLanguageSelect(locale.code)}
+                    value={locale.code}
+                    closeOnSelect
                   >
                     {locale.label}
-                  </Menu.Item>
+                  </MorphMenuRadioItem>
                 ))}
-              </Menu.Content>
-            </Menu.Container>
-          </Menu.Root>
+              </MorphMenuRadioGroup>
+            </MorphMenuContent>
+          </MorphMenu>
         )}
 
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          size="icon-sm"
-          className={`${floatingTriggerClassName} size-10 rounded-full`}
+          className={floatingControlClassName}
           onClick={handleSearchOpen}
         >
-          <Search className="size-4" />
+          <Search />
           <span className="sr-only">{t("search")}</span>
-        </Button>
+        </button>
       </div>
 
       <Drawer
