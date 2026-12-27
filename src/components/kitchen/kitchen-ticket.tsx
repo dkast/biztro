@@ -99,7 +99,7 @@ export function KitchenTicket({
     >
       <TicketHeader ticket={ticket} minutes={minutes} tone={tone} />
 
-      <div className={cn("relative", fill && "flex min-h-0 flex-1 flex-col")}>
+      <div className={cn("relative flex-1", fill && "flex min-h-0 flex-col")}>
         <div
           ref={bodyRef}
           className={cn("px-4 py-3", fill && "min-h-0 flex-1 overflow-hidden")}

@@ -263,7 +263,7 @@ function OrderSection({
                     onClick={() => onCollect(order)}
                   >
                     <HandCoins data-icon="inline-start" />
-                    Cobrar {formatPrice(order.total, order.currency)}
+                    Cobrar
                   </Button>
                 </div>
               </div>
