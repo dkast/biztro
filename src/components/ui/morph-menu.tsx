@@ -179,7 +179,8 @@ function MorphMenuSurface({
     const surface = surfaceRef.current
     const content = contentRef.current
     const slot = slotRef.current
-    const popup = sizer?.closest<HTMLElement>("[popover]")
+    // ui-sdk only adds the popover attribute after this effect, so don't query it
+    const popup = sizer?.parentElement
     if (!sizer || !surface || !content || !popup || shouldReduceMotion) return
 
     const progress = motionValue(0)
