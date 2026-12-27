@@ -2,11 +2,15 @@
 
 import { useState } from "react"
 import { Check } from "lucide-react"
+import { fade } from "torph"
+import { blur } from "torph/plugins/blur"
 import { TextMorph } from "torph/react"
 
 import TitleSection from "@/components/marketing/title-section"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
+
+const pricingMorphPlugins = [blur(), fade()]
 
 const marketingTiers = [
   {
@@ -15,7 +19,7 @@ const marketingTiers = [
     href: "#cta-banner",
     priceMonthly: "$0",
     priceYearly: "$0",
-    description: "Publica tu primer menú digital sin costo.",
+    description: "Ideal para empezar con tu primer menú QR.",
     features: [
       "Hasta 10 productos",
       "1 menú por negocio",
@@ -32,7 +36,7 @@ const marketingTiers = [
     priceMonthly: "$149",
     priceYearly: "$1,490",
     description:
-      "Más capacidad y herramientas para negocios con varios menús o más movimiento.",
+      "Para cafeterías, fondas y restaurantes con carta completa o varios menús.",
     features: [
       "Productos ilimitados",
       "Menús ilimitados",
@@ -54,11 +58,7 @@ export default function Pricing() {
   const isYearly = billingPeriod === "yearly"
 
   return (
-    <section
-      id="pricing"
-      className="relative isolate border-y border-taupe-200 py-20 sm:py-28
-        lg:py-32 dark:border-taupe-800/40"
-    >
+    <section id="pricing" className="relative isolate py-20 sm:py-28 lg:py-32">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 -top-3 -z-10 transform-gpu overflow-hidden
@@ -76,8 +76,7 @@ export default function Pricing() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
           <TitleSection
-            eyebrow="Precios"
-            title="Elige el plan que mejor se adapta a tu negocio"
+            title="Empieza gratis, crece a tu ritmo"
             className="mb-8"
           />
         </div>
@@ -91,8 +90,8 @@ export default function Pricing() {
             className="w-fit"
           >
             <TabsList
-              className="grid w-full grid-cols-2 rounded-full bg-taupe-200/60
-                dark:bg-taupe-800/30"
+              className="grid w-full grid-cols-2 rounded-full bg-orange-200/50
+                dark:bg-stone-800/50"
             >
               <TabsTrigger
                 value="monthly"
@@ -121,8 +120,8 @@ export default function Pricing() {
           className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8
             text-pretty text-taupe-700 dark:text-taupe-300"
         >
-          Empieza gratis. Cuando necesites más productos, más menús y soporte,
-          pasa a Pro.
+          Publica tu primer menú sin costo. Cambia a Pro cuando necesites más
+          platillos o varios menús.
         </p>
         <div
           className="mx-auto mt-16 grid max-w-lg grid-cols-1 items-center
@@ -135,9 +134,9 @@ export default function Pricing() {
                 tier.featured
                   ? `gradient-border-2 gradient-border-to-t
                     gradient-border-from-orange-500/60
-                    gradient-border-to-taupe-100/40 relative overflow-hidden
+                    gradient-border-to-orange-200/30 relative overflow-hidden
                     bg-taupe-950 shadow-2xl/30 dark:bg-taupe-900`
-                  : `bg-taupe-50/60 ring-taupe-200 sm:mx-8 lg:mx-0
+                  : `bg-white/75 ring-orange-200/80 sm:mx-8 lg:mx-0
                     dark:bg-taupe-900/20 dark:ring-taupe-700/30`,
                 tier.featured
                   ? ""
@@ -172,10 +171,10 @@ export default function Pricing() {
                     tier.featured
                       ? "text-white"
                       : "text-taupe-950 dark:text-taupe-50",
-                    "text-5xl font-bold tracking-tight"
+                    "text-5xl font-bold tracking-tight tabular-nums"
                   )}
                 >
-                  <TextMorph>
+                  <TextMorph plugins={pricingMorphPlugins}>
                     {isYearly ? tier.priceYearly : tier.priceMonthly}
                   </TextMorph>
                 </span>
@@ -187,7 +186,9 @@ export default function Pricing() {
                     "text-base"
                   )}
                 >
-                  <TextMorph>{isYearly ? "MXN/año" : "MXN/mes"}</TextMorph>
+                  <TextMorph plugins={pricingMorphPlugins}>
+                    {isYearly ? "MXN/año" : "MXN/mes"}
+                  </TextMorph>
                 </span>
               </div>
               <div
@@ -195,7 +196,7 @@ export default function Pricing() {
                   tier.featured
                     ? "text-taupe-100/80"
                     : "text-taupe-700 dark:text-taupe-300",
-                  "mt-6 text-base leading-7"
+                  "mt-6 text-base leading-relaxed text-pretty"
                 )}
               >
                 {tier.description}

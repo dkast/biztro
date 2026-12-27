@@ -1,0 +1,232 @@
+/*
+ * Blog: the lead post and every open article sit on the landing's sunset; other
+ * posts sit on the page itself.
+ */
+.blog-band {
+  --blog-ink: var(--dusk-0);
+  --blog-ink-soft: var(--color-stone-700);
+  --blog-pill: var(--color-orange-700);
+  --blog-pill-ink: white;
+  position: relative;
+  isolation: isolate;
+  color: var(--blog-ink);
+}
+
+.dark .blog-band {
+  --blog-ink: var(--color-orange-50);
+  --blog-ink-soft: var(--color-taupe-300);
+}
+
+.blog-band.blog-sunset {
+  /* Height of the ember-to-page fade. Text stays above it, on the night. */
+  --blog-fade: clamp(11rem, 18vw, 16rem);
+  --blog-ink: var(--color-orange-50);
+  --blog-ink-soft: var(--color-orange-100);
+  --blog-pill: var(--color-orange-50);
+  --blog-pill-ink: var(--dusk-0);
+  padding-bottom: var(--blog-fade);
+}
+
+.blog-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+/* Same stops as .hero-dusk, with the fade held at a fixed height. */
+.blog-sunset .blog-sky {
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-1) calc((100% - var(--blog-fade)) * 0.41),
+    var(--dusk-2) calc(100% - var(--blog-fade)),
+    var(--color-orange-600) calc(100% - var(--blog-fade) * 0.75),
+    var(--color-orange-400) calc(100% - var(--blog-fade) * 0.57),
+    var(--color-orange-200) calc(100% - var(--blog-fade) * 0.32),
+    var(--dusk-page) 100%
+  );
+}
+
+.blog-band-soft {
+  color: var(--blog-ink-soft);
+}
+
+.blog-rule {
+  border-top: 1px solid var(--color-orange-200);
+}
+
+.dark .blog-rule {
+  border-color: var(--color-taupe-800);
+}
+
+/* The sunset already separates the lead from the first row. */
+.blog-sunset + .blog-band .blog-rule {
+  border-top: 0;
+}
+
+/* The title link covers the band; its pill shows the focus ring. */
+.blog-band a:focus-visible {
+  outline: none;
+}
+
+.blog-band:has(a:focus-visible) .blog-pill {
+  outline: 3px solid var(--blog-ink);
+  outline-offset: 3px;
+}
+
+.blog-title {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.blog-title-compact {
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  line-height: 1.05;
+}
+
+.blog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 9999px;
+  background: var(--blog-pill);
+  color: var(--blog-pill-ink);
+  font-weight: 600;
+}
+
+.blog-pill svg {
+  transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-band:hover .blog-pill svg {
+  translate: 0.25rem;
+}
+
+.blog ::selection {
+  background: var(--color-orange-300);
+  color: var(--dusk-0);
+}
+
+.typeset.typeset-blog {
+  --typeset-font-body: var(--font-allo);
+  --typeset-font-heading: var(--font-allo);
+  --typeset-size: 1.125rem;
+  --typeset-leading: 1.7;
+  --typeset-muted: var(--color-stone-600);
+  --typeset-rule: var(--color-orange-200);
+  font-size: var(--typeset-size);
+  color: var(--color-stone-800);
+}
+
+.typeset.typeset-blog :where(h1, h2, h3, h4) {
+  color: var(--dusk-0);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.typeset.typeset-blog :where(h2) {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.typeset.typeset-blog :where(a) {
+  text-decoration-color: var(--color-orange-600);
+  text-underline-offset: 0.2em;
+}
+
+.dark .typeset.typeset-blog {
+  --typeset-muted: var(--color-taupe-400);
+  --typeset-rule: var(--color-taupe-800);
+  color: var(--color-taupe-200);
+}
+
+.dark .typeset.typeset-blog :where(h1, h2, h3, h4) {
+  color: var(--color-orange-50);
+}
+
+/* The header stays put while a band morphs underneath it. */
+.blog > header {
+  view-transition-name: blog-header;
+}
+
+::view-transition-group(blog-header) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(blog-header) {
+  display: none;
+}
+
+::view-transition-new(blog-header) {
+  animation: none;
+}
+
+::view-transition-group(.blog-sky),
+::view-transition-group(.blog-morph),
+::view-transition-group(.blog-title) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The sky stretches with its box; the copy stays at 1:1 and is clipped. */
+::view-transition-old(.blog-sky),
+::view-transition-new(.blog-sky) {
+  height: 100%;
+  animation-duration: 180ms;
+}
+
+/*
+ * The lead's sunset holds until the opened post's sunset has covered it. It is
+ * an only child when its match is the article's off-screen next-post band.
+ */
+::view-transition-old(.blog-sky):only-child,
+::view-transition-old(.blog-sky-exit) {
+  animation: blog-sky-exit 450ms linear both;
+}
+
+@keyframes blog-sky-exit {
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(.blog-morph) {
+  overflow: clip;
+}
+
+/* Titles wrap differently on each side, so swap them instead of ghosting. */
+::view-transition-old(.blog-morph),
+::view-transition-old(.blog-title) {
+  display: none;
+}
+
+::view-transition-new(.blog-morph),
+::view-transition-new(.blog-title) {
+  animation: none;
+}
+
+::view-transition-new(.blog-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

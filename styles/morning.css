@@ -1,0 +1,606 @@
+/* On the root so the screenshot viewer, portaled to <body>, can use it too. */
+:root {
+  --dusk-0: #140a05;
+}
+
+/* Fullscreen screenshot viewer (ramka ships no styles). */
+.viewer-backdrop,
+.viewer-content {
+  transition: opacity var(--lightbox-vt-duration, 360ms) ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-closed] {
+    opacity: 0;
+  }
+}
+
+.viewer-backdrop {
+  background-color: var(--dusk-0);
+
+  /* Thins out while pulling down to close. */
+  &[data-open] {
+    opacity: calc(1 - var(--lightbox-pull-progress, 0));
+  }
+}
+
+.viewer-content {
+  font-family: var(--font-allo), sans-serif;
+
+  /* Text would sit unreadably on top of a zoomed screenshot. */
+  &:has([data-zoom]) :is([data-ramka-caption], [data-ramka-counter]) {
+    opacity: 0;
+  }
+}
+
+/* Safari tints its bars from these, so they follow the viewer while it's up. */
+html:has(.viewer-content[data-open]) {
+  &,
+  body,
+  [data-safari-edge] {
+    background-color: var(--dusk-0) !important;
+  }
+}
+
+/* Allo with low roundness: friendly, not bubbly. */
+.morning {
+  --dusk-1: #2a1309;
+  --dusk-2: #7a2306;
+  --dusk-page: var(--color-orange-50);
+  font-family: var(--font-allo), sans-serif;
+  font-variation-settings: "ROND" 50;
+}
+
+.dark .morning,
+.morning.dark {
+  --dusk-page: var(--color-taupe-950);
+}
+
+/* Sunset: night at the top, an ember band behind the form, the page below. */
+.hero-dusk {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-1) 14%,
+    var(--dusk-2) 34%,
+    var(--color-orange-600) 48%,
+    var(--color-orange-400) 58%,
+    var(--color-orange-200) 72%,
+    var(--dusk-page) 90%
+  );
+}
+
+.hero-dusk::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 30% -20% auto;
+  height: 60%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 150 82 / 55%),
+    rgb(255 122 46 / 30%) 40%,
+    transparent 75%
+  );
+}
+
+/* A soft seam into and out of dark sections, echoing the hero sunset. */
+.dusk-seam {
+  --dusk-h: 9rem;
+  position: relative;
+  isolation: isolate;
+  /* Inset the dark fill so subpixel edges never show a hairline. */
+  background: linear-gradient(var(--dusk-seam-bg), var(--dusk-seam-bg)) 0 2px /
+    100% calc(100% - 4px) no-repeat;
+}
+
+.dusk-seam::before,
+.dusk-seam::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: var(--dusk-h);
+  pointer-events: none;
+}
+
+.dusk-seam::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-page),
+    color-mix(in srgb, var(--color-orange-300) 70%, var(--dusk-page)) 22%,
+    color-mix(in srgb, var(--color-orange-700) 70%, var(--dusk-seam-bg)) 52%,
+    var(--dusk-seam-bg)
+  );
+}
+
+.dusk-seam::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--dusk-page),
+    color-mix(in srgb, var(--color-orange-200) 70%, var(--dusk-page)) 24%,
+    color-mix(in srgb, var(--color-orange-800) 50%, var(--dusk-seam-bg)) 58%,
+    var(--dusk-seam-bg)
+  );
+}
+
+@media (min-width: 48rem) {
+  .dusk-seam {
+    --dusk-h: 12rem;
+  }
+}
+
+.morning .font-display {
+  font-family: inherit;
+  font-variation-settings: "ROND" 50;
+}
+
+.morning .morning-headline {
+  font-size: min(11vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  word-spacing: 0.02em;
+  font-weight: 640;
+}
+
+.menu-demo {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 45% 51%;
+  grid-template-areas: "qr phone" "editor phone" "language phone";
+  row-gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 31rem);
+  margin-inline: auto;
+  color: var(--color-stone-950);
+}
+
+.menu-demo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -12% -25%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--color-orange-200),
+    transparent
+  );
+}
+
+.dark .menu-demo::before {
+  opacity: 0.22;
+}
+
+.demo-phone {
+  grid-area: phone;
+  position: relative;
+  container-type: inline-size;
+}
+
+.demo-phone::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 97% -40% -2%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--color-orange-950),
+    transparent
+  );
+  opacity: 0.45;
+}
+
+/* Screen coordinates scale with the photographed frame, not the viewport. */
+.demo-status {
+  position: absolute;
+  inset: 3% 12% auto;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 4.5cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-status svg {
+  width: 5cqw;
+  height: 5cqw;
+  stroke-width: 3;
+}
+
+.demo-screen {
+  position: absolute;
+  inset: 10% 8% 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 6cqw;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.demo-screen::after {
+  content: "";
+  position: absolute;
+  inset: auto 30% -8cqw;
+  height: 1.2cqw;
+  background: currentColor;
+  border-radius: 9999px;
+}
+
+.demo-screen svg {
+  width: 9cqw;
+  height: 9cqw;
+}
+
+.demo-screen strong {
+  font-size: 8.5cqw;
+  letter-spacing: -0.04em;
+}
+
+.demo-screen p {
+  margin-top: 1cqw;
+  font-size: 4.4cqw;
+  color: var(--color-stone-600);
+}
+
+.demo-screen img {
+  border-radius: var(--radius-lg);
+}
+
+.demo-item {
+  margin-inline: 4cqw;
+}
+
+.demo-item + .demo-item {
+  padding-block: 5cqw;
+}
+
+.demo-categories {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font-size: 4.4cqw;
+  font-weight: 500;
+}
+
+.demo-categories > span:first-child {
+  padding: 2cqw 5cqw;
+  border-radius: 9999px;
+  color: white;
+  background: var(--color-orange-600);
+}
+
+.demo-connector {
+  display: none;
+}
+
+.demo-widget {
+  background: var(--color-stone-50);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 14px 28px -10px rgb(107 49 8 / 20%),
+    0 3px 6px rgb(107 49 8 / 6%);
+  font-size: var(--text-xs);
+}
+
+.demo-controls {
+  grid-area: editor;
+  container-type: inline-size;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  text-align: left;
+}
+
+.demo-controls output {
+  font-size: min(15cqw, var(--text-2xl));
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.demo-controls div button {
+  width: clamp(2rem, 26cqw, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  background: color-mix(
+    in srgb,
+    var(--color-stone-200) 60%,
+    var(--color-orange-50)
+  );
+}
+
+.demo-controls div button:hover {
+  background: var(--color-orange-100);
+}
+
+.demo-widget:focus-visible,
+.demo-widget button:focus-visible {
+  outline: 3px solid var(--color-orange-800);
+  outline-offset: 2px;
+}
+
+.demo-qr {
+  grid-area: qr;
+  justify-self: center;
+  width: min(85%, 8rem);
+  background: white;
+  padding: 0.25rem;
+  font-weight: 500;
+}
+
+.demo-qr span {
+  display: none;
+}
+
+.demo-qr:hover {
+  text-decoration: underline;
+}
+
+/* Autoplay cues: stageshow cursor walks to each control and presses it. */
+.menu-demo {
+  --ss-accent: var(--color-orange-600);
+}
+
+.menu-demo .ss-cursor {
+  transition:
+    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 250ms ease;
+}
+
+.menu-demo [data-demo] {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    outline-color 200ms ease,
+    outline-offset 200ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.menu-demo [data-demo][data-cue] {
+  outline-color: color-mix(in srgb, var(--color-orange-500) 70%, transparent);
+  outline-offset: 3px;
+}
+
+.menu-demo .demo-seg [data-demo][data-cue] {
+  outline-color: transparent;
+}
+
+.menu-demo .demo-seg [data-demo][data-pressed] {
+  scale: 1;
+}
+
+.menu-demo [data-demo][data-pressed] {
+  scale: 0.92;
+}
+
+.demo-seg {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--color-orange-100);
+}
+
+.demo-seg-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 2px rgb(107 49 8 / 12%);
+}
+
+.demo-language {
+  grid-area: language;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  padding: 0.25rem;
+}
+
+@media (min-width: 48rem) {
+  .morning .morning-headline {
+    font-size: min(5.6vw, 5rem);
+    line-height: 1.04;
+  }
+
+  .menu-demo {
+    row-gap: 0;
+    /* The 31%-wide phone takes up about 65% of the grid width in height. */
+    width: min(100%, clamp(43rem, (100svh - 24rem) / 0.65, 64rem));
+    grid-template-columns: 29% 31% 29%;
+    grid-template-rows: 50% 50%;
+    grid-template-areas: "editor phone qr" "editor phone language";
+  }
+
+  .demo-connector {
+    display: block;
+    position: absolute;
+    width: 26%;
+    left: -16%;
+    top: 47.5%;
+    color: var(--color-orange-600);
+  }
+
+  .demo-controls {
+    position: relative;
+    bottom: 6%;
+    gap: clamp(0.75rem, 1.75svh, 1.25rem);
+    padding: clamp(1rem, 2vw, 1.5rem);
+    font-size: clamp(var(--text-sm), 1.35vw, var(--text-lg));
+  }
+
+  .demo-controls output {
+    font-size: 17cqw;
+  }
+
+  .demo-controls div button {
+    width: clamp(2.75rem, 24cqw, 3.25rem);
+    border-radius: var(--radius-xl);
+  }
+
+  .demo-language,
+  .demo-qr {
+    justify-self: start;
+    margin-left: 8%;
+    font-size: var(--text-sm);
+  }
+
+  .demo-qr {
+    width: max(9rem, 65%);
+    align-self: end;
+    margin-bottom: 16%;
+    padding: 0.625rem 0.625rem 1rem;
+  }
+
+  .demo-qr span {
+    display: block;
+  }
+
+  .demo-language {
+    align-self: start;
+    margin-top: 14%;
+    padding: 0.5rem;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 52rem) {
+  .morning #hero {
+    padding-top: 6.5rem;
+  }
+
+  .morning .morning-headline {
+    font-size: min(5.6vw, 4.25rem);
+  }
+
+  .morning #hero > p {
+    margin-top: 1rem;
+  }
+
+  .morning #hero > div {
+    margin-top: 1.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .demo-controls {
+    padding: 1rem;
+    font-size: var(--text-base);
+  }
+}
+
+/* Closing scene: sun floods the page, then night falls into the footer. */
+.closing-flood {
+  position: relative;
+  height: 220svh;
+  background: var(--dusk-page);
+}
+
+.closing-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90vmax;
+  aspect-ratio: 1;
+  margin: -45vmax 0 0 -45vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgb(255 201 163) 0%,
+    rgb(255 154 85) 22%,
+    #ff7a2e 42%,
+    #ff5b14 56%,
+    rgb(255 122 46 / 0.55) 64%,
+    rgb(255 201 163 / 0) 71%
+  );
+}
+
+.closing-night {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 165%;
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-0) 0%,
+    var(--dusk-0) 60.6%,
+    var(--dusk-1) 70%,
+    var(--dusk-2) 82%,
+    rgb(122 35 6 / 0) 100%
+  );
+}
+
+.closing-static {
+  background: linear-gradient(
+    to bottom,
+    var(--dusk-page) 0%,
+    #ff7a2e 30%,
+    var(--dusk-2) 65%,
+    var(--dusk-0) 100%
+  );
+}
+
+.closing-line {
+  max-width: 18ch;
+  font-variation-settings: "ROND" 50;
+  font-size: clamp(2.25rem, 6.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.closing-ink {
+  color: var(--closing-ink, var(--color-orange-50));
+}
+
+.dark .closing-ink {
+  color: var(--color-orange-50);
+}
+
+.landing-footer {
+  margin-top: -2px;
+  background: var(--dusk-0);
+}
+
+.footer-glow {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 70%;
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 100%,
+    rgb(255 154 85) 0%,
+    #ff7a2e 18%,
+    #ff5b14 32%,
+    #c2410c 46%,
+    rgb(122 35 6 / 0.72) 62%,
+    rgb(42 19 9 / 0.36) 80%,
+    rgb(42 19 9 / 0) 100%
+  );
+}
+
+.footer-wordmark {
+  font-variation-settings: "ROND" 25;
+  font-size: 30vw;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  text-align: center;
+  margin-bottom: -0.34em;
+  background: linear-gradient(#fff6ef 34%, #ffdcc4);
+  background-clip: text;
+  color: transparent;
+}

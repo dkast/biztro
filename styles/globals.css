@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./typeset.css";
+@import "./morning.css";
+@import "./blog.css";
 @import "shadcn/tailwind.css";
 @import "gradient-border-plugin";
 @import "shadow-plugin";
@@ -19,6 +21,11 @@
     --typeset-size: 1rem;
     --typeset-leading: 1.75;
     --typeset-flow: 1.25em;
+  }
+
+  .morning .typeset-reading {
+    --typeset-font-body: var(--font-allo);
+    --typeset-font-heading: var(--font-allo);
   }
 }
 

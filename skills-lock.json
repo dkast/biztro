@@ -1,157 +1,164 @@
 {
-  "version": 2,
   "skills": {
     "ai-sdk": {
+      "computedHash": "",
       "source": "vercel/ai",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "animate": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "60613e9badee4110074d32e1f5d8bf63b720961c2acb9eefe962cd0e591e2e58",
       "skillPath": "skills/animate/SKILL.md",
-      "computedHash": "60613e9badee4110074d32e1f5d8bf63b720961c2acb9eefe962cd0e591e2e58"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "animation-performance": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "cbd338b7c961d1a2f2f61a30905adf1db94206595e8da593fef1b44265d5d08f",
       "skillPath": "skills/animation-performance/SKILL.md",
-      "computedHash": "cbd338b7c961d1a2f2f61a30905adf1db94206595e8da593fef1b44265d5d08f"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "animation-vocabulary": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "1c50a737b755ff021f5216c7b89af3734ba0f9a908d0b540d3e9979f52fef3e2",
       "skillPath": "skills/animation-vocabulary/SKILL.md",
-      "computedHash": "1c50a737b755ff021f5216c7b89af3734ba0f9a908d0b540d3e9979f52fef3e2"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "apple-design": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "118d450c2d6ca54fee5f56cf8883fa3231bc2d917bb8f5a3f87488162c55fac9",
       "skillPath": "skills/apple-design/SKILL.md",
-      "computedHash": "118d450c2d6ca54fee5f56cf8883fa3231bc2d917bb8f5a3f87488162c55fac9"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "audit": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "bklit-ui": {
-      "source": "bklit/bklit-ui",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/bklit-ui/SKILL.md",
-      "computedHash": ""
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
     },
     "bolder": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "break-ui": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "accfc40025b4cc57475bebdcef52153a1598beec2794d6f11dec5cbbd79481c9",
       "skillPath": "skills/break-ui/SKILL.md",
-      "computedHash": "accfc40025b4cc57475bebdcef52153a1598beec2794d6f11dec5cbbd79481c9"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "choreograph": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "2d76cff124bbbd01c46007e3ee6c971962288ca2daaf11e5d8455ece6c73e7fe",
       "skillPath": "skills/choreograph/SKILL.md",
-      "computedHash": "2d76cff124bbbd01c46007e3ee6c971962288ca2daaf11e5d8455ece6c73e7fe"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "clarify": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "colorize": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "critique": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "delight": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "find-animation-opportunities": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "6912a27a684feba9dd220349940d8a44e0d7b720cab71042f268a7ed93bf4bab",
       "skillPath": "skills/find-animation-opportunities/SKILL.md",
-      "computedHash": "6912a27a684feba9dd220349940d8a44e0d7b720cab71042f268a7ed93bf4bab"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
+      "computedHash": "",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "gestures": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "f3f78df0c0b320e9129e543106ce3b6ccd0cfb681b57ff38daaec7379993fe1a",
       "skillPath": "skills/gestures/SKILL.md",
-      "computedHash": "f3f78df0c0b320e9129e543106ce3b6ccd0cfb681b57ff38daaec7379993fe1a"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "glimm": {
-      "source": "nomanjack/glimm-skill",
       "commit": "d255ead09ad083d4af74ed1a3531e5b74f36f72b",
-      "sourceType": "github",
+      "computedHash": "4110c7bd0cedf8d146c2f61409cd8073b67716e0f3b51853949eaa7053a33ae4",
       "skillPath": "skills/glimm/SKILL.md",
-      "computedHash": "4110c7bd0cedf8d146c2f61409cd8073b67716e0f3b51853949eaa7053a33ae4"
+      "source": "nomanjack/glimm-skill",
+      "sourceType": "github"
     },
     "improve-animations": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "197db8a2e4a2f009ad5aeef57fb9aafbec83f9023bfff269a4bf5ede1106584a",
       "skillPath": "skills/improve-animations/SKILL.md",
-      "computedHash": "197db8a2e4a2f009ad5aeef57fb9aafbec83f9023bfff269a4bf5ede1106584a"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "mobile-native": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "2141766c0a370128cbee3dc004d3f254a411e54f8352e154e73b040e52070e38",
       "skillPath": "skills/mobile-native/SKILL.md",
-      "computedHash": "2141766c0a370128cbee3dc004d3f254a411e54f8352e154e73b040e52070e38"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
+      "computedHash": "",
       "ref": "canary",
-      "sourceType": "github",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "polish": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "quieter": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "remove-animations": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "f6eec22d000b9d9779b7f1b1734f930d37d37ead204f36f1b4b097cd47f9f16d",
       "skillPath": "skills/remove-animations/SKILL.md",
-      "computedHash": "f6eec22d000b9d9779b7f1b1734f930d37d37ead204f36f1b4b097cd47f9f16d"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "review-animations": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "7d23a794b6cb0191a68485b87d546adc9bb5ea93aa4168b299e2fefeea940790",
       "skillPath": "skills/review-animations/SKILL.md",
-      "computedHash": "7d23a794b6cb0191a68485b87d546adc9bb5ea93aa4168b299e2fefeea940790"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "shadcn": {
+      "computedHash": "",
       "source": "shadcn/ui",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
