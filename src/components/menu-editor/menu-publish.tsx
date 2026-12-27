@@ -651,7 +651,7 @@ function QrCodeEditor({
 
     setIsLoading(true)
     const img = new Image()
-    img.crossOrigin = "Anonymous"
+    img.crossOrigin = "anonymous"
     img.src = `${logoURL}?q=true`
     img.onload = () => {
       const canvas = document.createElement("canvas")
