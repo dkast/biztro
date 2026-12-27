@@ -144,10 +144,15 @@ export default function HeaderBlock({
   return (
     <>
       {/*
-        Pinned outside the header on purpose. Inside it, this would be a sticky
-        within a sticky, and iOS Safari drops its painted content mid-scroll.
+        Fixed on purpose, not sticky. While the collapsed header scrolls nothing
+        else updates, and iOS Safari drops the painted content of small sticky
+        layers, leaving only their backdrop blur. Only the public page renders
+        these actions, so they never need to follow a nested scroll container.
       */}
-      <div className="pointer-events-none sticky top-0 z-40 h-0 w-full">
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto
+          max-w-(--breakpoint-md)"
+      >
         <div
           className="flex justify-end px-3"
           style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}
