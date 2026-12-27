@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { XIcon } from "lucide-react"
 import lz from "lzutf8"
 import Link from "next/link"
@@ -13,25 +14,26 @@ export const metadata: Metadata = {
   description: "Vista previa de un menú"
 }
 
-export default async function PreviewPage(props: {
+export default function PreviewPage({
+  params
+}: {
   params: Promise<{ id: string }>
 }) {
-  const params = await props.params
-  const siteMenu = await getMenuById(params.id)
-
-  if (!params.id || !siteMenu) {
-    return notFound()
-  }
-
-  let json
-  if (siteMenu.serialData) {
-    json = lz.decompress(lz.decodeBase64(siteMenu.serialData))
-  }
-
   return (
     <div className="relative bg-gray-50 dark:bg-gray-800">
       <div className="flex min-h-dvh">
-        <PreviewToggle json={json} />
+        <Suspense
+          fallback={
+            <div
+              className="flex w-full items-center justify-center"
+              role="status"
+            >
+              Cargando vista previa...
+            </div>
+          }
+        >
+          <PreviewContent params={params} />
+        </Suspense>
       </div>
       <div className="fixed inset-x-0 bottom-4 text-center">
         <div
@@ -40,13 +42,43 @@ export default async function PreviewPage(props: {
             inset-ring inset-ring-amber-300/50 backdrop-blur-lg"
         >
           Vista previa
-          <Link href={`/menu-editor/${params.id}`} prefetch={false}>
-            <Button variant="ghost" size="icon-sm" className="rounded-full">
-              <XIcon />
-            </Button>
-          </Link>
+          <Suspense fallback={<span className="size-8" />}>
+            <PreviewCloseLink params={params} />
+          </Suspense>
         </div>
       </div>
     </div>
+  )
+}
+
+async function PreviewContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const siteMenu = await getMenuById(id)
+
+  if (!id || !siteMenu) {
+    return notFound()
+  }
+
+  let json
+  if (siteMenu.serialData) {
+    json = lz.decompress(lz.decodeBase64(siteMenu.serialData))
+  }
+
+  return <PreviewToggle json={json} />
+}
+
+async function PreviewCloseLink({
+  params
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+
+  return (
+    <Link href={`/menu-editor/${id}`} prefetch={false}>
+      <Button variant="ghost" size="icon-sm" className="rounded-full">
+        <XIcon />
+      </Button>
+    </Link>
   )
 }
