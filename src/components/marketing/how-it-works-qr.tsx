@@ -4,24 +4,24 @@ import Link from "next/link"
 
 import QRimage from "../../../public/qr-example.png"
 
-const exampleUrl = "https://la-bella-italia.biztro.co"
+export const exampleUrl = "https://la-bella-italia.biztro.co"
 
 const channels = [
   {
     Icon: Printer,
-    title: "Imprime el código QR",
-    description: "Colócalo en mesas, mostrador o escaparate."
+    title: "Imprime tu código QR",
+    description: "Úsalo en mostrador, mesas, carrito o volantes."
   },
   {
     Icon: Link2,
-    title: "Comparte el enlace",
-    description: "Úsalo en redes sociales, WhatsApp o tu sitio web."
+    title: "Manda el enlace",
+    description: "Compártelo en WhatsApp, Instagram o Google Maps."
   },
   {
     Icon: Smartphone,
-    title: "Sin instalar nada",
+    title: "Se abre con la cámara",
     description:
-      "Se abre con la cámara del teléfono y se adapta a cualquier pantalla."
+      "Tus clientes lo ven directo en su navegador desde cualquier teléfono."
   }
 ]
 
@@ -33,29 +33,33 @@ export function HowItWorksShare() {
       {/* Copy + channels */}
       <div>
         <h3
-          className="font-display text-2xl font-semibold tracking-tighter
-            text-taupe-950 sm:text-3xl dark:text-taupe-50"
+          className="font-display text-2xl leading-snug font-semibold
+            tracking-tight text-balance text-taupe-950 sm:text-3xl
+            dark:text-taupe-50"
         >
-          Comparte tu menú con un código QR y un enlace
+          Pon tu menú donde te compran
         </h3>
         <p
-          className="mt-4 max-w-lg text-lg leading-relaxed text-balance
+          className="mt-4 max-w-lg text-lg leading-relaxed text-pretty
             text-taupe-700 dark:text-taupe-300"
         >
-          Descarga tu código QR desde el editor en segundos. Tus clientes lo
-          escanean con la cámara de su teléfono y el menú se abre al instante.
+          Descarga tu código QR desde el editor. Pégalo en tu barra, tu puesto o
+          tus mesas, y manda el enlace por WhatsApp o Instagram.
         </p>
         <ul className="mt-8 flex flex-col gap-5">
           {channels.map(({ Icon, title, description }) => (
             <li key={title} className="flex items-start gap-4">
               <div
                 className="flex size-10 shrink-0 items-center justify-center
-                  rounded-lg border border-taupe-200 bg-taupe-50
-                  dark:border-taupe-700/50 dark:bg-taupe-800/40"
+                  rounded-lg border border-orange-200 bg-orange-100
+                  dark:border-orange-400/25 dark:bg-orange-500/15"
               >
-                <Icon className="size-5 text-taupe-700 dark:text-taupe-300" />
+                <Icon className="size-5 text-orange-800 dark:text-orange-300" />
               </div>
-              <p className="pt-0.5 text-taupe-700 dark:text-taupe-300">
+              <p
+                className="pt-0.5 leading-relaxed text-pretty text-taupe-700
+                  dark:text-taupe-300"
+              >
                 <span
                   className="font-semibold text-taupe-950 dark:text-taupe-100"
                 >

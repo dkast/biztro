@@ -53,7 +53,7 @@ function Providers({ children }: { children: React.ReactNode }) {
         defaultTheme="system"
         enableSystem
         disableTransitionOnChange
-        forcedTheme={pathname === "/" ? "light" : undefined}
+        forcedTheme={/^\/($|blog(\/|$))/.test(pathname) ? "light" : undefined}
       >
         <React.Suspense fallback={null}>
           <NuqsAdapter>

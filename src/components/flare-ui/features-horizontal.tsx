@@ -1,10 +1,13 @@
 "use client"
 
 import React, { Activity, useEffect, useRef, useState } from "react"
+import * as Lightbox from "@ramka/react/lightbox"
+import { Maximize2 } from "lucide-react"
 import { motion, useInView } from "motion/react"
 import Image from "next/image"
 import { Accordion as AccordionPrimitive } from "radix-ui"
 
+import ScreenshotViewer from "@/components/marketing/screenshot-viewer"
 import { cn } from "@/lib/utils"
 
 type CardDataProps = {
@@ -33,6 +36,14 @@ export default function Features({
   data = []
 }: FeaturesProps) {
   const [currentIndex, setCurrentIndex] = useState<number>(-1)
+  // Autoplay waits while an image is open in the viewer.
+  const [isViewing, setIsViewing] = useState(false)
+
+  const screenshots = data.flatMap(item =>
+    item.image
+      ? [{ itemId: String(item.id), src: item.image, title: item.title }]
+      : []
+  )
 
   const carouselRef = useRef<HTMLUListElement>(null)
   const ref = useRef(null)
@@ -53,7 +64,10 @@ export default function Features({
     return () => clearTimeout(timer)
   }, [isInView])
 
-  const scrollToIndex = (index: number) => {
+  const scrollToIndex = (
+    index: number,
+    behavior: ScrollBehavior = "smooth"
+  ) => {
     if (carouselRef.current) {
       const card = carouselRef.current.querySelectorAll(".card")[index]
       if (card) {
@@ -66,14 +80,21 @@ export default function Features({
 
         carouselRef.current.scrollTo({
           left: carouselRef.current.scrollLeft + offset,
-          behavior: "smooth"
+          behavior
         })
       }
     }
   }
 
+  // Keeps the section on the viewer's image, so it closes back onto it.
+  const showViewedImage = (itemId: string) => {
+    const index = data.findIndex(item => String(item.id) === itemId)
+    setCurrentIndex(index)
+    scrollToIndex(index, "instant")
+  }
+
   useEffect(() => {
-    if (!isInView || data.length === 0) return
+    if (!isInView || isViewing || data.length === 0) return
     const timer = setInterval(() => {
       setCurrentIndex(prevIndex =>
         prevIndex !== undefined ? (prevIndex + 1) % data.length : 0
@@ -81,10 +102,10 @@ export default function Features({
     }, collapseDelay)
 
     return () => clearInterval(timer)
-  }, [currentIndex, collapseDelay, data.length, isInView])
+  }, [currentIndex, collapseDelay, data.length, isInView, isViewing])
 
   useEffect(() => {
-    if (!isInView || data.length === 0) return
+    if (!isInView || isViewing || data.length === 0) return
     const handleAutoScroll = () => {
       const nextIndex =
         (currentIndex !== undefined ? currentIndex + 1 : 0) % data.length
@@ -94,7 +115,7 @@ export default function Features({
     const autoScrollTimer = setInterval(handleAutoScroll, collapseDelay)
 
     return () => clearInterval(autoScrollTimer)
-  }, [currentIndex, collapseDelay, data.length, isInView])
+  }, [currentIndex, collapseDelay, data.length, isInView, isViewing])
 
   useEffect(() => {
     const carousel = carouselRef.current
@@ -145,7 +166,7 @@ export default function Features({
                   <div
                     className={cn(
                       `absolute top-0 bottom-0 w-0.5 overflow-hidden
-                      rounded-full bg-taupe-200 dark:bg-taupe-800`,
+                      rounded-full bg-orange-200/70 dark:bg-stone-800`,
                       linePosition === "right"
                         ? "right-0 left-auto"
                         : "right-auto left-0"
@@ -155,7 +176,7 @@ export default function Features({
                       className={cn(
                         `absolute top-0 left-0 w-full origin-top transition-all
                         ease-linear`,
-                        "bg-primary dark:bg-taupe-200",
+                        "bg-primary dark:bg-orange-400",
                         isActive ? "h-full" : "h-0"
                       )}
                       style={{
@@ -172,7 +193,7 @@ export default function Features({
                   <div
                     className={cn(
                       `absolute right-0 left-0 h-0.5 overflow-hidden
-                      rounded-full bg-taupe-200 dark:bg-taupe-800`,
+                      rounded-full bg-orange-200/70 dark:bg-stone-800`,
                       linePosition === "bottom" ? "bottom-0" : "top-0"
                     )}
                   >
@@ -180,7 +201,7 @@ export default function Features({
                       className={cn(
                         `absolute left-0 h-full origin-left transition-all
                         ease-linear`,
-                        "bg-primary dark:bg-taupe-200",
+                        "bg-primary dark:bg-orange-400",
                         linePosition === "bottom" ? "bottom-0" : "top-0",
                         isActive ? "w-full" : "w-0"
                       )}
@@ -200,15 +221,14 @@ export default function Features({
                       <div
                         className={cn(
                           `relative flex size-14 shrink-0 items-center
-                          justify-center rounded-2xl transition-all
-                          duration-300`,
+                          justify-center rounded-2xl ring-1 transition-colors
+                          duration-200`,
                           isActive
-                            ? `bg-primary/15 text-primary ring-primary/25 ring-1
-                              dark:bg-taupe-800 dark:text-taupe-50
-                              dark:ring-taupe-600`
-                            : `bg-taupe-100 text-taupe-500 ring-1 ring-taupe-200
-                              dark:bg-taupe-900 dark:text-taupe-400
-                              dark:ring-taupe-700`
+                            ? `bg-orange-700 text-orange-50 ring-orange-800/20
+                              dark:bg-orange-600 dark:ring-orange-400/40`
+                            : `bg-orange-100 text-orange-800 ring-orange-200
+                              dark:bg-orange-500/15 dark:text-orange-300
+                              dark:ring-orange-400/25`
                         )}
                       >
                         {/* Subtle glow behind active icon */}
@@ -274,49 +294,80 @@ export default function Features({
       </div>
 
       {/* ── Image / Video display ── */}
-      <div
-        className={cn(
-          "relative w-full overflow-hidden rounded-xl sm:rounded-2xl",
-          "aspect-2984/1644",
-          `bg-taupe-100 ring-1 ring-taupe-200 dark:bg-taupe-900
-          dark:ring-taupe-800`,
-          ltr && "md:order-1"
-        )}
+      <Lightbox.Root
+        onOpenChange={setIsViewing}
+        onValueChange={showViewedImage}
       >
-        {data.map((item, index) => {
-          const isActive = currentIndex === index
-          return (
-            <Activity key={item.id} mode={isActive ? "visible" : "hidden"}>
-              <motion.div
-                className="absolute inset-0"
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
-              >
-                {item.image ? (
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1100px"
-                    className="object-contain object-top"
-                    priority={index === 0}
-                  />
-                ) : item.video ? (
-                  <video
-                    preload="auto"
-                    src={item.video}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    autoPlay
-                    loop
-                    muted
-                  />
-                ) : null}
-              </motion.div>
-            </Activity>
-          )
-        })}
-      </div>
+        <div
+          className={cn(
+            "relative w-full overflow-hidden rounded-xl sm:rounded-2xl",
+            "aspect-2984/1644",
+            `bg-orange-100/50 ring-1 ring-orange-200/80 dark:bg-stone-900
+            dark:ring-stone-800`,
+            ltr && "md:order-1"
+          )}
+        >
+          {data.map((item, index) => {
+            const isActive = currentIndex === index
+            return (
+              <Activity key={item.id} mode={isActive ? "visible" : "hidden"}>
+                <motion.div
+                  className="absolute inset-0"
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{
+                    duration: 0.45,
+                    ease: [0.25, 0.46, 0.45, 0.94]
+                  }}
+                >
+                  {item.image ? (
+                    <Lightbox.Trigger
+                      itemId={String(item.id)}
+                      aria-label={`Ampliar imagen: ${item.title}`}
+                      className="absolute inset-0 cursor-zoom-in
+                        touch-manipulation rounded-xl select-none
+                        focus-visible:outline-2 focus-visible:-outline-offset-2
+                        focus-visible:outline-orange-700 active:opacity-90
+                        sm:rounded-2xl"
+                    >
+                      {({ imageRef }) => (
+                        <>
+                          <Image
+                            ref={imageRef}
+                            src={item.image ?? ""}
+                            alt={item.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1100px"
+                            className="object-contain object-top"
+                            priority={index === 0}
+                          />
+                          <span
+                            aria-hidden
+                            className="absolute right-2 bottom-2 rounded-full
+                              bg-taupe-950/70 p-1.5 text-orange-50"
+                          >
+                            <Maximize2 className="size-4" />
+                          </span>
+                        </>
+                      )}
+                    </Lightbox.Trigger>
+                  ) : item.video ? (
+                    <video
+                      preload="auto"
+                      src={item.video}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      autoPlay
+                      loop
+                      muted
+                    />
+                  ) : null}
+                </motion.div>
+              </Activity>
+            )
+          })}
+        </div>
+        <ScreenshotViewer screenshots={screenshots} />
+      </Lightbox.Root>
 
       {/* ── Mobile carousel ── */}
       <ul
@@ -336,8 +387,8 @@ export default function Features({
                 rounded-xl px-4 py-4`,
                 "w-65 transition-colors duration-200",
                 isActive
-                  ? `bg-taupe-100 ring-1 ring-taupe-200 dark:bg-taupe-900
-                    dark:ring-taupe-700`
+                  ? `bg-orange-100/60 ring-1 ring-orange-200/80
+                    dark:bg-stone-900 dark:ring-stone-700`
                   : "bg-transparent"
               )}
               onClick={() => setCurrentIndex(index)}
@@ -345,12 +396,12 @@ export default function Features({
               {/* Progress bar */}
               <div
                 className="h-0.5 w-full overflow-hidden rounded-full
-                  bg-taupe-200 dark:bg-taupe-800"
+                  bg-orange-200/70 dark:bg-stone-800"
               >
                 <div
                   className={cn(
                     "h-full origin-left transition-all ease-linear",
-                    "bg-primary dark:bg-taupe-200",
+                    "bg-primary dark:bg-orange-400",
                     isActive ? "w-full" : "w-0"
                   )}
                   style={{

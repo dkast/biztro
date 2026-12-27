@@ -16,6 +16,7 @@ import { Field } from "@/components/ui/field"
 import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { joinWaitlist } from "@/server/actions/organization/mutations"
+import { cn } from "@/lib/utils"
 
 const emailSchema = z.object({
   email: z.email({
@@ -23,7 +24,7 @@ const emailSchema = z.object({
   })
 })
 
-export default function Waitlist() {
+export default function Waitlist({ light = false }: { light?: boolean }) {
   const form = useForm<z.infer<typeof emailSchema>>({
     resolver: zodResolver(emailSchema),
     defaultValues: {
@@ -49,25 +50,42 @@ export default function Waitlist() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col items-center space-y-4"
+        className="flex w-full max-w-md flex-col items-center space-y-4"
       >
         {!isSubmitted ? (
           <div
-            className="flex flex-row items-center justify-center gap-x-2
-              rounded-full bg-taupe-950 p-1 shadow-lg dark:bg-taupe-800"
+            className={cn(
+              `flex w-full items-center rounded-full p-1.5 ring-1
+                focus-within:ring-2`,
+              light
+                ? `bg-white/70 shadow-sm ring-stone-300
+                  focus-within:ring-orange-600 dark:bg-taupe-950
+                  dark:ring-stone-500 dark:focus-within:ring-orange-300`
+                : `bg-taupe-950 shadow-lg ring-orange-100/50
+                  focus-within:ring-orange-200`
+            )}
           >
             <Controller
               name="email"
               control={form.control}
               render={({ field }) => (
-                <Field>
+                <Field className="min-w-0">
                   <Input
                     type="email"
+                    required
+                    autoComplete="email"
                     aria-label="Correo electrónico"
                     placeholder="tu@correo.com"
-                    className="h-8 max-w-75 rounded-full border-0 bg-transparent
-                      text-white placeholder:text-taupe-400 focus-visible:ring-0
-                      focus-visible:ring-offset-0 dark:bg-transparent"
+                    className={cn(
+                      `h-11 rounded-full border-0 bg-transparent
+                        focus-visible:ring-0 focus-visible:ring-offset-0
+                        dark:bg-transparent`,
+                      light
+                        ? `text-stone-950 shadow-none placeholder:text-stone-600
+                          max-sm:px-1.5 dark:text-white
+                          dark:placeholder:text-taupe-400`
+                        : "text-white placeholder:text-taupe-400"
+                    )}
                     {...field}
                   />
                 </Field>
@@ -77,10 +95,14 @@ export default function Waitlist() {
               disabled={status === "executing"}
               type="submit"
               size="xs"
-              className="focus:ring-opacity-50 rounded-full bg-orange-600 px-4
-                py-2 text-white transition-colors duration-200 ease-in-out
-                hover:bg-orange-500 focus:ring-2 focus:ring-orange-500
-                focus:outline-hidden"
+              className={cn(
+                `h-11 rounded-full bg-orange-700 px-4 text-sm text-white
+                  hover:bg-orange-800 focus-visible:ring-2
+                  focus-visible:ring-white`,
+                light &&
+                  `font-semibold shadow-sm focus-visible:ring-stone-900
+                    max-sm:px-2 dark:focus-visible:ring-orange-300`
+              )}
             >
               {status === "executing" && <Ring className="mr-2" size={16} />}
               <TextMorph>
