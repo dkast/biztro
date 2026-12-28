@@ -16,6 +16,7 @@ import {
   getAllActiveOrganizations,
   getOrganizationBySlug
 } from "@/server/actions/organization/queries"
+import MenuEdges from "@/app/menu-internal/[subdomain]/menu-edges"
 import PublicMenuTracker from "@/app/menu-internal/[subdomain]/public-menu-tracker"
 import ResolveEditor from "@/app/menu-internal/[subdomain]/resolve-editor"
 import { normalizePublicMenuItems } from "@/lib/menu-search"
@@ -166,12 +167,7 @@ export default async function SitePage(props: {
 
   return (
     <>
-      <style>{`
-        html,
-        body {
-          background-color: ${rgbaToHex(backgroundColor)};
-        }
-      `}</style>
+      <MenuEdges pageColor={rgbaToHex(backgroundColor)} />
       <Suspense fallback={null}>
         <PublicMenuTracker
           organizationId={siteMenu.organizationId}

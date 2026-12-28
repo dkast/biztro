@@ -76,6 +76,7 @@ const DrawerContent = React.forwardRef<
     <DrawerOverlay />
     <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex items-end">
       <DrawerPrimitive.Popup
+        data-slot="drawer-popup"
         className={cn(
           `bg-background mt-24 flex h-auto max-h-[calc(100dvh-6rem)] w-full
           [transform:translateY(calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))]
