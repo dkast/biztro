@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { Suspense, useEffect } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import posthog from "posthog-js"
 import { PostHogProvider } from "posthog-js/react"
@@ -35,7 +35,11 @@ export function CSPostHogProvider({ children }: { children: React.ReactNode }) {
   return (
     <PostHogProvider client={posthog}>
       <PostHogWrapper>
-        <PageviewTracker />
+        {/* Without its own boundary, useSearchParams makes every prerendered page
+            fall back to client rendering. */}
+        <Suspense fallback={null}>
+          <PageviewTracker />
+        </Suspense>
         {children}
       </PostHogWrapper>
     </PostHogProvider>

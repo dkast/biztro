@@ -155,20 +155,27 @@ export default function Navbar({
 }
 
 export function isClosingLineAtNav() {
-  const line = document.querySelector(".closing-line")
+  const line = findRendered(".closing-line")
   // The header is 64px tall; the rest is lead time for the backdrop's fade.
-  return line !== null && line.getBoundingClientRect().top < 96
+  return line !== undefined && line.getBoundingClientRect().top < 96
 }
 
 export function isOverNight(y: number, blog: boolean) {
   if (blog) {
     // Turn solid before the left-aligned title slides under the logo.
-    return y < 48 && document.querySelector(".blog-sunset") !== null
+    return y < 48 && findRendered(".blog-sunset") !== undefined
   }
   if (y < 280) return true
-  const closing = document.querySelector(".closing-flood, .closing-static")
+  const closing = findRendered(".closing-flood, .closing-static")
   if (!closing) return false
   const { top, height } = closing.getBoundingClientRect()
   // Matches the night layer in ClosingFlood reaching the top of the viewport.
   return (window.innerHeight - top) / (height + window.innerHeight) > 0.64
+}
+
+// Next.js can keep a hidden copy of the page in the DOM, which measures as 0.
+function findRendered(selector: string) {
+  return [...document.querySelectorAll(selector)].find(
+    element => element.getClientRects().length > 0
+  )
 }
