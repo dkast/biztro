@@ -1,7 +1,10 @@
-import { useEditor, useNode } from "@craftjs/core"
-import { Paintbrush } from "lucide-react"
+import { useNode } from "@craftjs/core"
 
 import { type ItemBlockProps } from "@/components/menu-editor/blocks/item-block"
+import {
+  ApplyToAllToggle,
+  useApplyToAll
+} from "@/components/menu-editor/settings/apply-to-all"
 import {
   EditorSettingRow,
   EditorSettingSegmented,
@@ -13,19 +16,11 @@ import {
   TEXT_TRANSFORM_OPTIONS
 } from "@/components/menu-editor/settings/settings-options"
 import SideSection from "@/components/menu-editor/side-section"
-import { Button } from "@/components/ui/button"
 import { SelectItem } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
-} from "@/components/ui/tooltip"
 
 export default function ItemSettings() {
   const {
-    id,
-    actions: { setProp },
     backgroundMode,
     itemFontSize,
     itemFontWeight,
@@ -49,32 +44,15 @@ export default function ItemSettings() {
     showImage: node.data.props.showImage
   }))
 
-  const { actions: editorActions, nodes } = useEditor(state => ({
-    nodes: state.nodes
-  }))
-
-  const applyToAll = () => {
-    const styleProps = {
-      backgroundMode,
-      itemFontSize,
-      itemFontWeight,
-      itemTextTransform: itemTextTransform ?? "none",
-      priceFontSize,
-      priceFontWeight,
-      showImage
-    }
-    for (const [key, value] of Object.entries(nodes)) {
-      if (key === id) continue
-      if (value.data?.name === "ItemBlock") {
-        editorActions.history.ignore().setProp(key, props => {
-          Object.assign(props, styleProps)
-        })
-      }
-    }
-  }
+  const { setProp, isApplyingToAll, setIsApplyingToAll } = useApplyToAll()
 
   return (
     <>
+      <ApplyToAllToggle
+        description="Cada cambio se aplica a todos los productos."
+        checked={isApplyingToAll}
+        onCheckedChange={setIsApplyingToAll}
+      />
       <SideSection title="General">
         <EditorSettingRow label="Fondo">
           <EditorSettingSelect
@@ -167,24 +145,6 @@ export default function ItemSettings() {
           />
         </EditorSettingRow>
       </SideSection>
-      <div className="px-4 py-3">
-        <Tooltip delayDuration={100}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full gap-1.5 text-xs"
-              onClick={applyToAll}
-            >
-              <Paintbrush className="size-3.5" />
-              Aplicar a todos
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            <p>Propagar estas propiedades a todos los productos</p>
-          </TooltipContent>
-        </Tooltip>
-      </div>
     </>
   )
 }

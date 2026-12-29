@@ -1,7 +1,10 @@
-import { useEditor, useNode } from "@craftjs/core"
-import { Paintbrush } from "lucide-react"
+import { useNode } from "@craftjs/core"
 
 import { type TextElementProps } from "@/components/menu-editor/blocks/text-element"
+import {
+  ApplyToAllToggle,
+  useApplyToAll
+} from "@/components/menu-editor/settings/apply-to-all"
 import {
   EditorSettingRow,
   EditorSettingSegmented,
@@ -13,22 +16,10 @@ import {
   TEXT_ALIGN_OPTIONS
 } from "@/components/menu-editor/settings/settings-options"
 import SideSection from "@/components/menu-editor/side-section"
-import { Button } from "@/components/ui/button"
 import { SelectItem } from "@/components/ui/select"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
-} from "@/components/ui/tooltip"
 
 export default function TextSettings() {
-  const {
-    id,
-    actions: { setProp },
-    fontSize,
-    textAlign,
-    fontWeight
-  } = useNode(node => ({
+  const { fontSize, textAlign, fontWeight } = useNode(node => ({
     fontSize: node.data.props.fontSize,
     color: node.data.props.color,
     textAlign: node.data.props.textAlign,
@@ -36,24 +27,15 @@ export default function TextSettings() {
     fontFamily: node.data.props.fontFamily
   }))
 
-  const { actions: editorActions, nodes } = useEditor(state => ({
-    nodes: state.nodes
-  }))
-
-  const applyToAll = () => {
-    const styleProps = { fontSize, fontWeight, textAlign }
-    for (const [key, value] of Object.entries(nodes)) {
-      if (key === id) continue
-      if (value.data?.name === "TextElement") {
-        editorActions.history.ignore().setProp(key, props => {
-          Object.assign(props, styleProps)
-        })
-      }
-    }
-  }
+  const { setProp, isApplyingToAll, setIsApplyingToAll } = useApplyToAll()
 
   return (
     <>
+      <ApplyToAllToggle
+        description="Cada cambio se aplica a todos los textos."
+        checked={isApplyingToAll}
+        onCheckedChange={setIsApplyingToAll}
+      />
       <SideSection title="Texto">
         <FontSizeSlider
           value={fontSize}
@@ -86,24 +68,6 @@ export default function TextSettings() {
           />
         </EditorSettingRow>
       </SideSection>
-      <div className="px-4 py-3">
-        <Tooltip delayDuration={100}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full gap-1.5 text-xs"
-              onClick={applyToAll}
-            >
-              <Paintbrush className="size-3.5" />
-              Aplicar a todos
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            <p>Propagar estas propiedades a todos los textos</p>
-          </TooltipContent>
-        </Tooltip>
-      </div>
     </>
   )
 }

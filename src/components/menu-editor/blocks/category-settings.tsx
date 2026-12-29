@@ -1,12 +1,15 @@
-import { useEditor, useNode } from "@craftjs/core"
+import { useNode } from "@craftjs/core"
 import { Colorful, hexToHsva, Sketch } from "@uiw/react-color"
 import { useAtomValue } from "jotai"
-import { Paintbrush } from "lucide-react"
 
 import {
   type CategoryBlockProps,
   type CategoryHeadingShape
 } from "@/components/menu-editor/blocks/category-block"
+import {
+  ApplyToAllToggle,
+  useApplyToAll
+} from "@/components/menu-editor/settings/apply-to-all"
 import {
   EditorSettingRow,
   EditorSettingSegmented,
@@ -34,11 +37,6 @@ import {
 } from "@/components/ui/popover"
 import { SelectItem } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
-} from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { colorListAtom, colorThemeAtom } from "@/lib/atoms"
 
@@ -184,8 +182,6 @@ function ColorPickerControl({
 
 export default function CategorySettings() {
   const {
-    id,
-    actions: { setProp },
     categoryFontSize,
     categoryFontWeight,
     categoryTextAlign,
@@ -216,34 +212,7 @@ export default function CategorySettings() {
     showImage: node.data.props.showImage
   }))
 
-  const { actions: editorActions, nodes } = useEditor(state => ({
-    nodes: state.nodes
-  }))
-
-  const applyToAll = () => {
-    const styleProps = {
-      categoryFontSize,
-      categoryFontWeight,
-      categoryTextAlign,
-      categoryTextTransform: categoryTextTransform ?? "none",
-      categoryHeadingBgColor,
-      categoryHeadingShape,
-      itemFontSize,
-      itemFontWeight,
-      itemTextTransform: itemTextTransform ?? "none",
-      priceFontSize,
-      priceFontWeight,
-      showImage
-    }
-    for (const [key, value] of Object.entries(nodes)) {
-      if (key === id) continue
-      if (value.data?.name === "CategoryBlock") {
-        editorActions.history.ignore().setProp(key, props => {
-          Object.assign(props, styleProps)
-        })
-      }
-    }
-  }
+  const { setProp, isApplyingToAll, setIsApplyingToAll } = useApplyToAll()
 
   const isMobile = useIsMobile()
   const colorList = useAtomValue(colorListAtom)
@@ -273,6 +242,11 @@ export default function CategorySettings() {
 
   return (
     <>
+      <ApplyToAllToggle
+        description="Cada cambio se aplica a todas las categorías."
+        checked={isApplyingToAll}
+        onCheckedChange={setIsApplyingToAll}
+      />
       <SideSection title="Categoría">
         <FontSizeSlider
           value={categoryFontSize}
@@ -449,24 +423,6 @@ export default function CategorySettings() {
           />
         </EditorSettingRow>
       </SideSection>
-      <div className="px-4 py-3">
-        <Tooltip delayDuration={100}>
-          <TooltipTrigger asChild>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full gap-1.5 text-xs"
-              onClick={applyToAll}
-            >
-              <Paintbrush className="size-3.5" />
-              Aplicar a todos
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            <p>Propagar estas propiedades a todas las categorías</p>
-          </TooltipContent>
-        </Tooltip>
-      </div>
     </>
   )
 }
