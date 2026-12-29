@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T06:44:42.000Z",
+  "generatedAt": "2026-12-29T06:29:43.000Z",
   "title": "Design System: Biztro",
   "extensions": {
     "colorMeta": {
@@ -568,7 +568,7 @@
       },
       "landing-headline": {
         "displayName": "Landing Headline",
-        "purpose": "The homepage hero headline only."
+        "purpose": "The homepage hero headline. The blog's lead title bands share the size at weight 600."
       },
       "landing-display": {
         "displayName": "Landing Display",
@@ -576,7 +576,7 @@
       },
       "landing-body": {
         "displayName": "Landing Body",
-        "purpose": "Homepage copy, at roundness 10."
+        "purpose": "Homepage copy, at roundness 10. Blog articles use 1.125rem at 1.7."
       }
     },
     "shadows": [
@@ -732,7 +732,15 @@
       "refersTo": "waitlist-submit",
       "description": "Landing-only closing invitation: a dark pill-shaped email form with an Ember Orange submit.",
       "html": "<form class=\"ds-waitlist\" onsubmit=\"return false\"><input class=\"ds-waitlist-input\" type=\"email\" aria-label=\"Correo electrónico\" placeholder=\"tu@correo.com\"><button class=\"ds-waitlist-submit\" type=\"submit\">Solicitar acceso</button></form>",
-      "css": ".ds-waitlist { display: flex; align-items: center; gap: 0.25rem; max-width: 28rem; padding: 0.25rem; border-radius: 9999px; background: var(--color-taupe-950, oklch(14.7% 0.004 49.3)); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-orange-100, oklch(95.4% 0.038 75.164)) 50%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: var(--font-allo, sans-serif); font-variation-settings: 'ROND' 10; } .ds-waitlist:focus-within { box-shadow: 0 0 0 1px var(--color-orange-200, oklch(90.1% 0.076 70.697)), 0 10px 15px -3px rgb(0 0 0 / 0.1); } .ds-waitlist-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 9999px; background: transparent; color: #fff; font: inherit; font-size: 0.875rem; outline: none; } .ds-waitlist-input::placeholder { color: var(--color-taupe-400, oklch(71.4% 0.014 41.2)); } .ds-waitlist-submit { height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 9999px; background: var(--color-orange-700, oklch(55.3% 0.195 38.402)); color: #fff; font: inherit; font-size: 0.875rem; font-weight: 500; white-space: nowrap; transition: background-color 150ms, transform 100ms; } .ds-waitlist-submit:hover { background: var(--color-orange-800, oklch(47% 0.157 37.304)); } .ds-waitlist-submit:active { transform: scale(0.98); } .ds-waitlist-submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+      "css": ".ds-waitlist { display: flex; align-items: center; gap: 0.25rem; max-width: 28rem; padding: 0.375rem; border-radius: 9999px; background: var(--color-taupe-950, oklch(14.7% 0.004 49.3)); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-orange-100, oklch(95.4% 0.038 75.164)) 50%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: var(--font-allo, sans-serif); font-variation-settings: 'ROND' 10; } .ds-waitlist:focus-within { box-shadow: 0 0 0 2px var(--color-orange-200, oklch(90.1% 0.076 70.697)), 0 10px 15px -3px rgb(0 0 0 / 0.1); } .ds-waitlist-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 9999px; background: transparent; color: #fff; font: inherit; font-size: 0.875rem; outline: none; } .ds-waitlist-input::placeholder { color: var(--color-taupe-400, oklch(71.4% 0.014 41.2)); } .ds-waitlist-submit { height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 9999px; background: var(--color-orange-700, oklch(55.3% 0.195 38.402)); color: #fff; font: inherit; font-size: 0.875rem; font-weight: 500; white-space: nowrap; transition: background-color 150ms, transform 100ms; } .ds-waitlist-submit:hover { background: var(--color-orange-800, oklch(47% 0.157 37.304)); } .ds-waitlist-submit:active { transform: scale(0.98); } .ds-waitlist-submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Light Waitlist Pill Form",
+      "kind": "custom",
+      "refersTo": "waitlist-submit-light",
+      "description": "Landing-only early-access form on light backgrounds: a translucent white pill with an Ember Orange submit.",
+      "html": "<form class=\"ds-waitlist-light\" onsubmit=\"return false\"><input class=\"ds-waitlist-light-input\" type=\"email\" aria-label=\"Correo electrónico\" placeholder=\"tu@correo.com\"><button class=\"ds-waitlist-light-submit\" type=\"submit\">Solicitar acceso</button></form>",
+      "css": ".ds-waitlist-light { display: flex; align-items: center; gap: 0.25rem; max-width: 28rem; padding: 0.375rem; border-radius: 9999px; background: var(--color-taupe-950, oklch(14.7% 0.004 49.3)); box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-orange-100, oklch(95.4% 0.038 75.164)) 50%, transparent), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: var(--font-allo, sans-serif); font-variation-settings: 'ROND' 10; } .ds-waitlist-light:focus-within { box-shadow: 0 0 0 2px var(--color-orange-200, oklch(90.1% 0.076 70.697)), 0 10px 15px -3px rgb(0 0 0 / 0.1); } .ds-waitlist-light-input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 9999px; background: transparent; color: #fff; font: inherit; font-size: 0.875rem; outline: none; } .ds-waitlist-light-input::placeholder { color: var(--color-taupe-400, oklch(71.4% 0.014 41.2)); } .ds-waitlist-light-submit { height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 9999px; background: var(--color-orange-700, oklch(55.3% 0.195 38.402)); color: #fff; font: inherit; font-size: 0.875rem; font-weight: 500; white-space: nowrap; transition: background-color 150ms, transform 100ms; } .ds-waitlist-light-submit:hover { background: var(--color-orange-800, oklch(47% 0.157 37.304)); } .ds-waitlist-light-submit:active { transform: scale(0.98); } .ds-waitlist-light-submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-waitlist-light { background: rgb(255 255 255 / 0.7); box-shadow: 0 0 0 1px var(--color-stone-300, oklch(86.9% 0.005 56.366)), 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); } .ds-waitlist-light:focus-within { box-shadow: 0 0 0 2px var(--color-orange-600, oklch(64.6% 0.222 41.116)), 0 1px 3px 0 rgb(0 0 0 / 0.1); } .ds-waitlist-light-input { color: var(--color-stone-950, oklch(14.7% 0.004 49.25)); } .ds-waitlist-light-input::placeholder { color: var(--color-stone-600, oklch(44.4% 0.011 73.639)); } .ds-waitlist-light-submit { font-weight: 600; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); } .ds-waitlist-light-submit:focus-visible { outline-color: var(--color-stone-900, oklch(21.6% 0.006 56.043)); }"
     }
   ],
   "narrative": {
@@ -749,12 +757,12 @@
     "rules": [
       {
         "name": "The Landing Type Rule",
-        "body": "On the homepage only, use Allo throughout, kept nearly square: roundness 10 for body copy and 25 for display type, so it reads friendly rather than bubbly. Set section titles at weight 700 (2.25rem to 3rem) and the fluid headline at 740 with 0.98 line height.",
+        "body": "On the homepage and blog only, use Allo throughout, kept nearly square: roundness 10 for body copy and 25 for display type, so it reads friendly rather than bubbly. Set section titles at weight 700 (2.25rem to 3rem) and the fluid headline at 740 with 0.98 line height. Blog titles and article headings use 600.",
         "section": "overview"
       },
       {
         "name": "The Landing Color Rule",
-        "body": "Orange is the only brand color on the homepage, set on a warm orange-50 cream (deep taupe in dark mode). Hot Orange carries the QR promise, the photographed backdrop, and the closing band, where the copy is taupe-950 ink and the dark pill-shaped form keeps an Ember Orange submit. Ember Orange fills every white-text button and the demo controls. No blue or yellow appears on the landing page.",
+        "body": "Orange is the only brand color on the homepage, set on a warm orange-50 cream (deep taupe in dark mode). Hot Orange carries the QR promise, the photographed backdrop, and the closing band, where the copy is taupe-950 ink and the dark pill-shaped form keeps an Ember Orange submit. Ember Orange fills every white-text button and the demo controls. No blue or yellow appears on the landing page. The blog shares these backgrounds: its lead post and article titles sit on the hero's night-to-ember sunset, everything else on the cream page. Like the homepage, it always renders in the light theme.",
         "section": "overview"
       },
       {
